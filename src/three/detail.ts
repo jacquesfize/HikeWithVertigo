@@ -1,10 +1,19 @@
 import { Vector3, type PerspectiveCamera } from 'three'
-import type { Bounds, HeightGrid } from '@/core/types'
-import type { HeightAt } from './terrain'
+import { cropBounds, longestSide, padBounds } from '@/core/geo'
+import type { Bounds, HeightGrid, LonLat, MapLayer } from '@/core/types'
+import { elevation } from '@/services/elevation'
+import { loadMapImage } from '@/services/tiles'
+import { createJobs } from './jobs'
+import type { Stage } from './stage'
+import { createTerrain, type HeightAt, type Terrain } from './terrain'
 
 /** Sharp square laid over the overview map around the place being looked at. */
 
-/** Smallest half side, metres: below this the map services have nothing finer. */
+/** Cells per side. */
+const SIDE = matchMedia('(pointer: coarse)').matches ? 260 : 420
+/** Wait once the camera rests, ms. */
+const DELAY = 350
+/** Smallest half side, metres: with SIDE it gives cells of 0.57 m, about the finest the LiDAR holds. */
 const MIN_HALF = 120
 /** Share of the side over which the patch melts into the terrain around it. */
 const EDGE = 0.08
@@ -33,21 +42,14 @@ export const screenResolution = (camera: PerspectiveCamera, distance: number, pi
 /** Square to load for a view, kept inside the overview. */
 export function detailBounds(look: Look, aspect: number, area: Bounds): Bounds {
   const half = Math.max(MIN_HALF, 0.6 * look.distance * Math.max(1, aspect))
-  const range = (centre: number, min: number, max: number): [number, number] => {
-    if (max - min <= 2 * half) return [min, max]
-    const start = Math.min(Math.max(centre - half, min), max - 2 * half)
-    return [start, start + 2 * half]
-  }
-  const [minX, maxX] = range(look.x, area.minX, area.maxX)
-  const [minY, maxY] = range(look.y, area.minY, area.maxY)
-  return { minX, maxX, minY, maxY }
+  return cropBounds(area, look, 2 * half)
 }
 
 /** True when a loaded square still serves the wanted one, so small moves load nothing. */
 export function stillFits(have: Bounds, want: Bounds): boolean {
   const w = have.maxX - have.minX
   const h = have.maxY - have.minY
-  const scale = Math.max(want.maxX - want.minX, want.maxY - want.minY) / Math.max(w, h)
+  const scale = longestSide(want) / longestSide(have)
   if (scale < 0.6 || scale > 1.5) return false
   const dx = Math.abs(want.minX + want.maxX - have.minX - have.maxX) / 2
   const dy = Math.abs(want.minY + want.maxY - have.minY - have.maxY) / 2
@@ -68,4 +70,84 @@ export function blendEdges(grid: HeightGrid, around: HeightAt): HeightGrid {
     return Number.isNaN(v) ? outer : outer + (v - outer) * t * t * (3 - 2 * t)
   })
   return { ...grid, data }
+}
+
+/** The overview map the square is laid over. */
+export interface DetailBase {
+  terrain: Terrain
+  origin: LonLat
+  layer: MapLayer
+  /** Metres per pixel of its image. */
+  resolution: number
+}
+
+/** Loads and shows the square. `getBase` answers null while the overview is not ready. */
+export function createDetail(
+  stage: Stage, target: Vector3, coarse: HeightAt, getBase: () => DetailBase | null, onLoad: (cell: number) => void,
+) {
+  const { scene, camera } = stage
+  // Silent: the coarse map stays usable meanwhile, and stays if loading fails
+  const jobs = createJobs(() => {})
+  let shown: { terrain: Terrain; base: Terrain } | null = null
+  /** Square being loaded. */
+  let pending: Bounds | null = null
+  let timer = 0
+
+  /** Sharp ground where it is loaded, coarse elsewhere. */
+  const heightAt: HeightAt = (x, y) => {
+    const fine = shown?.terrain.heightAt(x, y) ?? NaN
+    return Number.isNaN(fine) ? coarse(x, y) : fine
+  }
+
+  /** Loads a square when the overview is too blurry at the place being looked at. */
+  function load() {
+    const overview = getBase()
+    if (!overview) return
+    const { terrain: base, origin, layer, resolution } = overview
+    const look = lookPoint(camera, target, heightAt)
+    const pixels = stage.size.height * stage.renderer.getPixelRatio()
+    if (screenResolution(camera, look.distance, pixels) > resolution * 0.7) return
+    const bounds = detailBounds(look, camera.aspect, base.bounds)
+    const known = pending ?? shown?.terrain.bounds
+    if (known && stillFits(known, bounds)) return
+    pending = bounds
+    void jobs.run('detail', async (signal) => {
+      const cell = longestSide(bounds) / SIDE
+      const [grid, image] = await Promise.all([
+        elevation.grid(bounds, origin, cell, signal),
+        loadMapImage(layer, bounds, origin, signal),
+      ])
+      if (signal.aborted) return
+      pending = null
+      shown?.terrain.dispose()
+      // Never cut, but the same shader as the overview: a different one would be recompiled each time
+      const terrain = createTerrain(blendEdges(grid, coarse), { cuttable: true })
+      shown = { terrain, base }
+      terrain.setImage(image, stage.maxAnisotropy)
+      // Cell centres stop half a cell short of the bounds: overlap slightly rather than leave a gap
+      base.setHole(padBounds(bounds, -1.5 * cell))
+      scene.add(terrain.object)
+      onLoad(cell)
+    }, () => { pending = null })
+  }
+
+  return {
+    heightAt,
+    /** Call on every frame: checks once the camera has come to rest. */
+    schedule() {
+      clearTimeout(timer)
+      timer = window.setTimeout(load, DELAY)
+    },
+    /** Back to the overview alone. Call before disposing it. True if a square was shown or loading. */
+    drop(): boolean {
+      const active = !!(shown || pending)
+      clearTimeout(timer)
+      jobs.cancelAll()
+      pending = null
+      shown?.base.setHole(null)
+      shown?.terrain.dispose()
+      shown = null
+      return active
+    },
+  }
 }

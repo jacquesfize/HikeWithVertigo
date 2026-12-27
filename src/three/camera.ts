@@ -1,5 +1,6 @@
 import { Fog, Spherical, Vector3, type PerspectiveCamera } from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
+import { longestSide } from '@/core/geo'
 import type { Bounds, Section, TrackSample, TrekAnalysis } from '@/core/types'
 import { MIST, prefersReducedMotion, type Stage } from './stage'
 import type { HeightAt } from './terrain'
@@ -154,7 +155,7 @@ export function createOrbit(stage: Stage) {
     setArea(bounds: Bounds, ground: HeightAt, minDistance: number) {
       heightAt = ground
       area = bounds
-      extent = Math.max(bounds.maxX - bounds.minX, bounds.maxY - bounds.minY)
+      extent = longestSide(bounds)
       controls.minDistance = minDistance
       controls.maxDistance = extent * 4
     },

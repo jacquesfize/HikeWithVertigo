@@ -1,4 +1,5 @@
 import { Color, DirectionalLight, HemisphereLight, PerspectiveCamera, Scene, WebGLRenderer } from 'three'
+import type { MapLayer } from '@/core/types'
 
 export const MIST = '#D6E4EA'
 
@@ -15,8 +16,10 @@ export interface Stage {
   onResize: () => void
   /** Asks for one render. */
   invalidate(): void
-  /** How strongly slopes are shaded, 0-1. Flat ground always keeps its exact map colour. */
-  setRelief(strength: number): void
+  /** Finest texture filtering the graphics card offers. */
+  readonly maxAnisotropy: number
+  /** Shades slopes to suit the map draped on them. Flat ground always keeps its exact map colour. */
+  setRelief(layer: MapLayer | null): void
   capture(): Promise<Blob>
   dispose(): void
 }
@@ -102,13 +105,16 @@ export function createStage(host: HTMLElement, onContextLost: () => void): Stage
 
   const stage: Stage = {
     canvas, renderer, scene, camera, size,
+    maxAnisotropy: renderer.capabilities.getMaxAnisotropy(),
     onFrame: () => false,
     onResize: () => {},
     invalidate() {
       dirty = true
       schedule()
     },
-    setRelief(strength) {
+    setRelief(layer) {
+      // Photos and maps already carry some shading of their own.
+      const strength = layer === 'photo' ? 0.35 : layer ? 0.5 : 0.75
       // With this balance horizontal ground receives exactly 1.
       sun.intensity = Math.PI * strength
       sky.intensity = Math.PI * (1 - strength * Math.SQRT1_2)
@@ -145,7 +151,7 @@ export function createStage(host: HTMLElement, onContextLost: () => void): Stage
   canvas.addEventListener('webglcontextrestored', onRestored)
   resizeObserver.observe(host)
   viewObserver.observe(host)
-  stage.setRelief(1)
+  stage.setRelief(null)
   resize()
   return stage
 }

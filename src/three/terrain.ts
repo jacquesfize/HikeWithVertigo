@@ -4,6 +4,9 @@ import {
 } from 'three'
 import type { Bounds, HeightGrid } from '@/core/types'
 
+/** An empty area: its far corner comes before the near one. */
+const NO_HOLE = new Vector4(1, 1, 0, 0)
+
 export type HeightAt = (x: number, y: number) => number
 
 export interface Terrain {
@@ -15,14 +18,19 @@ export interface Terrain {
   readonly heightAt: HeightAt
   /** Drapes a map whose edges match the grid bounds; null shows heights as soft colours. */
   setImage(image: HTMLCanvasElement | null, anisotropy?: number): void
-  /** Stops drawing an area covered by a more detailed terrain. */
+  /** Stops drawing an area covered by a more detailed terrain. Needs the `cuttable` option. */
   setHole(area: Bounds | null): void
   dispose(): void
 }
 
 export interface TerrainOptions {
-  /** Leaves the area of this detailed terrain empty and meets its surface along the border. */
+  /**
+   * Leaves the area of this detailed terrain empty and passes just below its border.
+   * Fixed when built; for an area that changes later, see setHole.
+   */
   around?: Terrain
+  /** Allows setHole. Off by default, as it slows drawing down a little. */
+  cuttable?: boolean
   /** Vertical walls closing the block. */
   skirt?: boolean
 }
@@ -119,16 +127,16 @@ export function createTerrain(grid: HeightGrid, options: TerrainOptions = {}): T
     }
   }
 
-  const inner = options.around?.bounds
+  const covered = options.around?.bounds
   const indices: number[] = []
   for (let r = 0; r < h - 1; r++) {
     for (let c = 0; c < w - 1; c++) {
       const a = r * w + c
-      if (inner) {
-        // Whole cells inside the hole are skipped; those on its edge stay and overlap a little.
+      if (covered) {
+        // Whole cells inside the covered area are skipped; those on its edge stay and overlap a little.
         const x = b.minX + (c + 0.5) * cellX
         const y = b.maxY - (r + 0.5) * cellY
-        if (x > inner.minX && x + cellX < inner.maxX && y < inner.maxY && y - cellY > inner.minY) continue
+        if (x > covered.minX && x + cellX < covered.maxX && y < covered.maxY && y - cellY > covered.minY) continue
       }
       const d = a + w
       const nw = !Number.isNaN(data[a]!)
@@ -149,18 +157,20 @@ export function createTerrain(grid: HeightGrid, options: TerrainOptions = {}): T
   geometry.setAttribute('color', new BufferAttribute(colors, 3))
   geometry.setIndex(indices)
   const material = new MeshLambertMaterial({ vertexColors: true })
-  const hole = { value: new Vector4(1, 1, 0, 0) }
-  material.onBeforeCompile = (shader) => {
-    shader.uniforms.hole = hole
-    shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec2 vGround;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvGround = position.xz;')
-    shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform vec4 hole;\nvarying vec2 vGround;')
-      .replace(
-        '#include <clipping_planes_fragment>',
-        '#include <clipping_planes_fragment>\nif (all(greaterThan(vGround, hole.xy)) && all(lessThan(vGround, hole.zw))) discard;',
-      )
+  const hole = { value: NO_HOLE.clone() }
+  if (options.cuttable) {
+    material.onBeforeCompile = (shader) => {
+      shader.uniforms.hole = hole
+      shader.vertexShader = shader.vertexShader
+        .replace('#include <common>', '#include <common>\nvarying vec2 vGround;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvGround = position.xz;')
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <common>', '#include <common>\nuniform vec4 hole;\nvarying vec2 vGround;')
+        .replace(
+          '#include <clipping_planes_fragment>',
+          '#include <clipping_planes_fragment>\nif (all(greaterThan(vGround, hole.xy)) && all(lessThan(vGround, hole.zw))) discard;',
+        )
+    }
   }
   const object = new Group()
   object.add(new Mesh(geometry, material))
@@ -191,7 +201,7 @@ export function createTerrain(grid: HeightGrid, options: TerrainOptions = {}): T
     },
     setHole(area) {
       if (area) hole.value.set(area.minX, -area.maxY, area.maxX, -area.minY)
-      else hole.value.set(1, 1, 0, 0)
+      else hole.value.copy(NO_HOLE)
     },
     dispose() {
       object.removeFromParent()

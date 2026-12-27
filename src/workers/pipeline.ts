@@ -1,5 +1,5 @@
 import { ANALYSIS } from '@/core/config'
-import { padBounds } from '@/core/geo'
+import { longestSide, padBounds } from '@/core/geo'
 import { computeMetrics, gridSampler, type HeightAt } from '@/core/metrics'
 import { buildTrack, fillGaps, gpxOrigin, trackBounds, trackStats } from '@/core/track'
 import type { AnalysisProgress, Bounds, LonLat, ParsedGpx, TrackSample, TrekAnalysis } from '@/core/types'
@@ -27,7 +27,7 @@ export function terrainChunks(samples: TrackSample[]): { start: number; end: num
     const grown = {
       minX: Math.min(box.minX, s.x), minY: Math.min(box.minY, s.y), maxX: Math.max(box.maxX, s.x), maxY: Math.max(box.maxY, s.y),
     }
-    if (i > start && Math.max(grown.maxX - grown.minX, grown.maxY - grown.minY) > CHUNK - 2 * MARGIN) {
+    if (i > start && longestSide(grown) > CHUNK - 2 * MARGIN) {
       chunks.push({ start, end: i - 1, bounds: padBounds(box, MARGIN) })
       start = i
       box = { minX: s.x, minY: s.y, maxX: s.x, maxY: s.y }

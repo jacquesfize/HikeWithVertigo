@@ -70,10 +70,14 @@ async function ignBlock(layer: string, m: Bounds, width: number, height: number,
   }
 }
 
-/** Unknown where IGN has no data or a block failed. */
+/** Number of the block holding a cell, row by row; the same at any resolution. */
+const blockIndex = (x: number, y: number, width: number, block: number) =>
+  Math.floor(y / block) * Math.ceil(width / block) + Math.floor(x / block)
+
+/** Unknown where IGN has no data, a block failed or was not among those asked for. */
 async function ignHeights(
   layer: string, m: Bounds, width: number, height: number, block: number, signal?: AbortSignal,
-  needed: (x: number, y: number) => boolean = () => true,
+  only?: Set<number>,
 ): Promise<Float32Array> {
   const out = new Float32Array(width * height).fill(NaN)
   const cx = (m.maxX - m.minX) / width
@@ -81,7 +85,7 @@ async function ignHeights(
   const jobs: Promise<void>[] = []
   for (let y = 0; y < height; y += block) {
     for (let x = 0; x < width; x += block) {
-      if (!needed(x, y)) continue
+      if (only && !only.has(blockIndex(x, y, width, block))) continue
       const w = Math.min(block, width - x)
       const h = Math.min(block, height - y)
       const box = { minX: m.minX + x * cx, maxX: m.minX + (x + w) * cx, maxY: m.maxY - y * cy, minY: m.maxY - (y + h) * cy }
@@ -287,18 +291,19 @@ const countMissing = (data: Float32Array) => data.reduce((n, h) => n + (Number.i
 /** LiDAR first, then the older IGN model, only for the blocks where LiDAR has gaps. */
 async function franceHeights(m: Bounds, width: number, height: number, cell: number, block: number, signal?: AbortSignal) {
   const raw = await ignHeights(LIDAR, m, width, height, block, signal)
-  if (!countMissing(raw)) return raw
-  const lidar = trimBorder(raw, width, height)
+  const missing = countMissing(raw)
+  if (!missing) return raw
+  const lidar = missing < raw.length ? trimBorder(raw, width, height) : null
   const gaps = new Set<number>()
-  const key = (x: number, y: number) => Math.floor(y / block) * width + Math.floor(x / block)
-  lidar.forEach((v, i) => {
-    if (Number.isNaN(v)) gaps.add(key(i % width, Math.floor(i / width)))
+  lidar?.forEach((v, i) => {
+    if (Number.isNaN(v)) gaps.add(blockIndex(i % width, Math.floor(i / width), width, block))
   })
   // Asked for coarse cells, RGE is wrong by up to 300 m near cliffs: ask finer and average
   const k = Math.min(4, Math.max(1, Math.ceil(cell / RGE_CELL)))
-  const fine = await ignHeights(RGE, m, width * k, height * k, block * k, signal, (x, y) => gaps.has(key(x / k, y / k)))
+  const fine = await ignHeights(RGE, m, width * k, height * k, block * k, signal, lidar ? gaps : undefined)
   const smooth = removeSteps(fine, width * k, height * k, cell / k)
-  return patchHeights(lidar, k === 1 ? smooth : shrink(smooth, width, height, k), width, height)
+  const older = k === 1 ? smooth : shrink(smooth, width, height, k)
+  return lidar ? patchHeights(lidar, older, width, height) : older
 }
 
 /** Nearest of 1, 1.5, 2, 3, 4, 6, 8... Mercator metres, so that block sizes do not depend on the trail. */
@@ -317,16 +322,16 @@ export async function loadLattice(bounds: Bounds, origin: LonLat, cellSize: numb
   const k = localScale(origin)
   const m = toMercatorBounds(bounds, origin)
   const cell = latticeCell(cellSize / k)
-  const cells = blockCells(cell)
-  const block = cells * cell
-  const west = Math.floor(m.minX / block) * cells
-  const north = Math.ceil(m.maxY / block) * cells
-  const width = Math.ceil(m.maxX / block) * cells - west
-  const height = north - Math.floor(m.minY / block) * cells
+  const block = blockCells(cell)
+  const blockSize = block * cell
+  const west = Math.floor(m.minX / blockSize) * block
+  const north = Math.ceil(m.maxY / blockSize) * block
+  const width = Math.ceil(m.maxX / blockSize) * block - west
+  const height = north - Math.floor(m.minY / blockSize) * block
   if (!(width * height <= MAX_CELLS)) throw new Error('Area too large')
   const area = { minX: west * cell, maxX: (west + width) * cell, maxY: north * cell, minY: (north - height) * cell }
 
-  let data = await franceHeights(area, width, height, cell * k, cells, signal)
+  let data = await franceHeights(area, width, height, cell * k, block, signal)
   const unknown = data.map((h) => (Number.isNaN(h) ? 1 : 0))
   const missing = countMissing(data)
   if (missing) {

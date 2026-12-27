@@ -46,7 +46,39 @@ function lineMaterial(color: string, width: number): LineMaterial {
   return material
 }
 
-export function createTrail(samples: TrackSample[], heightAt: HeightAt, step: number, area?: Bounds): Trail {
+/** Line materials, kept for the whole life of a scene: new ones would recompile their shaders. */
+export function createTrailStyle() {
+  const levels = LEVELS.map((level) => {
+    const width = WIDTH * LEVEL_WIDTH[level]
+    const ghost = lineMaterial(LEVEL_COLORS[level], width)
+    ghost.depthFunc = GreaterDepth
+    ghost.opacity = 0.35
+    return {
+      ghost,
+      casing: lineMaterial('#FFFFFF', width + CASING),
+      core: lineMaterial(LEVEL_COLORS[level], width),
+    }
+  })
+  const outline = lineMaterial(INK, WIDTH * LEVEL_WIDTH[4] + OUTLINE)
+  return {
+    levels,
+    outline,
+    dispose() {
+      outline.dispose()
+      for (const m of levels) {
+        m.ghost.dispose()
+        m.casing.dispose()
+        m.core.dispose()
+      }
+    },
+  }
+}
+export type TrailStyle = ReturnType<typeof createTrailStyle>
+
+/** Shows nothing until setLevels is called. */
+export function createTrail(
+  samples: TrackSample[], heightAt: HeightAt, style: TrailStyle, step: number, area?: Bounds,
+): Trail {
   const object = new Group()
   const height = (x: number, y: number, fallback: number) => {
     const h = heightAt(x, y)
@@ -70,19 +102,6 @@ export function createTrail(samples: TrackSample[], heightAt: HeightAt, step: nu
     return out
   })
 
-  const materials = LEVELS.map((level) => {
-    const width = WIDTH * LEVEL_WIDTH[level]
-    const ghost = lineMaterial(LEVEL_COLORS[level], width)
-    ghost.depthFunc = GreaterDepth
-    ghost.opacity = 0.35
-    return {
-      ghost,
-      casing: lineMaterial('#FFFFFF', width + CASING),
-      core: lineMaterial(LEVEL_COLORS[level], width),
-    }
-  })
-  const outline = lineMaterial(INK, WIDTH * LEVEL_WIDTH[4] + OUTLINE)
-
   let geometries: LineSegmentsGeometry[] = []
   let outlineGeometry: LineSegmentsGeometry | null = null
   const lines = new Group()
@@ -102,7 +121,7 @@ export function createTrail(samples: TrackSample[], heightAt: HeightAt, step: nu
     geometries = []
   }
 
-  const trail: Trail = {
+  return {
     object,
     points,
     setLevels(levels) {
@@ -117,7 +136,7 @@ export function createTrail(samples: TrackSample[], heightAt: HeightAt, step: nu
         if (!positions.length) continue
         const geometry = new LineSegmentsGeometry().setPositions(positions)
         geometries.push(geometry)
-        const m = materials[level as Level]!
+        const m = style.levels[level as Level]!
         add(lines, geometry, m.ghost, 1)
         add(lines, geometry, m.casing, 3)
         add(lines, geometry, m.core, 4 + level)
@@ -130,20 +149,12 @@ export function createTrail(samples: TrackSample[], heightAt: HeightAt, step: nu
       const positions = range ? pieces.slice(range.start, range.end).flat() : []
       if (!positions.length) return
       outlineGeometry = new LineSegmentsGeometry().setPositions(positions)
-      add(outlines, outlineGeometry, outline, 2)
+      add(outlines, outlineGeometry, style.outline, 2)
     },
     dispose() {
       object.removeFromParent()
       clear()
       outlineGeometry?.dispose()
-      outline.dispose()
-      for (const m of materials) {
-        m.ghost.dispose()
-        m.casing.dispose()
-        m.core.dispose()
-      }
     },
   }
-  trail.setLevels(null)
-  return trail
 }

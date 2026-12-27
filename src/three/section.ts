@@ -1,5 +1,5 @@
 import { Color, Fog } from 'three'
-import { padBounds } from '@/core/geo'
+import { cropBounds, longestSide, padBounds } from '@/core/geo'
 import type {
   Bounds, MapLayer, SceneCallbacks, ScoredTrek, Section, SectionScene, TrekAnalysis,
 } from '@/core/types'
@@ -9,7 +9,7 @@ import { createOrbit, dropDirection, frameView, inside, toWorld, type View } fro
 import { createJobs } from './jobs'
 import { createStage, MIST } from './stage'
 import { createTerrain, type HeightAt, type Terrain } from './terrain'
-import { createTrail, type Trail } from './trail'
+import { createTrail, createTrailStyle, type Trail } from './trail'
 import { createPathBand, createWalkPath, type WalkPath } from './walk'
 
 const PADDING = 150
@@ -18,7 +18,6 @@ const MAX_SIDE = 1000
 const FINEST = 0.5
 /** Phones get a lighter mesh. */
 const GRID_SIDE = matchMedia('(pointer: coarse)').matches ? 500 : 900
-const MAP_PIXELS = 2048
 /** Coarse landscape around the block, only for the eye-level view. */
 const SURROUNDINGS = 2500
 const SURROUNDINGS_SIDE = 420
@@ -39,16 +38,7 @@ export function sectionBounds(trek: TrekAnalysis, section: Section): Bounds {
     b.minY = Math.min(b.minY, s.y)
     b.maxY = Math.max(b.maxY, s.y)
   }
-  const box = padBounds(b, PADDING)
-  const peak = trek.samples[section.peak]!
-  const limit = (min: number, max: number, centre: number): [number, number] => {
-    if (max - min <= MAX_SIDE) return [min, max]
-    const start = Math.min(Math.max(centre - MAX_SIDE / 2, min), max - MAX_SIDE)
-    return [start, start + MAX_SIDE]
-  }
-  const [minX, maxX] = limit(box.minX, box.maxX, peak.x)
-  const [minY, maxY] = limit(box.minY, box.maxY, peak.y)
-  return { minX, minY, maxX, maxY }
+  return cropBounds(padBounds(b, PADDING), trek.samples[section.peak]!, MAX_SIDE)
 }
 
 export function createSectionScene(host: HTMLElement, callbacks: SceneCallbacks = {}): SectionScene {
@@ -65,6 +55,7 @@ export function createSectionScene(host: HTMLElement, callbacks: SceneCallbacks 
   const orbit = createOrbit(stage)
   const walkFog = new Fog(MIST, 300, 6000)
   const walkSky = new Color(MIST)
+  const trailStyle = createTrailStyle()
   const jobs = createJobs((loading) => callbacks.onLoading?.(loading))
 
   let current: { trek: TrekAnalysis; section: Section } | null = null
@@ -198,9 +189,9 @@ export function createSectionScene(host: HTMLElement, callbacks: SceneCallbacks 
   }
 
   async function drape(target: Terrain, wanted: MapLayer, signal: AbortSignal) {
-    const image = await loadMapImage(wanted, target.bounds, current!.trek.origin, MAP_PIXELS, signal)
+    const image = await loadMapImage(wanted, target.bounds, current!.trek.origin, signal)
     if (signal.aborted) return
-    target.setImage(image, stage!.renderer.capabilities.getMaxAnisotropy())
+    target.setImage(image, stage!.maxAnisotropy)
     stage!.invalidate()
   }
 
@@ -210,10 +201,10 @@ export function createSectionScene(host: HTMLElement, callbacks: SceneCallbacks 
     const wanted = layer
     return jobs.run('tiles', async (signal) => {
       await drape(target, wanted, signal)
-      if (!signal.aborted) stage!.setRelief(wanted === 'photo' ? 0.35 : 0.5)
+      if (!signal.aborted) stage!.setRelief(wanted)
     }, () => {
       target.setImage(null)
-      stage!.setRelief(0.75)
+      stage!.setRelief(null)
       callbacks.onError?.('tiles')
     })
   }
@@ -241,17 +232,17 @@ export function createSectionScene(host: HTMLElement, callbacks: SceneCallbacks 
 
   async function load(trek: TrekAnalysis, scored: ScoredTrek, section: Section) {
     const bounds = sectionBounds(trek, section)
-    const cell = Math.max(FINEST, Math.max(bounds.maxX - bounds.minX, bounds.maxY - bounds.minY) / GRID_SIDE)
+    const cell = Math.max(FINEST, longestSide(bounds) / GRID_SIDE)
     await jobs.run('terrain', async (signal) => {
       const grid = await elevation.grid(bounds, trek.origin, cell, signal)
       if (signal.aborted) return
       terrain = createTerrain(grid, { skirt: true })
-      trail = createTrail(trek.samples, ground, 2, bounds)
+      trail = createTrail(trek.samples, ground, trailStyle, 2, bounds)
       trail.highlight(section)
       path = createWalkPath(trek.samples, section, padBounds(bounds, -20), ground)
       applyLevels(scored.levels)
       scene.add(terrain.object, trail.object)
-      stage!.setRelief(0.75)
+      stage!.setRelief(null)
       orbit.setArea(bounds, ground, 40)
       enterMode()
       await loadImage()
@@ -364,6 +355,7 @@ export function createSectionScene(host: HTMLElement, callbacks: SceneCallbacks 
       canvas.removeEventListener('pointerup', onUp)
       canvas.removeEventListener('pointercancel', onUp)
       clear()
+      trailStyle.dispose()
       orbit.dispose()
       stage.dispose()
     },

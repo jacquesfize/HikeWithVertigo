@@ -1,9 +1,11 @@
-import { toMercatorBounds } from '@/core/geo'
+import { longestSide, toMercatorBounds } from '@/core/geo'
 import type { Bounds, LonLat, MapLayer } from '@/core/types'
 import { createLimiter, request, type Limiter } from './http'
 
 const WORLD = 2 * Math.PI * 6378137
 const TILE = 256
+/** Longest side of a map image. */
+const MAX_PIXELS = 2048
 
 const wmts = (layer: string, format: string) => (z: number, x: number, y: number) =>
   `https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=${layer}&STYLE=normal&FORMAT=${format}` +
@@ -28,7 +30,7 @@ const SOURCES: Record<MapLayer, TileSource> = {
 
 /** Tile range and zoom for an area, about one tile pixel per image pixel. */
 export function planTiles(m: Bounds, pixels: number, maxZoom: number, maxTiles: number) {
-  const longest = Math.max(m.maxX - m.minX, m.maxY - m.minY)
+  const longest = longestSide(m)
   let z = Math.min(maxZoom, Math.max(0, Math.ceil(Math.log2((WORLD / TILE) * (pixels / longest)) - 0.4)))
   for (; ; z--) {
     const size = WORLD / 2 ** z
@@ -57,13 +59,12 @@ export async function tileOrParent(url: (z: number, x: number, y: number) => str
 
 /**
  * Draws map tiles covering the bounds on one canvas whose edges match the bounds
- * exactly (top = north). maxPixels limits the longest side.
+ * exactly (top = north).
  */
 export async function loadMapImage(
   layer: MapLayer,
   bounds: Bounds,
   origin: LonLat,
-  maxPixels: number,
   signal?: AbortSignal,
 ): Promise<HTMLCanvasElement> {
   signal?.throwIfAborted()
@@ -71,9 +72,9 @@ export async function loadMapImage(
   const m = toMercatorBounds(bounds, origin)
   const spanX = m.maxX - m.minX
   const spanY = m.maxY - m.minY
-  const plan = planTiles(m, maxPixels, source.maxZoom, source.maxTiles)
+  const plan = planTiles(m, MAX_PIXELS, source.maxZoom, source.maxTiles)
   // Never larger than what the tiles can fill
-  const scale = Math.min(maxPixels / Math.max(spanX, spanY), (TILE / plan.size) * 2)
+  const scale = Math.min(MAX_PIXELS / longestSide(m), (TILE / plan.size) * 2)
   const canvas = document.createElement('canvas')
   canvas.width = Math.max(1, Math.round(spanX * scale))
   canvas.height = Math.max(1, Math.round(spanY * scale))

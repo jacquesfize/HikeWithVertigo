@@ -1,23 +1,18 @@
 import { Vector3 } from 'three'
-import { padBounds } from '@/core/geo'
-import type { Bounds, MapLayer, OverviewScene, SceneCallbacks, ScoredTrek, Section, TrekAnalysis } from '@/core/types'
+import { longestSide, padBounds } from '@/core/geo'
+import type { MapLayer, OverviewScene, SceneCallbacks, ScoredTrek, Section, TrekAnalysis } from '@/core/types'
 import { elevation } from '@/services/elevation'
 import { loadMapImage } from '@/services/tiles'
 import { createOrbit, dropDirection, frameView, toWorld, type View } from './camera'
-import { blendEdges, detailBounds, lookPoint, screenResolution, stillFits } from './detail'
+import { createDetail } from './detail'
 import { createJobs } from './jobs'
 import { createMarker, type Marker } from './markers'
 import { nearestSection } from './pick'
 import { createStage } from './stage'
 import { createTerrain, type HeightAt, type Terrain } from './terrain'
-import { createTrail, type Trail } from './trail'
+import { createTrail, createTrailStyle, type Trail } from './trail'
 
 const GRID_SIDE = 340
-const MAP_PIXELS = 2048
-/** Detailed square: finest cell in metres (IGN LiDAR), cells per side, and wait once the camera rests, ms. */
-const FINEST = 0.5
-const DETAIL_SIDE = matchMedia('(pointer: coarse)').matches ? 260 : 420
-const DETAIL_DELAY = 350
 /** A press that moves further than this is a drag, pixels. */
 const DRAG = 6
 
@@ -35,9 +30,8 @@ export function createOverviewScene(host: HTMLElement, callbacks: SceneCallbacks
   const orbit = createOrbit(stage)
   scene.fog = orbit.fog
   const jobs = createJobs((loading) => callbacks.onLoading?.(loading))
-  // Sharpening is silent: the coarse map stays usable meanwhile, and stays if it fails
-  const detailJobs = createJobs(() => {})
   const dot = createMarker(stage, 'dot')
+  const trailStyle = createTrailStyle()
 
   let trek: TrekAnalysis | null = null
   let scored: ScoredTrek | null = null
@@ -47,73 +41,32 @@ export function createOverviewScene(host: HTMLElement, callbacks: SceneCallbacks
   let trail: Trail | null = null
   let ends: { marker: Marker; index: number }[] = []
   let hovered: number | null = null
-  let detail: Terrain | null = null
-  /** Square being loaded. */
-  let pending: Bounds | null = null
-  /** Metres per pixel of the overview image. */
+  /** Metres per pixel of the overview image; Infinity until it is loaded. */
   let mapResolution = Infinity
-  let timer = 0
 
   const coarse: HeightAt = (x, y) => terrain?.heightAt(x, y) ?? NaN
-  const ground: HeightAt = (x, y) => {
-    const fine = detail?.heightAt(x, y) ?? NaN
-    return Number.isNaN(fine) ? coarse(x, y) : fine
-  }
+  const detail = createDetail(
+    stage, orbit.controls.target, coarse,
+    () => (trek && terrain && mapResolution < Infinity ? { terrain, origin: trek.origin, layer, resolution: mapResolution } : null),
+    (cell) => layTrail(Math.max(2, cell)),
+  )
+  const ground = detail.heightAt
 
-  function dropDetail() {
-    clearTimeout(timer)
-    detailJobs.cancelAll()
-    pending = null
-    detail?.dispose()
-    detail = null
-    terrain?.setHole(null)
-  }
+  const placeDot = () => dot.place(hovered === null ? null : trail?.points[hovered] ?? null)
 
   /** Lays the trail and its markers on the current ground. */
   function layTrail(step: number) {
     trail?.dispose()
-    trail = createTrail(trek!.samples, ground, step)
+    trail = createTrail(trek!.samples, ground, trailStyle, step)
     scene.add(trail.object)
     for (const { marker, index } of ends) marker.place(trail.points[index]!)
-    dot.place(hovered === null ? null : trail.points[hovered] ?? null)
+    placeDot()
     applyLevels()
     trail.highlight(selected)
   }
 
-  /** Loads a sharp square around the place being looked at, when the overview is too blurry there. */
-  function sharpen() {
-    if (!trek || !terrain || !trail || mapResolution === Infinity) return
-    const base = terrain
-    const { origin } = trek
-    const look = lookPoint(camera, orbit.controls.target, ground)
-    const pixels = stage!.size.height * stage!.renderer.getPixelRatio()
-    if (screenResolution(camera, look.distance, pixels) > mapResolution * 0.7) return
-    const bounds = detailBounds(look, camera.aspect, base.bounds)
-    const known = pending ?? detail?.bounds
-    if (known && stillFits(known, bounds)) return
-    const wanted = layer
-    pending = bounds
-    void detailJobs.run('detail', async (signal) => {
-      const side = Math.max(bounds.maxX - bounds.minX, bounds.maxY - bounds.minY)
-      const cell = Math.max(FINEST, side / DETAIL_SIDE)
-      const [grid, image] = await Promise.all([
-        elevation.grid(bounds, origin, cell, signal),
-        loadMapImage(wanted, bounds, origin, MAP_PIXELS, signal),
-      ])
-      if (signal.aborted) return
-      pending = null
-      detail?.dispose()
-      detail = createTerrain(blendEdges(grid, coarse))
-      detail.setImage(image, stage!.renderer.capabilities.getMaxAnisotropy())
-      // Cell centres stop half a cell short of the bounds: overlap slightly rather than leave a gap
-      base.setHole(padBounds(bounds, -1.5 * cell))
-      scene.add(detail.object)
-      layTrail(Math.max(2, cell))
-    }, () => { pending = null })
-  }
-
   function clear() {
-    dropDetail()
+    detail.drop()
     terrain?.dispose()
     trail?.dispose()
     for (const { marker } of ends) marker.dispose()
@@ -121,7 +74,7 @@ export function createOverviewScene(host: HTMLElement, callbacks: SceneCallbacks
     ends = []
     hovered = null
     mapResolution = Infinity
-    dot.place(null)
+    placeDot()
     stage!.invalidate()
   }
 
@@ -168,14 +121,14 @@ export function createOverviewScene(host: HTMLElement, callbacks: SceneCallbacks
     const origin = trek.origin
     const wanted = layer
     return jobs.run('tiles', async (signal) => {
-      const image = await loadMapImage(wanted, target.bounds, origin, MAP_PIXELS, signal)
+      const image = await loadMapImage(wanted, target.bounds, origin, signal)
       if (signal.aborted) return
-      target.setImage(image, stage!.renderer.capabilities.getMaxAnisotropy())
+      target.setImage(image, stage!.maxAnisotropy)
       mapResolution = (target.bounds.maxX - target.bounds.minX) / image.width
-      stage!.setRelief(wanted === 'photo' ? 0.35 : 0.5)
+      stage!.setRelief(wanted)
     }, () => {
       target.setImage(null)
-      stage!.setRelief(0.75)
+      stage!.setRelief(null)
       callbacks.onError?.('tiles')
     })
   }
@@ -209,8 +162,7 @@ export function createOverviewScene(host: HTMLElement, callbacks: SceneCallbacks
   canvas.addEventListener('pointercancel', onCancel)
 
   stage.onFrame = (dt) => {
-    clearTimeout(timer)
-    timer = window.setTimeout(sharpen, DETAIL_DELAY)
+    detail.schedule()
     return orbit.update(dt)
   }
   stage.onResize = () => {
@@ -226,10 +178,9 @@ export function createOverviewScene(host: HTMLElement, callbacks: SceneCallbacks
       trek = next
       selected = null
       if (!next) return
-      const size = Math.max(next.bounds.maxX - next.bounds.minX, next.bounds.maxY - next.bounds.minY)
+      const size = longestSide(next.bounds)
       const bounds = padBounds(next.bounds, Math.min(Math.max(size * 0.15, 300), 1500))
-      const side = Math.max(bounds.maxX - bounds.minX, bounds.maxY - bounds.minY)
-      const cell = Math.max(side / GRID_SIDE, 4)
+      const cell = Math.max(longestSide(bounds) / GRID_SIDE, 4)
 
       const build = () => {
         layTrail(cell)
@@ -250,9 +201,9 @@ export function createOverviewScene(host: HTMLElement, callbacks: SceneCallbacks
       await jobs.run('terrain', async (signal) => {
         const grid = await elevation.grid(bounds, next.origin, cell, signal)
         if (signal.aborted) return
-        terrain = createTerrain(grid, { skirt: true })
+        terrain = createTerrain(grid, { skirt: true, cuttable: true })
         scene.add(terrain.object)
-        stage.setRelief(0.75)
+        stage.setRelief(null)
         build()
         await loadImage()
       }, () => {
@@ -269,10 +220,7 @@ export function createOverviewScene(host: HTMLElement, callbacks: SceneCallbacks
       if (next === layer) return Promise.resolve()
       layer = next
       // Two different maps side by side would be confusing
-      if (detail || pending) {
-        dropDetail()
-        if (trail) layTrail(10)
-      }
+      if (detail.drop()) layTrail(10)
       mapResolution = Infinity
       return loadImage()
     },
@@ -286,7 +234,7 @@ export function createOverviewScene(host: HTMLElement, callbacks: SceneCallbacks
     },
     hover(index) {
       hovered = index
-      dot.place(index === null ? null : trail?.points[index] ?? null)
+      placeDot()
       stage.invalidate()
     },
     capture: () => stage.capture(),
@@ -298,6 +246,7 @@ export function createOverviewScene(host: HTMLElement, callbacks: SceneCallbacks
       canvas.removeEventListener('pointercancel', onCancel)
       clear()
       dot.dispose()
+      trailStyle.dispose()
       orbit.dispose()
       stage.dispose()
     },
