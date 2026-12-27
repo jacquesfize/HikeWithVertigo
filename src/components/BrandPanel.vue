@@ -5,11 +5,11 @@ import { setLocale, type Locale } from '@/i18n'
 import DropdownButton from './DropdownButton.vue'
 
 const { t, locale } = useI18n()
-const languages: { value: Locale; label: string }[] = [
-  { value: 'fr', label: 'Français' },
-  { value: 'en', label: 'English' },
+const languages: { value: Locale; label: string; flag: string }[] = [
+  { value: 'fr', label: 'Français', flag: '🇫🇷' },
+  { value: 'en', label: 'English', flag: '🇬🇧' },
 ]
-const current = computed(() => languages.find((l) => l.value === locale.value)?.label)
+const current = computed(() => languages.find((l) => l.value === locale.value))
 
 function choose(value: Locale, close: () => void) {
   setLocale(value)
@@ -31,7 +31,7 @@ function choose(value: Locale, close: () => void) {
         </div>
       </DropdownButton>
       <DropdownButton :label="t('brand.language')">
-        <template #label><span class="sr-only">{{ t('brand.language') }}</span>{{ current }}</template>
+        <template #label><span class="sr-only">{{ t('brand.language') }}</span><span aria-hidden="true">{{ current?.flag }}</span>{{ current?.label }}</template>
         <template #default="{ close }">
           <div class="flex flex-col gap-1 p-1">
             <button
@@ -40,10 +40,10 @@ function choose(value: Locale, close: () => void) {
               type="button"
               :lang="l.value"
               :aria-pressed="l.value === locale"
-              class="min-h-10 rounded-md px-3 text-left text-sm font-semibold"
+              class="flex min-h-10 items-center gap-2 rounded-md px-3 text-sm font-semibold"
               :class="l.value === locale ? 'bg-primary text-white' : 'hover:bg-ground'"
               @click="choose(l.value, close)"
-            >{{ l.label }}</button>
+            ><span aria-hidden="true">{{ l.flag }}</span>{{ l.label }}</button>
           </div>
         </template>
       </DropdownButton>
