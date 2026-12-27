@@ -2,30 +2,53 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { setLocale, type Locale } from '@/i18n'
-import SegmentedControl from './SegmentedControl.vue'
+import DropdownButton from './DropdownButton.vue'
 
 const { t, locale } = useI18n()
-const model = computed<Locale>({ get: () => locale.value as Locale, set: setLocale })
-const languages = [
-  { value: 'fr' as const, label: 'Français' },
-  { value: 'en' as const, label: 'English' },
+const languages: { value: Locale; label: string }[] = [
+  { value: 'fr', label: 'Français' },
+  { value: 'en', label: 'English' },
 ]
+const current = computed(() => languages.find((l) => l.value === locale.value)?.label)
+
+function choose(value: Locale, close: () => void) {
+  setLocale(value)
+  close()
+}
 </script>
 
 <template>
-  <footer class="flex flex-col justify-end gap-2.5 px-2 pb-1">
+  <header class="flex flex-wrap items-center gap-x-8 gap-y-3 px-2 py-1">
     <!-- The name stands on a ledge, and Vertigo is what lies beyond it. -->
     <h1 class="wordmark"><span>HikeWith</span><span>Vertigo</span></h1>
-    <p class="text-sm font-medium">{{ t('brand.tagline') }}</p>
-    <SegmentedControl v-model="model" class="chip self-start text-sm" :legend="t('brand.language')" :options="languages" />
-    <details class="text-sm">
-      <summary class="inline-flex min-h-10 items-center font-semibold underline underline-offset-4">{{ t('brand.sources') }}</summary>
-      <div class="chip space-y-2 p-4">
-        <p>{{ t('brand.sourcesText') }}</p>
-        <p>{{ t('brand.method') }}</p>
-      </div>
-    </details>
-  </footer>
+    <p class="flex-1 basis-56 text-sm font-medium">{{ t('brand.tagline') }}</p>
+    <div class="flex flex-wrap gap-2 sm:ml-auto">
+      <DropdownButton :label="t('brand.sources')">
+        <div class="w-88 max-w-[calc(100vw-3rem)] space-y-2 p-4 text-sm">
+          <p>{{ t('brand.sourcesText') }}</p>
+          <p>{{ t('brand.method') }}</p>
+          <p>{{ t('brand.privacy') }}</p>
+        </div>
+      </DropdownButton>
+      <DropdownButton :label="t('brand.language')">
+        <template #label><span class="sr-only">{{ t('brand.language') }}</span>{{ current }}</template>
+        <template #default="{ close }">
+          <div class="flex flex-col gap-1 p-1">
+            <button
+              v-for="l in languages"
+              :key="l.value"
+              type="button"
+              :lang="l.value"
+              :aria-pressed="l.value === locale"
+              class="min-h-10 rounded-md px-3 text-left text-sm font-semibold"
+              :class="l.value === locale ? 'bg-primary text-white' : 'hover:bg-ground'"
+              @click="choose(l.value, close)"
+            >{{ l.label }}</button>
+          </div>
+        </template>
+      </DropdownButton>
+    </div>
+  </header>
 </template>
 
 <style scoped>
@@ -38,5 +61,4 @@ const languages = [
     linear-gradient(var(--color-ink), var(--color-ink)) 100% 1.875rem / 6px 100% no-repeat;
 }
 .wordmark span:last-child { align-self: end; padding: 0 0 0.0625rem 0.5rem; }
-@media (64rem <= width < 80rem) { .wordmark { font-size: 1.5rem; } }
 </style>

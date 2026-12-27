@@ -51,7 +51,7 @@ const saveImage = () =>
 </script>
 
 <template>
-  <section class="flex flex-col gap-2 sm:max-lg:flex-row sm:max-lg:flex-wrap" aria-labelledby="export-title">
+  <section class="flex flex-col gap-1.5 sm:max-lg:flex-row sm:max-lg:flex-wrap" aria-labelledby="export-title">
     <h2 id="export-title" class="sr-only">{{ t('exports.title') }}</h2>
     <button type="button" class="btn btn-plain export" :disabled="!store.analysis" aria-describedby="export-note" @click="saveGpx">
       <AppIcon name="gpx" />{{ t('exports.gpx') }}
@@ -67,5 +67,5 @@ const saveImage = () =>
 </template>
 
 <style scoped>
-.export { flex: 1 1 auto; justify-content: flex-start; min-height: 3.25rem; text-align: left; }
+button.export { flex: 1 1 auto; justify-content: flex-start; min-height: 2.5rem; padding-inline: 0.75rem; font-size: 0.875rem; text-align: left; }
 </style>

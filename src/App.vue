@@ -42,16 +42,18 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <main class="layout screen-only">
-    <UploadPanel class="upload" />
-    <SettingsPanel class="settings" />
-    <OverviewPanel class="map" />
-    <PreviewPanel class="preview" />
-    <DetailPanel class="detail" />
-    <StatsPanel class="stats" />
-    <ExportPanel class="export" />
+  <div class="layout screen-only">
     <BrandPanel class="brand" />
-  </main>
+    <main class="contents">
+      <UploadPanel class="upload" />
+      <SettingsPanel class="settings" />
+      <OverviewPanel class="map" />
+      <PreviewPanel class="preview" />
+      <DetailPanel class="detail" />
+      <StatsPanel class="stats" />
+      <ExportPanel class="export" />
+    </main>
+  </div>
   <p class="sr-only" role="status" aria-live="polite">{{ announcement }}</p>
   <PrintReport v-if="reportImages" />
 </template>
@@ -70,11 +72,12 @@ onBeforeUnmount(() => {
   .layout {
     /* Three visual columns; the last one is split so that export sits beside the settings. */
     grid-template-columns: 22% calc(39% - var(--gap)) minmax(0, 1fr) clamp(10.5rem, 14vw, 14rem);
-    grid-template-rows: auto minmax(26rem, 1fr) auto;
+    grid-template-rows: auto auto minmax(26rem, 1fr) auto;
     grid-template-areas:
+      'brand brand brand brand'
       'upload settings settings export'
       'stats map preview preview'
-      'brand detail detail detail';
+      'detail detail detail detail';
     min-height: 100dvh;
   }
   .upload { grid-area: upload; }

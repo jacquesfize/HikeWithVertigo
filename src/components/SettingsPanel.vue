@@ -24,7 +24,7 @@ const strength = (f: FactorKey) => t(`settings.strength.${strengthKey(settings.v
 </script>
 
 <template>
-  <BasePanel class="@container flex flex-col gap-3 p-5" aria-labelledby="settings-title">
+  <BasePanel class="@container flex flex-col gap-2 px-5 py-3.5" aria-labelledby="settings-title">
     <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
       <h2 id="settings-title">{{ t('settings.title') }}</h2>
       <SegmentedControl v-model="preset" class="border border-line max-sm:w-full" :legend="t('settings.presets')" :options="presets" />
@@ -32,15 +32,15 @@ const strength = (f: FactorKey) => t(`settings.strength.${strengthKey(settings.v
         {{ t('settings.reset') }}
       </button>
     </div>
-    <div class="grid grow content-center gap-x-6 gap-y-3 @md:grid-cols-2 @lg:grid-cols-5 @lg:gap-x-4 @2xl:gap-x-6">
-      <div v-for="f in FACTORS" :key="f" class="flex flex-col">
-        <label :for="`weight-${f}`" class="leading-tight font-semibold @lg:max-2xl:text-[0.9375rem]">{{ t(`settings.factors.${f}`) }}</label>
+    <!-- Narrow: one row per factor. Wide: one column each, as wide as its label needs. -->
+    <div class="my-auto flex flex-col gap-x-5 @lg:flex-row @lg:items-end">
+      <div v-for="f in FACTORS" :key="f" class="flex items-center gap-3 @lg:flex-auto @lg:flex-col @lg:items-stretch @lg:gap-0" :title="strength(f)">
+        <label :for="`weight-${f}`" class="text-sm leading-tight font-semibold @max-lg:w-36 @max-lg:shrink-0">{{ t(`settings.factors.${f}`) }}</label>
         <input
-          :id="`weight-${f}`" v-model.number="settings.vertigo.weights[f]" class="slider mt-auto"
+          :id="`weight-${f}`" v-model.number="settings.vertigo.weights[f]" class="slider lg:pointer-fine:h-8"
           type="range" min="0" max="1" step="0.05" :aria-valuetext="strength(f)"
           :style="{ '--fill': `${settings.vertigo.weights[f] * 100}%` }"
         />
-        <p class="-mt-1 text-sm text-ink-soft" aria-hidden="true">{{ strength(f) }}</p>
       </div>
     </div>
   </BasePanel>

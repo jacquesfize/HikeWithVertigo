@@ -48,10 +48,10 @@ function example() {
 
 <template>
   <BasePanel
-    class="flex flex-col p-5" aria-labelledby="upload-title"
+    class="flex flex-col px-5 py-3.5" aria-labelledby="upload-title"
     @dragenter.prevent="depth++" @dragleave="depth--" @dragover.prevent @drop.prevent="onDrop"
   >
-    <h2 id="upload-title" class="mb-2.5">{{ t('upload.title') }}</h2>
+    <h2 id="upload-title" class="mb-1.5">{{ t('upload.title') }}</h2>
 
     <div v-if="store.status === 'loading'" class="flex grow flex-col justify-center gap-2">
       <p class="font-semibold">{{ step }}</p>
@@ -72,7 +72,6 @@ function example() {
         {{ store.analysis ? t('upload.change') : t('upload.choose') }}
       </button>
       <template v-if="!store.analysis">
-        <p class="mt-1.5 text-center text-sm text-ink-soft">{{ t('upload.drop') }}</p>
         <button type="button" class="btn-text min-h-10 text-sm font-semibold" @click="example">{{ t('upload.example') }}</button>
       </template>
       <div v-if="error" role="alert" class="mt-1 rounded-md bg-panel p-3 text-sm ring-2 ring-level-3">
@@ -82,7 +81,7 @@ function example() {
     </template>
     <input ref="input" type="file" accept=".gpx,application/gpx+xml" hidden :aria-label="t('upload.choose')" @change="onPick" />
 
-    <p class="mt-auto pt-2 text-xs text-ink-soft">{{ t('upload.privacy') }}</p>
+    <p v-if="!store.analysis" class="mt-auto pt-1 text-xs text-ink-soft">{{ t('upload.privacy') }}</p>
 
     <div v-if="depth > 0" class="pointer-events-none absolute inset-2 z-10 grid place-items-center rounded-md bg-primary p-4 text-center font-bold text-white">
       {{ t('upload.release') }}
