@@ -197,6 +197,23 @@ describe('terrain requests', () => {
     await loadLattice({ minX: 7, minY: 3, maxX: 80, maxY: 85 }, ORIGIN, 2)
     expect(boxes).toHaveLength(count)
   })
+  it('asks the older model only where LiDAR has gaps', async () => {
+    const asked: string[] = []
+    vi.stubGlobal('fetch', async (url: string) => {
+      const q = new URL(url).searchParams
+      const size = Number(q.get('WIDTH')) * Number(q.get('HEIGHT'))
+      const lidar = q.get('LAYERS')!.includes('LIDAR')
+      asked.push(lidar ? 'lidar' : 'older')
+      // The first LiDAR block is empty, the others are complete
+      return new Response(new Float32Array(size).fill(lidar && asked.length === 1 ? -9999 : 500).buffer)
+    })
+    const far = { lon: 2.5, lat: 45 }
+    const grid = await loadLattice({ minX: -1500, minY: -1500, maxX: 1500, maxY: 1500 }, far, 20)
+    expect(grid.data.every((v) => Math.abs(v - 500) < 0.01)).toBe(true)
+    // The empty block, and at most its neighbours, whose border cells are not trusted
+    expect(asked.filter((a) => a === 'older').length).toBeLessThanOrEqual(4)
+    expect(grid.patched).toBe(0)
+  })
   it('places heights correctly, across block borders too', async () => {
     fakeIgn()
     const bounds = { minX: -900, minY: -40, maxX: 900, maxY: 40 }

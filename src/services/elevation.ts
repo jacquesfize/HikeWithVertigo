@@ -10,9 +10,13 @@ const LIDAR = 'IGNF_LIDAR-HD_MNT_ELEVATION.ELEVATIONGRIDCOVERAGE.LAMB93'
 const RGE = 'ELEVATION.ELEVATIONGRIDCOVERAGE.HIGHRES'
 const RGE_CELL = 5
 const TERRARIUM = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium'
-const TIMEOUT = 20_000
-/** Every IGN request is one block of the world lattice, this many cells per side. */
-const BLOCK = 512
+/** IGN can take 20 s when busy; giving up would silently mean coarser terrain. */
+const TIMEOUT = 45_000
+/**
+ * Every IGN request is one block of the world lattice, this many cells per side. Coarse
+ * cells get smaller blocks, or they would reach tens of kilometres beyond the trail.
+ */
+const blockCells = (cell: number) => (cell >= 8 ? 128 : cell >= 4 ? 256 : 512)
 const TILE = 256
 const WORLD = 2 * Math.PI * 6378137
 const MAX_ZOOM = 15
@@ -67,15 +71,19 @@ async function ignBlock(layer: string, m: Bounds, width: number, height: number,
 }
 
 /** Unknown where IGN has no data or a block failed. */
-async function ignHeights(layer: string, m: Bounds, width: number, height: number, signal?: AbortSignal): Promise<Float32Array> {
+async function ignHeights(
+  layer: string, m: Bounds, width: number, height: number, block: number, signal?: AbortSignal,
+  needed: (x: number, y: number) => boolean = () => true,
+): Promise<Float32Array> {
   const out = new Float32Array(width * height).fill(NaN)
   const cx = (m.maxX - m.minX) / width
   const cy = (m.maxY - m.minY) / height
   const jobs: Promise<void>[] = []
-  for (let y = 0; y < height; y += BLOCK) {
-    for (let x = 0; x < width; x += BLOCK) {
-      const w = Math.min(BLOCK, width - x)
-      const h = Math.min(BLOCK, height - y)
+  for (let y = 0; y < height; y += block) {
+    for (let x = 0; x < width; x += block) {
+      if (!needed(x, y)) continue
+      const w = Math.min(block, width - x)
+      const h = Math.min(block, height - y)
       const box = { minX: m.minX + x * cx, maxX: m.minX + (x + w) * cx, maxY: m.maxY - y * cy, minY: m.maxY - (y + h) * cy }
       jobs.push(
         ignBlock(layer, box, w, h, signal).then(
@@ -276,19 +284,21 @@ export function shrink(data: Float32Array, width: number, height: number, k: num
 
 const countMissing = (data: Float32Array) => data.reduce((n, h) => n + (Number.isNaN(h) ? 1 : 0), 0)
 
-/** LiDAR first, then the older IGN model for its gaps. */
-async function franceHeights(m: Bounds, width: number, height: number, cell: number, signal?: AbortSignal) {
-  const older = async () => {
-    // Asked for coarse cells, RGE is wrong by up to 300 m near cliffs: ask finer and average
-    const k = Math.min(4, Math.max(1, Math.ceil(cell / RGE_CELL)))
-    const fine = removeSteps(await ignHeights(RGE, m, width * k, height * k, signal), width * k, height * k, cell / k)
-    return k === 1 ? fine : shrink(fine, width, height, k)
-  }
-  const lidar = await ignHeights(LIDAR, m, width, height, signal)
-  const missing = countMissing(lidar)
-  if (!missing) return lidar
-  if (missing === lidar.length) return older()
-  return patchHeights(trimBorder(lidar, width, height), await older(), width, height)
+/** LiDAR first, then the older IGN model, only for the blocks where LiDAR has gaps. */
+async function franceHeights(m: Bounds, width: number, height: number, cell: number, block: number, signal?: AbortSignal) {
+  const raw = await ignHeights(LIDAR, m, width, height, block, signal)
+  if (!countMissing(raw)) return raw
+  const lidar = trimBorder(raw, width, height)
+  const gaps = new Set<number>()
+  const key = (x: number, y: number) => Math.floor(y / block) * width + Math.floor(x / block)
+  lidar.forEach((v, i) => {
+    if (Number.isNaN(v)) gaps.add(key(i % width, Math.floor(i / width)))
+  })
+  // Asked for coarse cells, RGE is wrong by up to 300 m near cliffs: ask finer and average
+  const k = Math.min(4, Math.max(1, Math.ceil(cell / RGE_CELL)))
+  const fine = await ignHeights(RGE, m, width * k, height * k, block * k, signal, (x, y) => gaps.has(key(x / k, y / k)))
+  const smooth = removeSteps(fine, width * k, height * k, cell / k)
+  return patchHeights(lidar, k === 1 ? smooth : shrink(smooth, width, height, k), width, height)
 }
 
 /** Nearest of 1, 1.5, 2, 3, 4, 6, 8... Mercator metres, so that block sizes do not depend on the trail. */
@@ -299,7 +309,7 @@ export function latticeCell(wanted: number): number {
 
 /**
  * Terrain covering at least the bounds, on a fixed world lattice. Only whole blocks are
- * requested (BLOCK cells, about 700 m for the analysis): boxes cropped around the trail
+ * requested (see blockCells, about 700 m for the analysis): boxes cropped around the trail
  * would tell the map service where it starts and goes.
  */
 export async function loadLattice(bounds: Bounds, origin: LonLat, cellSize: number, signal?: AbortSignal): Promise<PatchedGrid> {
@@ -307,15 +317,16 @@ export async function loadLattice(bounds: Bounds, origin: LonLat, cellSize: numb
   const k = localScale(origin)
   const m = toMercatorBounds(bounds, origin)
   const cell = latticeCell(cellSize / k)
-  const block = BLOCK * cell
-  const west = Math.floor(m.minX / block) * BLOCK
-  const north = Math.ceil(m.maxY / block) * BLOCK
-  const width = Math.ceil(m.maxX / block) * BLOCK - west
-  const height = north - Math.floor(m.minY / block) * BLOCK
+  const cells = blockCells(cell)
+  const block = cells * cell
+  const west = Math.floor(m.minX / block) * cells
+  const north = Math.ceil(m.maxY / block) * cells
+  const width = Math.ceil(m.maxX / block) * cells - west
+  const height = north - Math.floor(m.minY / block) * cells
   if (!(width * height <= MAX_CELLS)) throw new Error('Area too large')
   const area = { minX: west * cell, maxX: (west + width) * cell, maxY: north * cell, minY: (north - height) * cell }
 
-  let data = await franceHeights(area, width, height, cell * k, signal)
+  let data = await franceHeights(area, width, height, cell * k, cells, signal)
   const unknown = data.map((h) => (Number.isNaN(h) ? 1 : 0))
   const missing = countMissing(data)
   if (missing) {
