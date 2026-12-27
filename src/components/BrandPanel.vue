@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { setLocale, type Locale } from '@/i18n'
 import DropdownButton from './DropdownButton.vue'
+import OfflineMenu from './OfflineMenu.vue'
 
 const { t, locale } = useI18n()
 const languages: { value: Locale; label: string; flag: string }[] = [
@@ -21,8 +22,9 @@ function choose(value: Locale, close: () => void) {
   <header class="flex flex-wrap items-center gap-x-8 gap-y-3 px-2 py-1">
     <!-- The name stands on a ledge, and Vertigo is what lies beyond it. -->
     <h1 class="wordmark"><span>HikeWith</span><span>Vertigo</span></h1>
-    <p class="flex-1 basis-56 text-sm font-medium">{{ t('brand.tagline') }}</p>
-    <div class="flex flex-wrap gap-2 sm:ml-auto">
+    <p class="flex-1 basis-36 text-sm font-medium">{{ t('brand.tagline') }}</p>
+    <div class="relative flex flex-wrap gap-2 sm:ml-auto">
+      <OfflineMenu />
       <DropdownButton :label="t('brand.sources')">
         <div class="w-88 max-w-[calc(100vw-3rem)] space-y-2 p-4 text-sm">
           <p>{{ t('brand.sourcesText') }}</p>

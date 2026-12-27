@@ -13,6 +13,8 @@ const TERRARIUM = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium'
 /** IGN can take 20 s when busy; giving up would silently mean coarser terrain. */
 const IGN_TIMEOUT = 45_000
 const TERRARIUM_TIMEOUT = 20_000
+/** S3 answers either of these for tiles that do not exist. */
+const ABSENT = [403, 404]
 /**
  * Every IGN request is one block of the world lattice, this many cells per side. Coarse
  * cells get smaller blocks, or they would reach tens of kilometres beyond the trail.
@@ -128,12 +130,12 @@ async function terrariumTile(z: number, x: number, y: number, signal?: AbortSign
           context.drawImage(image, 0, 0)
           image.close()
           return decodeTerrarium(context.getImageData(0, 0, TILE, TILE).data)
-        }, { signal, timeout: TERRARIUM_TIMEOUT }),
+        }, { signal, timeout: TERRARIUM_TIMEOUT, absent: ABSENT }),
       signal,
     )
   } catch (e) {
-    // S3 answers 403 or 404 for tiles that do not exist; other faults must not be remembered
-    if (!(e instanceof HttpError && (e.status === 404 || e.status === 403))) throw e
+    // Other faults must not be remembered
+    if (!(e instanceof HttpError && ABSENT.includes(e.status))) throw e
     tile = 'missing'
   }
   tileCache.set(key, tile)

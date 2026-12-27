@@ -1,8 +1,9 @@
 import { Vector3 } from 'three'
-import { longestSide, padBounds } from '@/core/geo'
+import { longestSide } from '@/core/geo'
 import type { MapLayer, OverviewScene, SceneCallbacks, ScoredTrek, Section, TrekAnalysis } from '@/core/types'
 import { elevation } from '@/services/terrain'
 import { loadMapImage } from '@/services/tiles'
+import { overviewArea } from './areas'
 import { createOrbit, dropDirection, frameView, toWorld, type View } from './camera'
 import { createDetail } from './detail'
 import { createJobs } from './jobs'
@@ -12,7 +13,6 @@ import { createStage } from './stage'
 import { createTerrain, type HeightAt, type Terrain } from './terrain'
 import { createTrail, createTrailStyle, type Trail } from './trail'
 
-const GRID_SIDE = 340
 /** A press that moves further than this is a drag, pixels. */
 const DRAG = 6
 
@@ -179,8 +179,7 @@ export function createOverviewScene(host: HTMLElement, callbacks: SceneCallbacks
       selected = null
       if (!next) return
       const size = longestSide(next.bounds)
-      const bounds = padBounds(next.bounds, Math.min(Math.max(size * 0.15, 300), 1500))
-      const cell = Math.max(longestSide(bounds) / GRID_SIDE, 4)
+      const { bounds, cell } = overviewArea(next)
 
       const build = () => {
         layTrail(cell)

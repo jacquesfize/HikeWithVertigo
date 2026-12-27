@@ -1,10 +1,11 @@
 import { Color, Fog } from 'three'
-import { cropBounds, longestSide, padBounds } from '@/core/geo'
+import { padBounds } from '@/core/geo'
 import type {
-  Bounds, MapLayer, SceneCallbacks, ScoredTrek, Section, SectionScene, TrekAnalysis,
+  MapLayer, SceneCallbacks, ScoredTrek, Section, SectionScene, TrekAnalysis,
 } from '@/core/types'
 import { elevation } from '@/services/terrain'
 import { loadMapImage } from '@/services/tiles'
+import { sectionArea, SURROUNDINGS, surroundingsArea } from './areas'
 import { createOrbit, dropDirection, frameView, inside, toWorld, type View } from './camera'
 import { createJobs } from './jobs'
 import { createStage, MIST } from './stage'
@@ -12,34 +13,12 @@ import { createTerrain, type HeightAt, type Terrain } from './terrain'
 import { createTrail, createTrailStyle, type Trail } from './trail'
 import { createPathBand, createWalkPath, type WalkPath } from './walk'
 
-const PADDING = 150
-const MAX_SIDE = 1000
-/** IGN LiDAR holds real detail down to this size, metres. */
-const FINEST = 0.5
-/** Phones get a lighter mesh. */
-const GRID_SIDE = matchMedia('(pointer: coarse)').matches ? 500 : 900
-/** Coarse landscape around the block, only for the eye-level view. */
-const SURROUNDINGS = 2500
-const SURROUNDINGS_SIDE = 420
 const ORBIT_FOV = 40
 const WALK_FOV = 65
 /** A calm walk, four times faster than in reality. */
 const WALK_SPEED = 1.4 * 4
 /** Fastest automatic turn, radians per second. */
 const MAX_TURN = 0.6
-
-/** Box around the section, or around its worst point when it is very long. */
-export function sectionBounds(trek: TrekAnalysis, section: Section): Bounds {
-  const b: Bounds = { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity }
-  for (let i = section.start; i <= section.end; i++) {
-    const s = trek.samples[i]!
-    b.minX = Math.min(b.minX, s.x)
-    b.maxX = Math.max(b.maxX, s.x)
-    b.minY = Math.min(b.minY, s.y)
-    b.maxY = Math.max(b.maxY, s.y)
-  }
-  return cropBounds(padBounds(b, PADDING), trek.samples[section.peak]!, MAX_SIDE)
-}
 
 export function createSectionScene(host: HTMLElement, callbacks: SceneCallbacks = {}): SectionScene {
   const stage = createStage(host, () => callbacks.onError?.('webgl'))
@@ -214,12 +193,11 @@ export function createSectionScene(host: HTMLElement, callbacks: SceneCallbacks 
     if (!current || !terrain || mode !== 'walk') return Promise.resolve()
     const { trek, section } = current
     const inner = terrain
-    const peak = trek.samples[section.peak]!
-    const bounds = padBounds({ minX: peak.x, maxX: peak.x, minY: peak.y, maxY: peak.y }, SURROUNDINGS)
+    const { bounds, cell } = surroundingsArea(trek, section)
     const wanted = layer
     return jobs.run('surroundings', async (signal) => {
       if (!around) {
-        const grid = await elevation.grid(bounds, trek.origin, (SURROUNDINGS * 2) / SURROUNDINGS_SIDE, signal)
+        const grid = await elevation.grid(bounds, trek.origin, cell, signal)
         if (signal.aborted) return
         around = createTerrain(grid, { around: inner })
         around.object.visible = mode === 'walk'
@@ -231,8 +209,7 @@ export function createSectionScene(host: HTMLElement, callbacks: SceneCallbacks 
   }
 
   async function load(trek: TrekAnalysis, scored: ScoredTrek, section: Section) {
-    const bounds = sectionBounds(trek, section)
-    const cell = Math.max(FINEST, longestSide(bounds) / GRID_SIDE)
+    const { bounds, cell } = sectionArea(trek, section)
     await jobs.run('terrain', async (signal) => {
       const grid = await elevation.grid(bounds, trek.origin, cell, signal)
       if (signal.aborted) return

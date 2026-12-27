@@ -4,7 +4,7 @@ import { fixtureTrek } from '@/dev/fixture'
 import type { HeightGrid } from '@/core/types'
 import { dropDirection, frameView, toWorld } from './camera'
 import { nearestSection } from './pick'
-import { sectionBounds } from './section'
+import { allAreas, sectionArea } from './areas'
 import { createTerrain, sampleHeight } from './terrain'
 import { createWalkPath, EYE_HEIGHT, smoothAbove } from './walk'
 
@@ -85,7 +85,7 @@ describe('section preview', () => {
   const { trek, scored } = fixtureTrek()
 
   it('limits the box of a very long section around its worst point', () => {
-    const box = sectionBounds(trek, { ...scored.sections[0]!, start: 0, end: 300, peak: 290 })
+    const box = sectionArea(trek, { ...scored.sections[0]!, start: 0, end: 300, peak: 290 }).bounds
     expect(box.maxX - box.minX).toBe(1000)
     expect(box.maxX).toBeGreaterThan(trek.samples[290]!.x)
   })
@@ -104,4 +104,11 @@ describe('section preview', () => {
     // Eastwards.
     expect(Math.sin(pose.heading)).toBeGreaterThan(0.7)
   })
+})
+
+it('saves each area once, however many settings find the same section', () => {
+  const { trek, scored } = fixtureTrek()
+  const [first, second] = scored.sections
+  // The overview, then each section with its distant landscape
+  expect(allAreas(trek, [first!, second!, { ...first! }])).toHaveLength(5)
 })

@@ -48,7 +48,7 @@ export function planTiles(m: Bounds, pixels: number, maxZoom: number, maxTiles: 
 export async function tileOrParent(url: (z: number, x: number, y: number) => string, z: number, x: number, y: number, signal?: AbortSignal) {
   for (let up = 0; ; up++) {
     try {
-      const image = await request(url(z - up, x >> up, y >> up), async (r) => createImageBitmap(await r.blob()), { signal, timeout: 15_000 })
+      const image = await request(url(z - up, x >> up, y >> up), async (r) => createImageBitmap(await r.blob()), { signal, timeout: 15_000, absent: [404] })
       return { image, up }
     } catch (e) {
       signal?.throwIfAborted()
@@ -57,22 +57,39 @@ export async function tileOrParent(url: (z: number, x: number, y: number) => str
   }
 }
 
+function planImage(layer: MapLayer, bounds: Bounds, origin: LonLat) {
+  const source = SOURCES[layer]
+  const m = toMercatorBounds(bounds, origin)
+  return { source, m, plan: planTiles(m, MAX_PIXELS, source.maxZoom, source.maxTiles) }
+}
+
+/** Requests the tiles `loadMapImage` would draw, so that a recording keeps them. OpenStreetMap forbids it. */
+export async function fetchMapTiles(layer: Exclude<MapLayer, 'osm'>, bounds: Bounds, origin: LonLat): Promise<void> {
+  const { source, plan } = planImage(layer, bounds, origin)
+  const jobs: Promise<void>[] = []
+  for (let y = plan.y0; y <= plan.y1; y++) {
+    for (let x = plan.x0; x <= plan.x1; x++) {
+      jobs.push(source.limit(async () => (await tileOrParent(source.url, plan.z, x, y)).image.close()))
+    }
+  }
+  await Promise.allSettled(jobs)
+}
+
 /**
  * Draws map tiles covering the bounds on one canvas whose edges match the bounds
- * exactly (top = north).
+ * exactly (top = north). Missing tiles leave gaps, unless `whole` is asked for.
  */
 export async function loadMapImage(
   layer: MapLayer,
   bounds: Bounds,
   origin: LonLat,
   signal?: AbortSignal,
+  whole = false,
 ): Promise<HTMLCanvasElement> {
   signal?.throwIfAborted()
-  const source = SOURCES[layer]
-  const m = toMercatorBounds(bounds, origin)
+  const { source, m, plan } = planImage(layer, bounds, origin)
   const spanX = m.maxX - m.minX
   const spanY = m.maxY - m.minY
-  const plan = planTiles(m, MAX_PIXELS, source.maxZoom, source.maxTiles)
   // Never larger than what the tiles can fill
   const scale = Math.min(MAX_PIXELS / longestSide(m), (TILE / plan.size) * 2)
   const canvas = document.createElement('canvas')
@@ -105,6 +122,7 @@ export async function loadMapImage(
   }
   const results = await Promise.allSettled(jobs)
   signal?.throwIfAborted()
-  if (results.every((r) => r.status === 'rejected')) throw new Error(`No ${layer} tile could be loaded`)
+  const failed = results.filter((r) => r.status === 'rejected').length
+  if (failed && (whole || failed === results.length)) throw new Error(`${failed} ${layer} tiles could not be loaded`)
   return canvas
 }

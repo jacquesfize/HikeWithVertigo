@@ -115,9 +115,11 @@ export function createDetail(
       const cell = longestSide(bounds) / SIDE
       const [grid, image] = await Promise.all([
         elevation.grid(bounds, origin, cell, signal),
-        loadMapImage(layer, bounds, origin, signal),
+        loadMapImage(layer, bounds, origin, signal, true),
       ])
       if (signal.aborted) return
+      // Without network only part of the square may be saved: holes would replace a complete map
+      if (grid.data.some(Number.isNaN)) throw new Error('Incomplete terrain')
       pending = null
       shown?.terrain.dispose()
       // Never cut, but the same shader as the overview: a different one would be recompiled each time

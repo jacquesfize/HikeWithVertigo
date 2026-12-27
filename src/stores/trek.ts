@@ -55,6 +55,22 @@ export const useTrek = defineStore('trek', () => {
     select(list[next]!.id)
   }
 
+  function show(result: TrekAnalysis, name: string | null) {
+    analysis.value = result
+    fileName.value = name
+    hovered.value = null
+    select(worst.value?.id ?? null)
+  }
+
+  /** Shows a saved analysis, without network or computing. */
+  function open(result: TrekAnalysis, name: string | null) {
+    running?.abort()
+    running = null
+    error.value = null
+    show(result, name)
+    status.value = 'ready'
+  }
+
   /** On failure the previous trek, if any, stays on screen. */
   async function load(xml: string, name: string) {
     running?.abort()
@@ -72,10 +88,7 @@ export const useTrek = defineStore('trek', () => {
         run.signal,
       )
       if (running !== run) return
-      analysis.value = result
-      fileName.value = name
-      hovered.value = null
-      select(worst.value?.id ?? null)
+      show(result, name)
     } catch (e) {
       if (running !== run) return
       error.value = e instanceof GpxError ? e.code : 'network'
@@ -99,6 +112,6 @@ export const useTrek = defineStore('trek', () => {
 
   return {
     status, error, progress, fileName, analysis, scored, sections, worst, selected, exposedLength, hovered, picks,
-    select, selectNext, loadFile, loadExample,
+    select, selectNext, open, loadFile, loadExample,
   }
 })

@@ -1,3 +1,5 @@
+import { currentRecording, savedAnswer } from './saved'
+
 export type Limiter = <T>(job: () => Promise<T>, signal?: AbortSignal) => Promise<T>
 
 /** Runs at most `max` jobs at once. Aborted jobs leave the queue without starting. */
@@ -38,22 +40,45 @@ export class HttpError extends Error {
   }
 }
 
-/** Reads a response fully within `timeout`, with one retry for faults that may pass. */
-export async function request<T>(
-  url: string, read: (r: Response) => Promise<T>, options: { signal?: AbortSignal; timeout: number; retry?: boolean; init?: RequestInit },
-): Promise<T> {
-  const { signal, timeout, retry = true, init } = options
+interface RequestOptions {
+  signal?: AbortSignal
+  timeout: number
+  retry?: boolean
+  init?: RequestInit
+  /** Statuses meaning "nothing here", which is an answer worth saving, not a fault. */
+  absent?: number[]
+}
+
+/**
+ * Reads a response fully within `timeout`, with one retry for faults that may pass.
+ * Plain GETs, so maps and terrain, are looked up in the saved hike first.
+ */
+export async function request<T>(url: string, read: (r: Response) => Promise<T>, options: RequestOptions): Promise<T> {
+  const { signal, timeout, retry = true, init, absent = [] } = options
+  const recording = init ? null : currentRecording()
   for (let attempt = 0; ; attempt++) {
     signal?.throwIfAborted()
     const limit = AbortSignal.timeout(timeout)
     try {
-      const response = await fetch(url, { ...init, signal: signal ? AbortSignal.any([signal, limit]) : limit })
-      if (!response.ok) throw new HttpError(response.status)
-      return await read(response)
+      const response = (!init && await savedAnswer(url))
+        || await fetch(url, { ...init, signal: signal ? AbortSignal.any([signal, limit]) : limit })
+      const copy = recording && response.clone()
+      if (!response.ok) {
+        if (copy && absent.includes(response.status)) await recording.keep(url, copy)
+        throw new HttpError(response.status)
+      }
+      const result = await read(response)
+      // Only once read: an unreadable answer must not be saved
+      if (copy) await recording.keep(url, copy)
+      return result
     } catch (e) {
       signal?.throwIfAborted()
       const permanent = e instanceof HttpError && e.status < 500 && e.status !== 429
-      if (attempt > 0 || !retry || permanent) throw e
+      // Trying again without network would only delay the message
+      if (attempt > 0 || !retry || permanent || navigator.onLine === false) {
+        recording?.fail(url)
+        throw e
+      }
       await new Promise((r) => setTimeout(r, 400))
     }
   }

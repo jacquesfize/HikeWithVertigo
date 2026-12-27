@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { ANALYSIS } from '@/core/config'
 import type { AnalysisStep } from '@/core/types'
 import { useFormat } from '@/i18n/format'
+import { useOffline } from '@/stores/offline'
 import { useTrek } from '@/stores/trek'
 import AppIcon from './AppIcon.vue'
 import BasePanel from './BasePanel.vue'
@@ -11,6 +12,7 @@ const MAX_BYTES = 25 * 1024 * 1024
 const STEPS: AnalysisStep[] = ['terrain', 'osm', 'metrics']
 
 const store = useTrek()
+const offline = useOffline()
 const { t, length, percent } = useFormat()
 const input = ref<HTMLInputElement | null>(null)
 const tooBig = ref(false)
@@ -72,6 +74,7 @@ function example() {
         {{ store.analysis ? t('upload.change') : t('upload.choose') }}
       </button>
       <template v-if="!store.analysis">
+        <button v-if="offline.saved" type="button" class="btn btn-plain mt-2 px-2 text-sm" @click="offline.open()">{{ t('offline.openSaved') }}</button>
         <button type="button" class="btn-text min-h-10 text-sm font-semibold" @click="example">{{ t('upload.example') }}</button>
       </template>
       <div v-if="error" role="alert" class="mt-1 rounded-md bg-panel p-3 text-sm ring-2 ring-level-3">

@@ -15,6 +15,9 @@ Everything runs in Docker. Do not run npm on the host: its `node_modules` is not
 | Types and tests (not running) | `docker compose run --rm app npm run check` |
 | One test file | `docker compose exec -T app npx vitest run src/three/detail.test.ts` |
 | Production, http://localhost:8080 | `docker compose -f compose.prod.yaml up -d --build` |
+| User docs, http://localhost:8000 | `docker compose -f compose.docs.yaml up docs` |
+| Doc screenshots, all or by name (`--list`) | `docker compose -f compose.docs.yaml run --rm screenshots carte reglages` |
+| Check the scoring tables in the docs | `docker compose -f compose.docs.yaml run --rm tables` (`--write` updates them) |
 
 The production build runs types and tests too. There is no linter or CI.
 
@@ -22,6 +25,7 @@ The production build runs types and tests too. There is no linter or CI.
 
 - **No backend, no database, no API key.** Only free public services, called from the browser.
 - **GPX upload only for now.** Reading a trail from a web page is wanted later, but needs a relay server.
+- **Offline is explicit**: one hike, saved on request, never automatically.
 - **France first**, with coarser world terrain elsewhere and a visible warning.
 - **French (default) and English**: add every text to both `src/i18n/fr.ts` and `en.ts`.
 - **Never say a hike is safe.** Say "no difficult section detected" and keep the limits visible.
@@ -62,6 +66,17 @@ GPX -> core/gpx, core/track (sample every 10 m)
   `services/terrain`, which runs it in `workers/terrain.worker`; the analysis has its own worker.
 - A scene keeps one `createTrailStyle()` for its lifetime; creating materials recompiles shaders.
 
+## Offline
+
+- `src/offline/sw.js` (production builds only) keeps the app itself; `vite.config.ts` fills in its file
+  list. A new version starts only once every open tab is closed.
+- The saved hike is one cache (`services/saved.ts`), filled by `workers/offline.worker`, which replays the
+  loaders of the 3D views. `request` in `services/http.ts` reads it before the network, so every map and
+  terrain GET must go through `request`.
+- Areas loaded by the 3D views belong in `three/areas.ts`, or saving will miss them.
+- Raise `FORMAT` in `services/saved.ts` whenever `TrekAnalysis` or its metrics change.
+- It needs HTTPS or localhost.
+
 ## Privacy rules
 
 The GPX file and exact route never leave the browser. Requests must not reveal where a trail
@@ -79,7 +94,8 @@ starts or goes, so do not crop them to the trail:
 - **IGN can take 20 s per block when busy.** Keep the long timeout, and ask for few cells: too many
   blocks once kept a 10 km hike from finishing within 45 s.
 - **Plan IGN is capped at zoom 17**: above that it has no hillshading and bare slopes turn white.
-- **OpenStreetMap tiles** are run by volunteers: keep 2 parallel requests and 40 tiles per image.
+- **OpenStreetMap tiles** are run by volunteers: keep 2 parallel requests and 40 tiles per image, and
+  never download them in advance, not even for offline use: their policy forbids it.
   They need the site origin as referrer.
 - **Overpass** is unreliable: the analysis must still work without it. It rejects vague client
   names with a 406; use an honest, neutral one and never imitate a browser.
@@ -95,12 +111,16 @@ starts or goes, so do not crop them to the trail:
 3. The example trail (Dent de Crolles, 3.1 km) should show **601 m exposed, 19 %** with default
    settings. A different result means detection changed: explain why.
 4. For loading changes, also try a hike of about 10 km (the analysis took 8 to 21 s, depending on how busy IGN is).
+5. After changing a threshold or formula, run `tables` and reread `docs/calcul`: only numbers are checked.
+6. After a visible change, redo the affected doc screenshots by name and look at them.
 
 Not tested yet: Safari, Firefox, real phones, very long hikes.
 
 ## Conventions
 
-- Code, comments and docs in English, in plain words. Comments explain why, not what.
+- Code, comments and `README.md` in English, in plain words; the user docs in `docs/` are in French. Comments explain why, not what.
 - Tests sit next to the code (`*.test.ts`); `core/testing.ts` and `dev/fixture.ts` hold helpers.
+- `explainPoint` and `scoreTrek` (`core/score.ts`) share one formula: change both displays through it.
+- Playwright has the same version in `tools/screenshots/Dockerfile` and `package.json`.
 - TypeScript stays on 5.9 for `vue-tsc` compatibility.
 - Commit or push only when asked. Work happens on `main`; there is no remote yet.

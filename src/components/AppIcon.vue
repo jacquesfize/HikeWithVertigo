@@ -10,6 +10,8 @@ const PATHS = {
   play: 'M8 5.5v13l10.5-6.5z',
   pause: 'M9 6v12M15 6v12',
   whole: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5',
+  offline: 'M12 3v12M7 10l5 5 5-5M4 20h16',
+  noNetwork: 'M3 3l18 18M5 12a10 10 0 0 1 4-2.4M2 8.5A15 15 0 0 1 6 6M12.5 5a15 15 0 0 1 9.5 3.5M15 10.2a10 10 0 0 1 4 1.8M8.5 15.5a5 5 0 0 1 7 0M12 19.5h.01',
   close: 'M6 6l12 12M18 6L6 18',
 }
 export type IconName = keyof typeof PATHS

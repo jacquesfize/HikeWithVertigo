@@ -2,7 +2,10 @@
 import { onBeforeUnmount, onMounted, ref, useId, useTemplateRef } from 'vue'
 import AppIcon from './AppIcon.vue'
 
-/** A button that opens a small panel under itself. The slot receives `close`. */
+/**
+ * A button that opens a small panel under itself. The slot receives `close`. On phones the
+ * panel hangs from the nearest positioned parent instead, or it would leave the screen.
+ */
 defineProps<{ label: string }>()
 
 const open = ref(false)
@@ -28,7 +31,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div ref="root" class="relative" @keydown.esc="open && close()">
+  <div ref="root" class="sm:relative" @keydown.esc="open && close()">
     <button ref="button" type="button" class="btn btn-plain text-sm" :aria-expanded="open" :aria-controls="id" @click="open = !open">
       <slot name="label">{{ label }}</slot>
       <AppIcon name="down" class="-mr-1.5" :class="{ 'rotate-180': open }" />
