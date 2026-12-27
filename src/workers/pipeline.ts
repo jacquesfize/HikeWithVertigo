@@ -7,7 +7,7 @@ import type { PatchedGrid } from '@/services/elevation'
 import type { OsmFacts } from '@/services/overpass'
 
 /** Terrain is loaded in tiles along the trail, never as one grid; longest side in metres. */
-const CHUNK = 1000
+const CHUNK = 400
 /** Rays start up to gpsError off the track; the rest is interpolation margin. */
 const MARGIN = ANALYSIS.reach + ANALYSIS.gpsError + 4
 /** Below this share, unknown IGN cells are holes rather than a border. */
@@ -51,7 +51,7 @@ export async function runAnalysis(
   let failure: unknown
   const grids = await Promise.all(
     chunks.map(async (c) => {
-      const grid = await sources.grid(c.bounds, origin, ANALYSIS.cell, signal).catch((e: unknown) => {
+      const grid = await sources.grid(c.bounds, origin, ANALYSIS.terrainCell, signal).catch((e: unknown) => {
         failure = e
         return null
       })

@@ -10,8 +10,13 @@ import type { Equipment, FactorKey, Level, PresetKey } from './types'
 export const ANALYSIS = {
   /** Distance between two samples, metres. */
   step: 10,
-  /** Terrain cell used beside the path, metres. */
+  /** Distance between two heights read beside the path, metres. */
   cell: 2,
+  /**
+   * Terrain loaded for the analysis, metres. At 2 m cliffs are blunted and sections get
+   * missed; 1.4 m finds the same sections as 1 m for half the download. IGN goes down to 0.5.
+   */
+  terrainCell: 1.4,
   /** How far to look for a drop on each side, metres. */
   reach: 30,
   /** GPS tracks can be off by this much, so edges this close count as adjacent. */

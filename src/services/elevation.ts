@@ -1,17 +1,18 @@
-import { toMercatorBounds } from '@/core/geo'
+import { localScale, mercatorX, mercatorY, toMercatorBounds } from '@/core/geo'
+import { gridSampler } from '@/core/metrics'
 import type { Bounds, ElevationProvider, HeightGrid, LonLat } from '@/core/types'
 import { Cache, createLimiter, HttpError, request } from './http'
 
 const IGN = 'https://data.geopf.fr/wms-r'
-/** Real 1 m ground heights, France only, still a few gaps. */
+/** Real 0.5 m ground heights, France only, still a few gaps. */
 const LIDAR = 'IGNF_LIDAR-HD_MNT_ELEVATION.ELEVATIONGRIDCOVERAGE.LAMB93'
 /** Older model, complete but about 3.3 x 4.7 m, repeated when asked for finer cells. */
 const RGE = 'ELEVATION.ELEVATIONGRIDCOVERAGE.HIGHRES'
 const RGE_CELL = 5
 const TERRARIUM = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium'
 const TIMEOUT = 20_000
-/** Largest IGN request, cells per side. */
-const BLOCK = 1024
+/** Every IGN request is one block of the world lattice, this many cells per side. */
+const BLOCK = 512
 const TILE = 256
 const WORLD = 2 * Math.PI * 6378137
 const MAX_ZOOM = 15
@@ -19,9 +20,11 @@ const MIN_ZOOM = 9
 /** Most cells handled at once, whatever the caller asks. */
 const MAX_CELLS = 4096 * 4096
 
-const ignLimit = createLimiter(4)
+const ignLimit = createLimiter(6)
 const terrariumLimit = createLimiter(4)
-const ignCache = new Cache<Float32Array>(48)
+const ignCache = new Cache<Float32Array>(64)
+/** Blocks being loaded, shared by neighbouring parts of the same job. */
+const ignPending = new Map<string, { signal?: AbortSignal; data: Promise<Float32Array> }>()
 const tileCache = new Cache<Float32Array | 'missing'>(96)
 
 /** Both services mark unknown ground with impossible heights. */
@@ -47,12 +50,20 @@ async function ignBlock(layer: string, m: Bounds, width: number, height: number,
   const url = `${IGN}?${query}`
   const cached = ignCache.get(url)
   if (cached) return cached
-  const data = await ignLimit(
+  const pending = ignPending.get(url)
+  if (pending && pending.signal === signal) return pending.data
+  const data = ignLimit(
     () => request(url, async (r) => decodeBil(await r.arrayBuffer(), width * height), { signal, timeout: TIMEOUT }),
     signal,
   )
-  ignCache.set(url, data)
-  return data
+  ignPending.set(url, { signal, data })
+  try {
+    const heights = await data
+    ignCache.set(url, heights)
+    return heights
+  } finally {
+    if (ignPending.get(url)?.data === data) ignPending.delete(url)
+  }
 }
 
 /** Unknown where IGN has no data or a block failed. */
@@ -280,27 +291,84 @@ async function franceHeights(m: Bounds, width: number, height: number, cell: num
   return patchHeights(trimBorder(lidar, width, height), await older(), width, height)
 }
 
-export async function loadGrid(bounds: Bounds, origin: LonLat, cellSize: number, signal?: AbortSignal): Promise<PatchedGrid> {
+/** Nearest of 1, 1.5, 2, 3, 4, 6, 8... Mercator metres, so that block sizes do not depend on the trail. */
+export function latticeCell(wanted: number): number {
+  const power = 2 ** Math.floor(Math.log2(wanted))
+  return [power, 1.5 * power, 2 * power].reduce((a, b) => (Math.abs(Math.log(b / wanted)) < Math.abs(Math.log(a / wanted)) ? b : a))
+}
+
+/**
+ * Terrain covering at least the bounds, on a fixed world lattice. Only whole blocks are
+ * requested (BLOCK cells, about 700 m for the analysis): boxes cropped around the trail
+ * would tell the map service where it starts and goes.
+ */
+export async function loadLattice(bounds: Bounds, origin: LonLat, cellSize: number, signal?: AbortSignal): Promise<PatchedGrid> {
   signal?.throwIfAborted()
-  const width = Math.max(1, Math.round((bounds.maxX - bounds.minX) / cellSize))
-  const height = Math.max(1, Math.round((bounds.maxY - bounds.minY) / cellSize))
-  if (!(width * height <= MAX_CELLS)) throw new Error('Area too large')
+  const k = localScale(origin)
   const m = toMercatorBounds(bounds, origin)
-  let data = await franceHeights(m, width, height, cellSize, signal)
+  const cell = latticeCell(cellSize / k)
+  const block = BLOCK * cell
+  const west = Math.floor(m.minX / block) * BLOCK
+  const north = Math.ceil(m.maxY / block) * BLOCK
+  const width = Math.ceil(m.maxX / block) * BLOCK - west
+  const height = north - Math.floor(m.minY / block) * BLOCK
+  if (!(width * height <= MAX_CELLS)) throw new Error('Area too large')
+  const area = { minX: west * cell, maxX: (west + width) * cell, maxY: north * cell, minY: (north - height) * cell }
+
+  let data = await franceHeights(area, width, height, cell * k, signal)
+  const unknown = data.map((h) => (Number.isNaN(h) ? 1 : 0))
   const missing = countMissing(data)
   if (missing) {
     try {
-      const world = await terrariumHeights(m, width, height, signal)
+      const world = await terrariumHeights(area, width, height, signal)
       data = missing === data.length ? world : patchHeights(data, world, width, height)
     } catch (e) {
       signal?.throwIfAborted()
       // Part of the area is still known: keep it
       if (missing === data.length) throw e
     }
-    if (data.every((h) => Number.isNaN(h))) throw new Error('No terrain here')
   }
-  const patched = missing / data.length
-  return { bounds, width, height, data, source: patched > 0.5 ? 'terrarium' : 'ign', patched }
+
+  // Crop to the bounds, plus one cell for interpolation
+  const x0 = Math.max(0, Math.floor(m.minX / cell) - west - 1)
+  const x1 = Math.min(width, Math.ceil(m.maxX / cell) - west + 1)
+  const y0 = Math.max(0, north - Math.ceil(m.maxY / cell) - 1)
+  const y1 = Math.min(height, north - Math.floor(m.minY / cell) + 1)
+  const w = x1 - x0, h = y1 - y0
+  const out = new Float32Array(w * h)
+  let patched = 0
+  for (let y = 0; y < h; y++) {
+    const from = (y0 + y) * width + x0
+    out.set(data.subarray(from, from + w), y * w)
+    for (let x = 0; x < w; x++) patched += unknown[from + x]!
+  }
+  if (out.every((v) => Number.isNaN(v))) throw new Error('No terrain here')
+  patched /= out.length
+  const ox = mercatorX(origin.lon), oy = mercatorY(origin.lat)
+  return {
+    bounds: {
+      minX: ((west + x0) * cell - ox) * k, maxX: ((west + x1) * cell - ox) * k,
+      maxY: ((north - y0) * cell - oy) * k, minY: ((north - y1) * cell - oy) * k,
+    },
+    width: w, height: h, data: out, source: patched > 0.5 ? 'terrarium' : 'ign', patched,
+  }
+}
+
+/** Same terrain, resampled to exactly the bounds asked for. */
+export async function loadGrid(bounds: Bounds, origin: LonLat, cellSize: number, signal?: AbortSignal): Promise<PatchedGrid> {
+  const width = Math.max(1, Math.round((bounds.maxX - bounds.minX) / cellSize))
+  const height = Math.max(1, Math.round((bounds.maxY - bounds.minY) / cellSize))
+  if (!(width * height <= MAX_CELLS)) throw new Error('Area too large')
+  const lattice = await loadLattice(bounds, origin, cellSize, signal)
+  const at = gridSampler(lattice)
+  const data = new Float32Array(width * height)
+  for (let i = 0; i < data.length; i++) {
+    data[i] = at(
+      bounds.minX + (((i % width) + 0.5) / width) * (bounds.maxX - bounds.minX),
+      bounds.maxY - ((Math.floor(i / width) + 0.5) / height) * (bounds.maxY - bounds.minY),
+    )
+  }
+  return { ...lattice, bounds, width, height, data }
 }
 
 export const elevation: ElevationProvider = { grid: loadGrid }

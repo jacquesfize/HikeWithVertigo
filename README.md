@@ -27,14 +27,14 @@ service, also allow it in the `Content-Security-Policy` line of `docker/nginx.co
 
 | Need | Source |
 |---|---|
-| Terrain in France | IGN LiDAR HD (1 m), then RGE ALTI for its gaps |
+| Terrain in France | IGN LiDAR HD (0.5 m), then RGE ALTI for its gaps |
 | Terrain elsewhere | Terrain Tiles on AWS, much coarser: the app shows a warning |
 | Base maps | IGN Plan and aerial photo, OpenStreetMap |
 | Cables, ladders, bridges, SAC grade | OpenStreetMap through Overpass; optional |
 
 The GPX file and the exact route stay in the browser. These services receive the map areas to
-load, which reveal roughly where the hike goes: terrain blocks up to 1 km wide along the trail,
-and squares of about 2 km for OpenStreetMap.
+load, which reveal roughly where the hike goes: fixed map blocks
+of about 300 m or more for terrain, standard map tiles, and squares of about 2 km for OpenStreetMap.
 
 ## How detection works
 

@@ -1,8 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { padBounds, toLonLat } from '@/core/geo'
+import { mercatorX, padBounds, toLonLat } from '@/core/geo'
+import { gridSampler } from '@/core/metrics'
 import { ORIGIN, north, track } from '@/core/testing'
 import { runAnalysis, terrainChunks } from '@/workers/pipeline'
-import { decodeBil, decodeTerrarium, patchHeights, removeSteps, shrink, trimBorder } from './elevation'
+import { decodeBil, decodeTerrarium, latticeCell, loadGrid, loadLattice, patchHeights, removeSteps, shrink, trimBorder } from './elevation'
 import { createLimiter, request } from './http'
 import { buildQuery, loadOsm, matchOsm, type OsmElement } from './overpass'
 import { planTiles, tileOrParent } from './tiles'
@@ -130,9 +131,9 @@ describe('runAnalysis', () => {
   it('covers the trail with small overlapping areas', () => {
     const samples = track(Array.from({ length: 2500 }, (_, i) => ({ x: i * 7, y: i * 7 })))
     const chunks = terrainChunks(samples)
-    expect(chunks.length).toBeLessThan(30)
+    expect(chunks.length).toBeLessThan(70)
     for (const c of chunks) {
-      expect(c.bounds.maxX - c.bounds.minX).toBeLessThanOrEqual(1000)
+      expect(c.bounds.maxX - c.bounds.minX).toBeLessThanOrEqual(400)
       for (let i = c.start; i <= c.end; i++) {
         const near = padBounds({ minX: samples[i]!.x, maxX: samples[i]!.x, minY: samples[i]!.y, maxY: samples[i]!.y }, 40)
         expect(near.minX >= c.bounds.minX && near.maxY <= c.bounds.maxY).toBe(true)
@@ -168,6 +169,43 @@ describe('IGN heights', () => {
     data[0] = NaN
     const out = trimBorder(data, 5, 5)
     expect([...out].flatMap((v, i) => (Number.isNaN(v) ? [i] : []))).toEqual([0, 1, 5, 6])
+  })
+})
+
+describe('terrain requests', () => {
+  /** Heights equal to the Mercator x of each cell, relative to a round number. */
+  const BASE = 650_000
+  function fakeIgn() {
+    const boxes: number[][] = []
+    vi.stubGlobal('fetch', async (url: string) => {
+      const q = new URL(url).searchParams
+      const [minX, , maxX] = q.get('BBOX')!.split(',').map(Number)
+      const w = Number(q.get('WIDTH')), h = Number(q.get('HEIGHT'))
+      boxes.push(q.get('BBOX')!.split(',').map(Number))
+      return new Response(Float32Array.from({ length: w * h }, (_, i) => (minX! + ((i % w) + 0.5) * ((maxX! - minX!) / w) - BASE) / 10).buffer)
+    })
+    return boxes
+  }
+  it('asks for the same fixed blocks wherever the trail is inside them', async () => {
+    const boxes = fakeIgn()
+    await loadLattice({ minX: 0, minY: 0, maxX: 90, maxY: 90 }, ORIGIN, 2)
+    const block = 512 * latticeCell(2 / Math.cos((ORIGIN.lat * Math.PI) / 180))
+    expect(block * Math.cos((ORIGIN.lat * Math.PI) / 180)).toBeGreaterThan(900)
+    for (const v of boxes.flat()) expect(Math.abs(v / block - Math.round(v / block))).toBeLessThan(1e-9)
+    // A slightly different trail in the same place reveals nothing new
+    const count = boxes.length
+    await loadLattice({ minX: 7, minY: 3, maxX: 80, maxY: 85 }, ORIGIN, 2)
+    expect(boxes).toHaveLength(count)
+  })
+  it('places heights correctly, across block borders too', async () => {
+    fakeIgn()
+    const bounds = { minX: -900, minY: -40, maxX: 900, maxY: 40 }
+    const [grid, lattice] = [await loadGrid(bounds, ORIGIN, 4), await loadLattice(bounds, ORIGIN, 4)]
+    const k = Math.cos((ORIGIN.lat * Math.PI) / 180)
+    const expected = (x: number) => (mercatorX(ORIGIN.lon) + x / k - BASE) / 10
+    for (const c of [0, 100, 225, 449]) expect(grid.data[5 * grid.width + c]).toBeCloseTo(expected(-900 + (c + 0.5) * 4), 1)
+    const at = gridSampler(lattice)
+    for (const x of [-899, -300, 0, 411, 899]) expect(at(x, 12)).toBeCloseTo(expected(x), 1)
   })
 })
 

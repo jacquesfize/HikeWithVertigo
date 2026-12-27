@@ -14,7 +14,10 @@ import { createPathBand, createWalkPath, type WalkPath } from './walk'
 
 const PADDING = 150
 const MAX_SIDE = 1000
-const GRID_SIDE = 500
+/** IGN LiDAR holds real detail down to this size, metres. */
+const FINEST = 0.5
+/** Phones get a lighter mesh. */
+const GRID_SIDE = matchMedia('(pointer: coarse)').matches ? 500 : 900
 const MAP_PIXELS = 2048
 /** Coarse landscape around the block, only for the eye-level view. */
 const SURROUNDINGS = 2500
@@ -238,7 +241,7 @@ export function createSectionScene(host: HTMLElement, callbacks: SceneCallbacks 
 
   async function load(trek: TrekAnalysis, scored: ScoredTrek, section: Section) {
     const bounds = sectionBounds(trek, section)
-    const cell = Math.max(1, Math.max(bounds.maxX - bounds.minX, bounds.maxY - bounds.minY) / GRID_SIDE)
+    const cell = Math.max(FINEST, Math.max(bounds.maxX - bounds.minX, bounds.maxY - bounds.minY) / GRID_SIDE)
     await jobs.run('terrain', async (signal) => {
       const grid = await elevation.grid(bounds, trek.origin, cell, signal)
       if (signal.aborted) return
