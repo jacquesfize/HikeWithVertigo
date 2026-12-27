@@ -42,6 +42,22 @@ function readPoints(nodes: Element[]): GpxPoint[] {
   return points
 }
 
+/**
+ * Diagonal of the area covered, gaps included, km. The length alone does not limit the
+ * terrain to load: far-apart segments, or a line across the date line, add almost nothing to it.
+ */
+function extentKm(segments: GpxPoint[][]): number {
+  let minLat = 90, maxLat = -90, minLon = 180, maxLon = -180
+  for (const p of segments.flat()) {
+    minLat = Math.min(minLat, p.lat)
+    maxLat = Math.max(maxLat, p.lat)
+    minLon = Math.min(minLon, p.lon)
+    maxLon = Math.max(maxLon, p.lon)
+  }
+  const widest = minLat <= 0 && maxLat >= 0 ? 0 : Math.min(Math.abs(minLat), Math.abs(maxLat))
+  return 111.32 * Math.hypot(maxLat - minLat, (maxLon - minLon) * Math.cos(widest * rad))
+}
+
 /** Tracks first, planned routes otherwise. Needs a DOM: call it on the main thread. */
 export function parseGpx(xml: string): ParsedGpx {
   let root: Element | null
@@ -69,7 +85,7 @@ export function parseGpx(xml: string): ParsedGpx {
   let length = 0
   for (const s of segments) for (let i = 1; i < s.length; i++) length += haversine(s[i - 1]!, s[i]!)
   if (length < MIN_LENGTH) throw new GpxError('too-short')
-  if (length > ANALYSIS.maxLengthKm * 1000) throw new GpxError('too-long')
+  if (length > ANALYSIS.maxLengthKm * 1000 || extentKm(segments) > ANALYSIS.maxExtentKm) throw new GpxError('too-long')
 
   const metadata = children(root, 'metadata')[0]
   const name = text(owners.flatMap((o) => children(o, 'name'))[0]) ?? (metadata ? text(children(metadata, 'name')[0]) : null)

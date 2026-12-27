@@ -42,9 +42,21 @@ describe('matchOsm', () => {
   })
 })
 
+describe('buildQuery', () => {
+  it('asks for coarse squares and never sends the route', () => {
+    const samples = north(400)
+    const query = buildQuery(samples)
+    const boxes = [...query.matchAll(/way\(([^)]*)\)/g)].map((m) => m[1]!.split(',').map(Number))
+    // Only two decimals: about 1 km, far too coarse to describe a path
+    expect(query).not.toMatch(/\d\.\d{3}/)
+    expect(query).not.toContain('around')
+    expect(samples.every((s) => boxes.some(([a, b, c, d]) => s.lat >= a! && s.lat <= c! && s.lon >= b! && s.lon <= d!))).toBe(true)
+    expect(boxes.length).toBeLessThan(5)
+  })
+})
+
 describe('loadOsm', () => {
-  it('simplifies the query and gives up quietly', async () => {
-    expect(buildQuery(north()).match(/way\(around:[^)]*\)/)![0].split(',')).toHaveLength(5)
+  it('gives up quietly', async () => {
     const fetch = vi.fn(async () => new Response('busy', { status: 504 }))
     vi.stubGlobal('fetch', fetch)
     expect(await loadOsm(north(), ORIGIN)).toBeNull()

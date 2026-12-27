@@ -23,6 +23,8 @@ export const ANALYSIS = {
   /** Match OpenStreetMap paths up to this far from the track, metres. */
   osmMatch: 15,
   maxLengthKm: 80,
+  /** Widest area a file may span, gaps between segments included. */
+  maxExtentKm: 150,
 } as const
 
 export interface Ramp { from: number; to: number }

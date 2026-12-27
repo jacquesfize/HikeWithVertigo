@@ -16,6 +16,8 @@ const TILE = 256
 const WORLD = 2 * Math.PI * 6378137
 const MAX_ZOOM = 15
 const MIN_ZOOM = 9
+/** Most cells handled at once, whatever the caller asks. */
+const MAX_CELLS = 4096 * 4096
 
 const ignLimit = createLimiter(4)
 const terrariumLimit = createLimiter(4)
@@ -124,6 +126,7 @@ async function terrariumHeights(m: Bounds, width: number, height: number, signal
   const px1 = Math.ceil((m.maxX + WORLD / 2) / size) + 1
   const py1 = Math.ceil((WORLD / 2 - m.minY) / size) + 1
   const w = px1 - px0 + 1
+  if (w * (py1 - py0 + 1) > MAX_CELLS) throw new Error('Area too large')
   const mosaic = new Float32Array(w * (py1 - py0 + 1)).fill(NaN)
 
   async function fill(tx: number, ty: number) {
@@ -281,6 +284,7 @@ export async function loadGrid(bounds: Bounds, origin: LonLat, cellSize: number,
   signal?.throwIfAborted()
   const width = Math.max(1, Math.round((bounds.maxX - bounds.minX) / cellSize))
   const height = Math.max(1, Math.round((bounds.maxY - bounds.minY) / cellSize))
+  if (!(width * height <= MAX_CELLS)) throw new Error('Area too large')
   const m = toMercatorBounds(bounds, origin)
   let data = await franceHeights(m, width, height, cellSize, signal)
   const missing = countMissing(data)

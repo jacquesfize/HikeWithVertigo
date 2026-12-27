@@ -11,7 +11,7 @@ export const fr = {
     drop: 'ou déposez-le ici',
     release: 'Lâchez le fichier pour lancer l’analyse',
     example: 'Essayer l’exemple\u00a0: Dent de Crolles',
-    privacy: 'Votre fichier reste dans ce navigateur. Seule la zone de la carte est demandée à l’IGN, à AWS et à OpenStreetMap.',
+    privacy: 'Votre fichier reste dans ce navigateur. L’IGN, AWS et OpenStreetMap reçoivent seulement les zones de carte à charger, donc le secteur approximatif du parcours.',
     loaded: 'Trace affichée\u00a0: {name}',
     previousKept: 'La trace précédente reste affichée.',
     steps: {

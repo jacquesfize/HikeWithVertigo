@@ -14,7 +14,7 @@ export const en: Messages<typeof fr> = {
     drop: 'or drop it here',
     release: 'Release the file to start the analysis',
     example: 'Try the example: Dent de Crolles',
-    privacy: 'Your file stays in this browser. Only the map area is requested from IGN, AWS and OpenStreetMap.',
+    privacy: 'Your file stays in this browser. IGN, AWS and OpenStreetMap only receive the map areas to load, so the approximate location of the hike.',
     loaded: 'Track shown: {name}',
     previousKept: 'The previous track is still shown.',
     steps: {

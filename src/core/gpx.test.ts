@@ -72,6 +72,20 @@ describe('buildTrack', () => {
   })
 })
 
+describe('extent limit', () => {
+  const seg = (points: [number, number][]) =>
+    `<trkseg>${points.map(([lat, lon]) => `<trkpt lat="${lat}" lon="${lon}"/>`).join('')}</trkseg>`
+  it('refuses short tracks that span the world', () => {
+    // Across the date line: 200 m walked, 40,000 km once projected
+    expect(code(gpx(`<trk>${seg([[45, 179.999], [45, -179.999]])}</trk>`))).toBe('too-long')
+    // Two short walks on different continents
+    expect(code(gpx(`<trk>${seg([[45, 5], [45.01, 5]])}${seg([[-30, 140], [-30.01, 140]])}</trk>`))).toBe('too-long')
+  })
+  it('accepts stages separated by a transfer', () => {
+    expect(parseGpx(gpx(`<trk>${seg([[45, 5], [45.01, 5]])}${seg([[45.5, 5.5], [45.51, 5.5]])}</trk>`)).segments).toHaveLength(2)
+  })
+})
+
 describe('trackStats', () => {
   const at = (heights: number[]) => trackStats(heights.map((ele, i) => ({ x: 0, y: i * 10, lon: 0, lat: 0, ele, dist: i * 10, segment: 0 })))
   it('ignores height noise', () => {

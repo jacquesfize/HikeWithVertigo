@@ -32,7 +32,9 @@ service, also allow it in the `Content-Security-Policy` line of `docker/nginx.co
 | Base maps | IGN Plan and aerial photo, OpenStreetMap |
 | Cables, ladders, bridges, SAC grade | OpenStreetMap through Overpass; optional |
 
-The GPX file stays in the browser. The map area around it is requested from these services.
+The GPX file and the exact route stay in the browser. These services receive the map areas to
+load, which reveal roughly where the hike goes: terrain blocks up to 1 km wide along the trail,
+and squares of about 2 km for OpenStreetMap.
 
 ## How detection works
 

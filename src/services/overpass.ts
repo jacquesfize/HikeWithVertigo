@@ -1,7 +1,6 @@
 import { ANALYSIS } from '@/core/config'
 import { toLocal } from '@/core/geo'
 import { headings } from '@/core/metrics'
-import { segmentRanges } from '@/core/track'
 import type { Equipment, LonLat, TrackSample } from '@/core/types'
 import { request } from './http'
 
@@ -39,37 +38,39 @@ function distanceToSegment(p: XY, a: XY, b: XY): number {
   return Math.hypot(p.x - a.x - t * dx, p.y - a.y - t * dy)
 }
 
-/** Douglas-Peucker without recursion. */
-function simplify<T extends XY>(line: T[], tolerance: number): T[] {
-  const keep = new Set([0, line.length - 1])
-  const stack: [number, number][] = [[0, line.length - 1]]
-  while (stack.length) {
-    const [a, b] = stack.pop()!
-    let worst = tolerance, index = -1
-    for (let i = a + 1; i < b; i++) {
-      const d = distanceToSegment(line[i]!, line[a]!, line[b]!)
-      if (d > worst) {
-        worst = d
-        index = i
+/** Side of the map squares asked for, in squares per degree: about 2 km. */
+const SQUARES = 50
+/** Margin around the trail when choosing squares, degrees: more than osmMatch everywhere the app works. */
+const PAD = 0.0004
+
+/**
+ * Asks for whole map squares, never for the route: the trail itself stays in the browser
+ * and is matched here. Neighbouring squares of a row are merged to keep the query short.
+ */
+export function buildQuery(samples: TrackSample[]): string {
+  const rows = new Map<number, Set<number>>()
+  for (const s of samples) {
+    const padLon = PAD / Math.cos((s.lat * Math.PI) / 180)
+    for (const lat of [s.lat - PAD, s.lat + PAD]) {
+      for (const lon of [s.lon - padLon, s.lon + padLon]) {
+        const row = Math.floor(lat * SQUARES)
+        if (!rows.has(row)) rows.set(row, new Set())
+        rows.get(row)!.add(Math.floor(lon * SQUARES))
       }
     }
-    if (index < 0) continue
-    keep.add(index)
-    stack.push([a, index], [index, b])
   }
-  return line.filter((_, i) => keep.has(i))
-}
-
-export function buildQuery(samples: TrackSample[]): string {
-  // Long trails get a coarser line and a wider corridor to keep the query light
-  const tolerance = Math.max(6, Math.min(20, samples.length / 200))
-  const radius = Math.ceil(ANALYSIS.osmMatch + tolerance + 3)
+  const edge = (index: number) => (index / SQUARES).toFixed(2)
   const highways = `[highway~"^(${[...TRAILS, ...ROADS].join('|')})$"]`
-  const parts = segmentRanges(samples).map(([a, b]) => {
-    const line = simplify(samples.slice(a, b + 1), tolerance).map((p) => `${p.lat.toFixed(5)},${p.lon.toFixed(5)}`)
-    const around = `(around:${radius},${line.join(',')})`
-    return `way${around}${highways};node${around}[~"^(safety_rope|ladder|rungs)$"~"."];node${around}[highway=ladder];`
-  })
+  const parts: string[] = []
+  for (const [row, columns] of [...rows].sort((a, b) => a[0] - b[0])) {
+    const list = [...columns].sort((a, b) => a - b)
+    for (let i = 0; i < list.length; i++) {
+      const first = list[i]!
+      while (list[i + 1] === list[i]! + 1) i++
+      const box = `(${edge(row)},${edge(first)},${edge(row + 1)},${edge(list[i]! + 1)})`
+      parts.push(`way${box}${highways};node${box}[~"^(safety_rope|ladder|rungs)$"~"."];node${box}[highway=ladder];`)
+    }
+  }
   return `[out:json][timeout:${TIMEOUT / 1000}];(${parts.join('')});out tags geom;`
 }
 
