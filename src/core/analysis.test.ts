@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { computeMetrics, gridSampler, type HeightAt } from './metrics'
-import { scoreTrek } from './score'
+import { explainPoint, scoreTrek } from './score'
 import { north, preset, track, trekOn } from './testing'
 import type { FactorKey, HeightGrid, PresetKey } from './types'
 
@@ -159,6 +159,22 @@ describe('scoreTrek', () => {
     expect(sections[0]!.reasons).toEqual([{ factor: 'equipment', value: 0, equipment: ['cable'] }])
     t.metrics.forEach((m) => Object.assign(m, { equipment: [], sac: 5 }))
     expect(scoreTrek(t, preset()).sections[0]).toMatchObject({ level: 1, reasons: [{ factor: 'equipment', value: 0 }] })
+  })
+  it('explains a point with whole points adding up to its score', () => {
+    const t = trekOn(north(), ridge)
+    t.metrics[20]!.equipment = ['cable']
+    for (const key of ['uneasy', 'sensitive', 'very'] as PresetKey[]) {
+      const { scores } = scoreTrek(t, preset(key))
+      for (const i of [10, 20, 30]) {
+        const { factors, score } = explainPoint(t.metrics[i]!, preset(key))
+        // Smoothing only ever raises a score next to a higher one
+        expect(score).toBeLessThanOrEqual(scores[i]! + 0.001)
+        expect(factors.reduce((sum, f) => sum + f.points, 0)).toBe(score)
+      }
+      expect(explainPoint(t.metrics[20]!, preset(key)).score).toBe(Math.floor(scores[20]! + 0.001))
+    }
+    const mild = explainPoint(trekOn(north(), flat).metrics[20]!, preset())
+    expect(mild.score).toBe(0)
   })
   it('is fast', () => {
     const t = trekOn(north(3000), ridge)

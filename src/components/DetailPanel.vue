@@ -4,6 +4,7 @@ import { useFormat } from '@/i18n/format'
 import { useTrek } from '@/stores/trek'
 import ElevationProfile from './ElevationProfile.vue'
 import BasePanel from './BasePanel.vue'
+import CalculationDialog from './CalculationDialog.vue'
 import LevelMark from './LevelMark.vue'
 
 const store = useTrek()
@@ -26,6 +27,7 @@ watch(() => store.selected?.id, async () => {
   <BasePanel class="flex flex-col px-5 pt-2.5 pb-4" aria-labelledby="detail-title">
     <div class="flex flex-wrap items-center justify-between gap-x-6">
       <h2 id="detail-title">{{ t('detail.title') }}</h2>
+      <CalculationDialog v-if="store.analysis && store.scored" class="ml-auto" />
       <button type="button" class="btn-text min-h-10 text-sm font-semibold" :aria-expanded="showLimits" aria-controls="limits" @click="showLimits = !showLimits">
         {{ t('detail.limitsTitle') }}
       </button>
