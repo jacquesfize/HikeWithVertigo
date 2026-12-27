@@ -1,6 +1,6 @@
 import { localScale, mercatorX, mercatorY, toMercatorBounds } from '@/core/geo'
 import { gridSampler } from '@/core/metrics'
-import type { Bounds, ElevationProvider, HeightGrid, LonLat } from '@/core/types'
+import type { Bounds, HeightGrid, LonLat } from '@/core/types'
 import { Cache, createLimiter, HttpError, request } from './http'
 
 const IGN = 'https://data.geopf.fr/wms-r'
@@ -387,5 +387,3 @@ export async function loadGrid(bounds: Bounds, origin: LonLat, cellSize: number,
   }
   return { ...lattice, bounds, width, height, data }
 }
-
-export const elevation: ElevationProvider = { grid: loadGrid }

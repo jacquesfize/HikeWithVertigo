@@ -58,6 +58,8 @@ GPX -> core/gpx, core/track (sample every 10 m)
 - The left map (`three/overview.ts`) loads a sharper square around the viewed point once the camera
   rests, blended into the coarse terrain: `createDetail` in `three/detail.ts` owns its loading and
   removal. The right preview is `three/section.ts`.
+- Never import `services/elevation` in the page: its computing would freeze it. 3D views use
+  `services/terrain`, which runs it in `workers/terrain.worker`; the analysis has its own worker.
 - A scene keeps one `createTrailStyle()` for its lifetime; creating materials recompiles shaders.
 
 ## Privacy rules

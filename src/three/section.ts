@@ -3,7 +3,7 @@ import { cropBounds, longestSide, padBounds } from '@/core/geo'
 import type {
   Bounds, MapLayer, SceneCallbacks, ScoredTrek, Section, SectionScene, TrekAnalysis,
 } from '@/core/types'
-import { elevation } from '@/services/elevation'
+import { elevation } from '@/services/terrain'
 import { loadMapImage } from '@/services/tiles'
 import { createOrbit, dropDirection, frameView, inside, toWorld, type View } from './camera'
 import { createJobs } from './jobs'

@@ -1,7 +1,7 @@
 import { Vector3 } from 'three'
 import { longestSide, padBounds } from '@/core/geo'
 import type { MapLayer, OverviewScene, SceneCallbacks, ScoredTrek, Section, TrekAnalysis } from '@/core/types'
-import { elevation } from '@/services/elevation'
+import { elevation } from '@/services/terrain'
 import { loadMapImage } from '@/services/tiles'
 import { createOrbit, dropDirection, frameView, toWorld, type View } from './camera'
 import { createDetail } from './detail'

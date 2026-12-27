@@ -1,7 +1,7 @@
 import { Vector3, type PerspectiveCamera } from 'three'
 import { cropBounds, longestSide, padBounds } from '@/core/geo'
 import type { Bounds, HeightGrid, LonLat, MapLayer } from '@/core/types'
-import { elevation } from '@/services/elevation'
+import { elevation } from '@/services/terrain'
 import { loadMapImage } from '@/services/tiles'
 import { createJobs } from './jobs'
 import type { Stage } from './stage'
