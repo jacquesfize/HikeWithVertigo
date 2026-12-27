@@ -1,0 +1,22 @@
+/* Same colours and radius as the app (src/styles/main.css). White on green is a deliberate choice. */
+/* Set on the same elements as the theme, or its own values would win. */
+:root, [data-md-color-scheme], [data-md-color-primary] {
+  --md-primary-fg-color: #6ab04c;
+  --md-primary-fg-color--light: #6ab04c;
+  --md-primary-fg-color--dark: #559139;
+  --md-primary-bg-color: #fff;
+  --md-primary-bg-color--light: #fff;
+  --md-accent-fg-color: #3f7429;
+  --md-accent-fg-color--transparent: rgb(63 116 41 / 10%);
+  --md-typeset-a-color: #3f7429;
+  --md-default-fg-color: #12343b;
+}
+.md-nav__link--active, .md-nav__item .md-nav__link--active { color: #3f7429; font-weight: 700; }
+.md-typeset a { text-decoration: underline; text-underline-offset: 0.15em; }
+.md-typeset .headerlink { text-decoration: none; }
+.md-typeset img { border: 1px solid #cfd8cb; border-radius: 5px; }
+.md-typeset .admonition, .md-typeset table:not([class]), .md-search__form { border-radius: 5px; }
+.md-typeset .admonition { font-size: inherit; }
+.md-typeset img.phone { display: block; max-width: min(300px, 100%); }
+.md-typeset img.small { display: block; max-width: min(260px, 100%); }
+.md-typeset img.medium { display: block; max-width: min(346px, 100%); }

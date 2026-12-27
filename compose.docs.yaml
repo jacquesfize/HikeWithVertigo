@@ -1,0 +1,45 @@
+# Documentation: docker compose -f compose.docs.yaml up docs, then http://localhost:8000
+# See docs/installation/documentation.md for the screenshots and the static build.
+name: hike-with-vertigo-docs
+services:
+  docs:
+    image: squidfunk/mkdocs-material:9.8.3
+    command: serve --dev-addr=0.0.0.0:8000 --livereload
+    ports:
+      - "${DOCS_PORT:-8000}:8000"
+    volumes:
+      - .:/docs
+
+  # Checks the tables of docs/calcul against the code; --write updates them
+  tables:
+    profiles: [tools]
+    image: node:24-alpine
+    working_dir: /app
+    entrypoint: ["node", "tools/docs-tables/tables.mjs"]
+    volumes:
+      - .:/app
+
+  # The app as deployed, only for the screenshots: no port is opened on the host
+  app:
+    profiles: [tools]
+    build:
+      context: .
+      target: prod
+    image: hike-with-vertigo:docs
+    # Rebuilt when the code changed, so that images never show an old version
+    pull_policy: build
+
+  screenshots:
+    profiles: [tools]
+    build: tools/screenshots
+    image: hike-with-vertigo-screenshots
+    pull_policy: build
+    # Same network as the app: it answers on localhost, where browsers allow offline mode
+    network_mode: service:app
+    depends_on:
+      app:
+        condition: service_healthy
+    # Chromium needs more shared memory than the 64 MB default
+    shm_size: 1gb
+    volumes:
+      - ./docs/images:/images

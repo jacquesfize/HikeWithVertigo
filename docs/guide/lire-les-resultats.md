@@ -1,0 +1,56 @@
+# Lire les résultats
+
+## Les quatre niveaux
+
+| Niveau | Ce que cela veut dire |
+|---|---|
+| Sensible | Le vide se remarque, sans dominer. |
+| Difficile | Le vide est proche ou la pente raide. |
+| Très difficile | Le vide est haut et tout près du sentier. |
+| Extrême | À éviter si le vide vous bloque. |
+
+Plus le niveau est élevé, plus le trait est large sur la carte. Un trait fin bleu-vert signifie que **rien n’a été détecté**, pas qu’il n’y a pas de danger.
+
+Le cadre **Le parcours** résume la distance, la montée, la longueur des passages exposés et le passage le plus difficile. Un message y apparaît si le relief est moins précis ou si OpenStreetMap n’a pas répondu.
+
+## La carte 3D
+
+![Carte 3D de la Dent de Crolles : le sentier coloré selon le niveau, au bord d’une falaise](../images/carte.webp)
+
+- Faites glisser la carte pour tourner autour, utilisez la molette ou deux doigts pour zoomer.
+- Cliquez sur un passage coloré pour le choisir. L’aperçu, le profil et la liste le suivent.
+- Le bouton en haut à droite de la carte montre de nouveau tout le parcours.
+- Choisissez le fond : **Plan IGN**, **Photo** ou **OpenStreetMap**. La photo aide à voir les arbres et les rochers.
+
+## L’aperçu d’un passage
+
+![Aperçu 3D d’un passage vu de loin, avec les flèches pour changer de passage](../images/apercu.webp)
+
+Les flèches font défiler les passages. La vue s’ouvre toujours **De loin**.
+
+**À pied** montre le passage à hauteur des yeux. Comme cette vue peut être désagréable, l’application prévient avant de l’ouvrir la première fois. Vous pouvez avancer avec le bouton de lecture ou le curseur, et revenir à **De loin** à tout moment.
+
+![Vue à hauteur des yeux : le sentier longe une pente raide sous une falaise](../images/a-pied.webp)
+
+La bande colorée marque la trace. Elle n’indique pas la largeur du sentier.
+
+## Le profil et la liste
+
+![Profil altimétrique avec les passages colorés et numérotés, et liste des passages avec leur niveau et leur raison](../images/detail.webp)
+
+Les numéros du profil sont ceux de la liste. Chaque passage indique sa position, sa longueur et la raison du signalement. Gauche et droite s’entendent dans le sens de la trace.
+
+## Le détail du calcul
+
+Choisissez un passage, puis cliquez sur **Voir le calcul**.
+
+![Fenêtre du calcul : pour chacun des cinq critères, la mesure, l’intensité, le réglage et les points, puis la note sur 100](../images/calcul.webp)
+
+La fenêtre montre le point où la note du passage est la plus haute. Pour chaque critère, elle donne :
+
+- la **mesure** faite sur le relief, par exemple la hauteur du vide ;
+- son **intensité**, de 0 à 100 % ;
+- **votre réglage** ;
+- les **points** apportés à la note.
+
+La somme des points donne la note sur 100, qui fixe le niveau. La méthode est expliquée dans [Comment la difficulté est calculée](../calcul/index.md).

@@ -1,0 +1,9 @@
+{
+  "name": "hike-with-vertigo-screenshots",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "playwright": "1.66.1",
+    "sharp": "0.35.6"
+  }
+}

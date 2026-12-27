@@ -4,6 +4,9 @@ Finds the sections of a hike that may be difficult for people with a fear of hei
 Open a GPX file: the app measures the terrain on both sides of the trail and shows where
 the drops are, why a section is flagged, and what it looks like in 3D.
 
+"Voir le calcul" shows how the score of a section is made. The app can be installed, and one
+hike at a time can be saved for use without network (needs HTTPS or localhost).
+
 It helps prepare an outing. It is not a safety guarantee or medical advice.
 
 ## Run it
@@ -22,6 +25,19 @@ Change the ports with `DEV_PORT` and `PORT`. After changing dependencies, run
 The production image is nginx serving static files: no backend, database or key. The build
 fails if types or tests fail. Put it behind a reverse proxy for HTTPS. If you add a map
 service, also allow it in the `Content-Security-Policy` line of `docker/nginx.conf`.
+
+## Documentation
+
+User guide, installation and scoring method, in French, in `docs/` (MkDocs).
+
+| Task | Command |
+|---|---|
+| Read and edit, on http://localhost:8000 | `docker compose -f compose.docs.yaml up docs` |
+| Build into `site/` | `docker compose -f compose.docs.yaml run --rm docs build --strict` |
+| Redo all screenshots | `docker compose -f compose.docs.yaml run --rm screenshots` |
+| Redo some (`--list` gives the names) | `docker compose -f compose.docs.yaml run --rm screenshots carte reglages` |
+| Check the scoring tables against the code | `docker compose -f compose.docs.yaml run --rm tables` (`--write` updates them) |
+| Stop what these commands started | `docker compose -f compose.docs.yaml --profile tools down` |
 
 ## Data
 
@@ -59,6 +75,6 @@ Slope angles, weights and levels are our own calibration.
 
 `src/core` pure logic, `src/services` map services, `src/workers` analysis worker,
 `src/three` 3D scenes, `src/components` panels, `src/exports` GPX, report and image,
-`src/i18n` French and English.
+`src/i18n` French and English, `tools` documentation scripts.
 
 The example trail comes from OpenStreetMap contributors (ODbL) with IGN heights.

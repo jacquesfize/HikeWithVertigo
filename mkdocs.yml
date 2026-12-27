@@ -1,0 +1,69 @@
+site_name: HikeWithVertigo
+site_description: Repérer les passages d’une randonnée difficiles pour une personne sujette au vertige
+# Set it to the public address if the site is published
+site_url: ""
+docs_dir: docs
+site_dir: site
+
+theme:
+  name: material
+  language: fr
+  # System fonts: nothing is loaded from another site
+  font: false
+  favicon: assets/favicon.svg
+  icon:
+    logo: material/image-filter-hdr
+  palette:
+    primary: custom
+    accent: custom
+  features:
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - content.code.copy
+
+extra_css:
+  - assets/extra.css
+extra:
+  generator: false
+
+plugins:
+  - search:
+      lang: fr
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+      permalink_title: Lien vers cette section
+  - pymdownx.superfences
+  - pymdownx.highlight
+
+validation:
+  omitted_files: warn
+  absolute_links: warn
+  unrecognized_links: warn
+  anchors: warn
+
+nav:
+  - Accueil: index.md
+  - Guide d’utilisation:
+      - Ouvrir une trace: guide/ouvrir-une-trace.md
+      - Régler ce qui fait peur: guide/reglages.md
+      - Lire les résultats: guide/lire-les-resultats.md
+      - Exporter: guide/exporter.md
+      - Hors ligne et sur téléphone: guide/hors-ligne.md
+      - Limites et confidentialité: guide/limites.md
+  - Calcul de la difficulté:
+      - Comment la difficulté est calculée: calcul/index.md
+      - Les formules et les seuils: calcul/details.md
+      - Un exemple chiffré: calcul/exemple.md
+  - Installation:
+      - Installer: installation/index.md
+      - HTTPS: installation/https.md
+      - Développer: installation/developpement.md
+      - Dépannage: installation/depannage.md
+      - Tenir la documentation à jour: installation/documentation.md
