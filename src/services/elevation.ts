@@ -11,7 +11,8 @@ const RGE = 'ELEVATION.ELEVATIONGRIDCOVERAGE.HIGHRES'
 const RGE_CELL = 5
 const TERRARIUM = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium'
 /** IGN can take 20 s when busy; giving up would silently mean coarser terrain. */
-const TIMEOUT = 45_000
+const IGN_TIMEOUT = 45_000
+const TERRARIUM_TIMEOUT = 20_000
 /**
  * Every IGN request is one block of the world lattice, this many cells per side. Coarse
  * cells get smaller blocks, or they would reach tens of kilometres beyond the trail.
@@ -57,7 +58,7 @@ async function ignBlock(layer: string, m: Bounds, width: number, height: number,
   const pending = ignPending.get(url)
   if (pending && pending.signal === signal) return pending.data
   const data = ignLimit(
-    () => request(url, async (r) => decodeBil(await r.arrayBuffer(), width * height), { signal, timeout: TIMEOUT }),
+    () => request(url, async (r) => decodeBil(await r.arrayBuffer(), width * height), { signal, timeout: IGN_TIMEOUT }),
     signal,
   )
   ignPending.set(url, { signal, data })
@@ -127,7 +128,7 @@ async function terrariumTile(z: number, x: number, y: number, signal?: AbortSign
           context.drawImage(image, 0, 0)
           image.close()
           return decodeTerrarium(context.getImageData(0, 0, TILE, TILE).data)
-        }, { signal, timeout: TIMEOUT }),
+        }, { signal, timeout: TERRARIUM_TIMEOUT }),
       signal,
     )
   } catch (e) {
