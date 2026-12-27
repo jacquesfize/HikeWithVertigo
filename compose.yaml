@@ -1,0 +1,14 @@
+# Development: docker compose up
+services:
+  app:
+    build:
+      context: .
+      target: dev
+    ports:
+      - "${DEV_PORT:-5173}:5173"
+    volumes:
+      - .:/app
+      # Linux binaries stay in Docker, never mixed with the host's node_modules
+      - node_modules:/app/node_modules
+volumes:
+  node_modules:

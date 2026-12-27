@@ -1,0 +1,24 @@
+<script lang="ts">
+const PATHS = {
+  file: 'M6 3h8l5 5v13H6zM14 3v5h5M12.5 18v-6.5M9.5 14l3-3 3 3',
+  gpx: 'M5 19c4 0 3-7 7-7s3-7 7-7M5 19h.01M19 5h.01',
+  print: 'M7 9V3h10v6M7 17H4V9h16v8h-3M7 14h10v7H7z',
+  image: 'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M15.5 9h.01',
+  previous: 'M15 5l-7 7 7 7',
+  next: 'M9 5l7 7-7 7',
+  play: 'M8 5.5v13l10.5-6.5z',
+  pause: 'M9 6v12M15 6v12',
+  whole: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5',
+  close: 'M6 6l12 12M18 6L6 18',
+}
+export type IconName = keyof typeof PATHS
+</script>
+<script setup lang="ts">
+defineProps<{ name: IconName }>()
+</script>
+
+<template>
+  <svg viewBox="0 0 24 24" width="20" height="20" class="shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path :d="PATHS[name]" />
+  </svg>
+</template>

@@ -1,0 +1,18 @@
+# Deployment: docker compose -f compose.prod.yaml up -d --build
+name: hike-with-vertigo-prod
+services:
+  web:
+    build:
+      context: .
+      target: prod
+    image: hike-with-vertigo:latest
+    ports:
+      - "${PORT:-8080}:8080"
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL

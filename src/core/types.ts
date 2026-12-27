@@ -1,0 +1,169 @@
+/**
+ * Shared contracts. Everything spatial uses one local frame:
+ * Web Mercator metres minus the trek origin, multiplied by cos(origin latitude).
+ * x = east, y = north, in (very nearly) true metres. Track, terrain and map tiles
+ * all share it, so they line up exactly.
+ */
+export interface LonLat { lon: number; lat: number }
+export interface Bounds { minX: number; minY: number; maxX: number; maxY: number }
+
+export interface GpxPoint extends LonLat { ele: number | null }
+export interface ParsedGpx { name: string | null; segments: GpxPoint[][] }
+export type GpxErrorCode = 'invalid' | 'empty' | 'too-short' | 'too-long'
+
+/** One point every ~10 m along the trail. */
+export interface TrackSample extends LonLat {
+  x: number
+  y: number
+  /** Terrain height in metres (GPX height if the terrain is unknown there). */
+  ele: number
+  /** Metres walked since the start; gaps between segments are not counted. */
+  dist: number
+  /** Index of the GPX segment. Never draw or measure across two segments. */
+  segment: number
+}
+
+export type TerrainSource = 'ign' | 'terrarium'
+
+/** Heights at cell centres. Row 0 is the NORTH edge. NaN = unknown. */
+export interface HeightGrid {
+  bounds: Bounds
+  width: number
+  height: number
+  data: Float32Array
+  source: TerrainSource
+}
+
+export interface ElevationProvider {
+  /** Loads terrain for any area; IGN first, world terrain as fallback. */
+  grid(bounds: Bounds, origin: LonLat, cellSize: number, signal?: AbortSignal): Promise<HeightGrid>
+}
+
+export type Equipment = 'cable' | 'ladder' | 'via-ferrata' | 'assisted' | 'bridge'
+export type Side = 'left' | 'right' | 'both'
+
+/** Raw facts at one sample, independent from the person's settings. */
+export interface PointMetrics {
+  /** Largest drop below the path within reach on each side, metres, >= 0. */
+  dropLeft: number
+  dropRight: number
+  /** Steepest downward slope on each side, degrees 0-90. */
+  slopeLeft: number
+  slopeRight: number
+  /** Distance from the path to where that steep ground begins, metres. */
+  edgeLeft: number
+  edgeRight: number
+  /** Along the track, degrees; negative = walking down. */
+  gradient: number
+  equipment: Equipment[]
+  /** SAC grade 1-6 from OpenStreetMap, null if unknown. */
+  sac: number | null
+}
+
+export interface TrekStats {
+  length: number
+  ascent: number
+  descent: number
+  minEle: number
+  maxEle: number
+}
+
+export interface TrekAnalysis {
+  name: string | null
+  origin: LonLat
+  bounds: Bounds
+  samples: TrackSample[]
+  /** Same length and order as samples. */
+  metrics: PointMetrics[]
+  stats: TrekStats
+  /** 'mixed' when only part of the trail has IGN terrain. */
+  terrain: TerrainSource | 'mixed'
+  /** False when OpenStreetMap could not be reached: terrain-only analysis. */
+  osmAvailable: boolean
+}
+
+export type AnalysisStep = 'terrain' | 'osm' | 'metrics'
+export interface AnalysisProgress { step: AnalysisStep; ratio: number }
+
+export type FactorKey = 'drop' | 'slope' | 'ridge' | 'descent' | 'equipment'
+export type PresetKey = 'uneasy' | 'sensitive' | 'very'
+export interface VertigoSettings {
+  preset: PresetKey
+  /** How much each factor bothers the person, 0-1. */
+  weights: Record<FactorKey, number>
+}
+
+/** 0 nothing detected, 1 noticeable, 2 difficult, 3 very difficult, 4 extreme. */
+export type Level = 0 | 1 | 2 | 3 | 4
+
+export interface Reason {
+  factor: FactorKey
+  /** Metres for drop and ridge, degrees for slope and descent, 0 for equipment. */
+  value: number
+  side?: Side
+  equipment?: Equipment[]
+}
+
+export interface Section {
+  /** Stable for a given start and end, e.g. "120-164". */
+  id: string
+  /** Inclusive sample indexes. */
+  start: number
+  end: number
+  startDist: number
+  endDist: number
+  length: number
+  level: Exclude<Level, 0>
+  peakScore: number
+  peak: number
+  maxDrop: number
+  side: Side
+  /** Most important first. */
+  reasons: Reason[]
+}
+
+export interface ScoredTrek {
+  /** 0-100 per sample. */
+  scores: Float32Array
+  /** Per sample; equals 0 outside sections. */
+  levels: Uint8Array
+  sections: Section[]
+}
+
+export type MapLayer = 'ign' | 'photo' | 'osm'
+
+export interface OverviewScene {
+  setTrek(trek: TrekAnalysis | null): Promise<void>
+  setLevels(scored: ScoredTrek): void
+  setLayer(layer: MapLayer): Promise<void>
+  /** Highlights the section and moves the camera to it; null shows the whole trail. */
+  select(section: Section | null): void
+  /** Marks a point while the profile is hovered. */
+  hover(sampleIndex: number | null): void
+  /** Empty blob (size 0) when WebGL is unavailable. */
+  capture(): Promise<Blob>
+  dispose(): void
+}
+
+export interface SectionScene {
+  /** Same trek object (compared by identity) and section: only recolours the trail. */
+  show(trek: TrekAnalysis, scored: ScoredTrek, section: Section | null): Promise<void>
+  setLayer(layer: MapLayer): Promise<void>
+  /** 'orbit' looks from outside; 'walk' moves along at eye height. */
+  setMode(mode: 'orbit' | 'walk'): void
+  play(): void
+  pause(): void
+  /** Position along the section, 0-1. */
+  seek(ratio: number): void
+  /** Empty blob (size 0) when WebGL is unavailable. */
+  capture(): Promise<Blob>
+  dispose(): void
+}
+
+export interface SceneCallbacks {
+  onSelect?(sectionId: string): void
+  /** Can fire again later, e.g. when the walk loads its distant landscape. */
+  onLoading?(loading: boolean): void
+  onError?(kind: 'terrain' | 'tiles' | 'webgl'): void
+  onWalk?(ratio: number, playing: boolean): void
+}
