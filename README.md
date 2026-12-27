@@ -60,9 +60,12 @@ of about 300 m or more for terrain, standard map tiles, and squares of about 2 k
 3. The person's settings turn these facts into a score from 0 to 100, then into sections
    (`src/core/score.ts`). This step alone runs when a slider moves.
 
-All thresholds are in `src/core/config.ts`. Drop heights follow published work on visual
-height intolerance ([Huppert et al. 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7718183)).
-Slope angles, weights and levels are our own calibration.
+All thresholds are in `src/core/config.ts`. The drop heights start from a review of visual
+height intolerance ([Huppert et al. 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7718183)):
+effects on balance level off at a height of about 20 m, and anxiety at about 40 m, or 70 m in
+people with acrophobia. The study does not give thresholds for hiking: using these heights for
+our three sensitivity presets, 70 m for the least sensitive and 20 m for the most, is our own
+assumption. Slope angles, weights and levels are our own calibration too.
 
 ## Known limits
 
