@@ -10,7 +10,6 @@ import { useSettings } from '@/stores/settings'
 import { useTrek } from '@/stores/trek'
 import AppIcon from './AppIcon.vue'
 import { creditText } from './credits'
-import GlassPanel from './GlassPanel.vue'
 
 const store = useTrek()
 const settings = useSettings()
@@ -52,44 +51,21 @@ const saveImage = () =>
 </script>
 
 <template>
-  <!-- No panel here: each action is its own piece of glass. -->
   <section class="flex flex-col gap-2 sm:max-lg:flex-row sm:max-lg:flex-wrap" aria-labelledby="export-title">
     <h2 id="export-title" class="sr-only">{{ t('exports.title') }}</h2>
-    <GlassPanel as="div" class="pill" :class="{ off: !store.analysis }">
-      <button type="button" :disabled="!store.analysis" aria-describedby="export-note" @click="saveGpx">
-        <AppIcon name="gpx" />{{ t('exports.gpx') }}
-      </button>
-    </GlassPanel>
-    <GlassPanel as="div" class="pill" :class="{ off: !store.analysis }">
-      <button type="button" :disabled="!store.analysis || busy" aria-describedby="export-note" @click="run(printReport)">
-        <AppIcon name="print" />{{ t('exports.report') }}
-      </button>
-    </GlassPanel>
-    <GlassPanel as="div" class="pill" :class="{ off: !store.analysis || !canCapture }">
-      <button type="button" :disabled="!store.analysis || !canCapture || busy" aria-describedby="export-note" @click="saveImage">
-        <AppIcon name="image" />{{ t('exports.image') }}
-      </button>
-    </GlassPanel>
+    <button type="button" class="btn btn-plain export" :disabled="!store.analysis" aria-describedby="export-note" @click="saveGpx">
+      <AppIcon name="gpx" />{{ t('exports.gpx') }}
+    </button>
+    <button type="button" class="btn btn-plain export" :disabled="!store.analysis || busy" aria-describedby="export-note" @click="run(printReport)">
+      <AppIcon name="print" />{{ t('exports.report') }}
+    </button>
+    <button type="button" class="btn btn-plain export" :disabled="!store.analysis || !canCapture || busy" aria-describedby="export-note" @click="saveImage">
+      <AppIcon name="image" />{{ t('exports.image') }}
+    </button>
     <p id="export-note" class="px-3 text-xs sm:max-lg:basis-full" role="status">{{ note }}</p>
   </section>
 </template>
 
 <style scoped>
-.pill { border-radius: 1.75rem; flex: 1 1 auto; min-height: 3.25rem; }
-.pill button {
-  display: flex;
-  align-items: center;
-  gap: 0.625rem;
-  width: 100%;
-  height: 100%;
-  min-height: 3.25rem;
-  padding: 0.25rem 1.125rem;
-  border-radius: inherit;
-  font-weight: 650;
-  line-height: 1.15;
-  text-align: left;
-}
-.pill:not(.off):hover { --glass-fill: rgb(247 251 252 / 0.95); }
-.pill.off button { color: var(--color-ink-soft); }
-.pill.off { --glass-fill: rgb(247 251 252 / 0.4); }
+.export { flex: 1 1 auto; justify-content: flex-start; min-height: 3.25rem; text-align: left; }
 </style>

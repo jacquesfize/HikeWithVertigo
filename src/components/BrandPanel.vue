@@ -13,7 +13,6 @@ const languages = [
 </script>
 
 <template>
-  <!-- Printed straight on the map sheet, like a cartouche: no glass. -->
   <footer class="flex flex-col justify-end gap-2.5 px-2 pb-1">
     <!-- The name stands on a ledge, and Vertigo is what lies beyond it. -->
     <h1 class="wordmark"><span>HikeWith</span><span>Vertigo</span></h1>

@@ -2,7 +2,7 @@
 import type { Level } from '@/core/types'
 import { useFormat } from '@/i18n/format'
 import { useTrek } from '@/stores/trek'
-import GlassPanel from './GlassPanel.vue'
+import BasePanel from './BasePanel.vue'
 import LevelMark from './LevelMark.vue'
 
 const LEVELS: Level[] = [1, 2, 3, 4]
@@ -11,7 +11,7 @@ const { t, metres, length, percent, km, level, reason } = useFormat()
 </script>
 
 <template>
-  <GlassPanel class="flex flex-col p-5" aria-labelledby="stats-title">
+  <BasePanel class="flex flex-col p-5" aria-labelledby="stats-title">
     <template v-if="store.analysis">
       <h2 id="stats-title" class="mb-1">{{ t('stats.title') }}</h2>
       <dl>
@@ -34,7 +34,7 @@ const { t, metres, length, percent, km, level, reason } = useFormat()
       <button v-if="store.worst" type="button" class="worst" @click="store.select(store.worst.id)">
         <span class="block text-sm">{{ t('stats.worst') }}</span>
         <span class="mt-1 flex items-center gap-2 text-lg leading-tight font-bold">
-          <LevelMark :level="store.worst.level" on-dark />
+          <LevelMark :level="store.worst.level" />
           {{ t('stats.worstText', { level: level(store.worst.level), km: km(store.worst.startDist) }) }}
         </span>
         <span v-if="store.worst.reasons[0]" class="mt-1 block text-sm">{{ reason(store.worst.reasons[0], store.worst) }}</span>
@@ -56,7 +56,7 @@ const { t, metres, length, percent, km, level, reason } = useFormat()
         </li>
       </ul>
     </template>
-  </GlassPanel>
+  </BasePanel>
 </template>
 
 <style scoped>
@@ -68,18 +68,18 @@ dl > div {
   column-gap: 0.75rem;
   padding-block: 0.4375rem;
 }
-dl > div + div { border-top: 1px solid rgb(18 52 59 / 0.16); }
+dl > div + div { border-top: 1px solid var(--color-line); }
 dt { font-size: 0.875rem; }
 dd { font-weight: 700; }
 .worst {
-  margin: 0.5rem -0.5rem 0;
+  margin-top: 0.75rem;
   padding: 0.75rem 0.875rem;
-  border-radius: 1.25rem;
-  background: var(--color-ink);
-  color: #fff;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius);
+  background: var(--color-ground);
   text-align: left;
 }
-.worst:hover { background: var(--color-lake-deep); }
+.worst:hover { border-color: var(--color-primary-dark); background: var(--color-ground); }
 .notice {
   margin-top: 0.75rem;
   padding-left: 0.75rem;

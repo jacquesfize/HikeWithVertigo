@@ -132,7 +132,7 @@ function onMove(e: PointerEvent) {
         </template>
         <text v-for="(d, i) in xTicks" :key="d" :x="scales.x(d * 1000)" :y="size.height - 5" text-anchor="middle">{{ i ? plain(d) : `${plain(d)} km` }}</text>
       </g>
-      <path :d="area" fill="#1b7a8c" fill-opacity="0.14" />
+      <path :d="area" fill="#e3e9e0" />
       <path :d="line" fill="none" stroke="#12343b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
 
       <g
@@ -145,19 +145,19 @@ function onMove(e: PointerEvent) {
         <path v-for="(r, i) in m.runs" :key="`c${i}`" :d="r.line" class="line" stroke="#12343b" :stroke-width="r.width + 2.5" />
         <path v-for="(r, i) in m.runs" :key="`l${i}`" :d="r.line" class="line" :stroke="r.color" :stroke-width="r.width" />
         <template v-if="m.labelled">
-          <circle class="badge" :cx="m.mid" cy="12" r="10" />
+          <rect class="badge" :x="m.mid - 10" y="2" width="20" height="20" rx="5" />
           <text class="number" :x="m.mid" y="16" text-anchor="middle">{{ m.n }}</text>
         </template>
-        <rect class="hit" :x="m.hitX" y="0" :width="m.hit" :height="base" rx="6" />
+        <rect class="hit" :x="m.hitX" y="0" :width="m.hit" :height="base" rx="5" />
       </g>
 
       <g v-if="cursor" pointer-events="none">
         <line :x1="cursor.x" :x2="cursor.x" :y1="TOP" :y2="base" stroke="#12343b" stroke-width="1" />
-        <circle :cx="cursor.x" :cy="cursor.y" r="5" fill="#12343b" stroke="#f7fbfc" stroke-width="2" />
+        <circle :cx="cursor.x" :cy="cursor.y" r="5" fill="#12343b" stroke="#ffffff" stroke-width="2" />
       </g>
     </svg>
     <p
-      v-if="cursor" class="pointer-events-none absolute top-6 rounded-lg bg-ink px-2.5 py-1 text-sm whitespace-nowrap text-white" aria-hidden="true"
+      v-if="cursor" class="pointer-events-none absolute top-6 rounded-md bg-ink px-2.5 py-1 text-sm whitespace-nowrap text-white" aria-hidden="true"
       :style="cursor.x > size.width / 2 ? { right: `${size.width - cursor.x + 10}px` } : { left: `${cursor.x + 10}px` }"
     >
       <b>{{ metres(cursor.s.ele) }}</b> km {{ km(cursor.s.dist) }}<template v-if="cursor.level"><br />{{ level(cursor.level) }}</template>
@@ -172,11 +172,11 @@ function onMove(e: PointerEvent) {
 .hit { fill: transparent; }
 .line { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .mark:hover .hit { fill: rgb(18 52 59 / 0.07); }
-.mark:focus-visible .hit { stroke: var(--color-lake-deep); stroke-width: 3; }
-.badge { fill: var(--color-snow); stroke: var(--color-ink); stroke-width: 1.5; }
+.mark:focus-visible .hit { stroke: var(--color-primary-dark); stroke-width: 3; }
+.badge { fill: var(--color-panel); stroke: var(--color-ink); stroke-width: 1.5; }
 .number { fill: var(--color-ink); font-size: 12px; font-weight: 700; }
-.selected .badge { fill: var(--color-ink); }
+.selected .badge { fill: var(--color-primary); stroke: var(--color-primary); }
 .selected .number { fill: #fff; }
 .cursor-input { position: absolute; inset: auto 0 0; height: 1px; opacity: 0; pointer-events: none; }
-.cursor-input:focus-visible + svg { outline: 3px solid var(--color-lake-deep); outline-offset: 2px; border-radius: 0.5rem; }
+.cursor-input:focus-visible + svg { outline: 3px solid var(--color-primary-dark); outline-offset: 2px; border-radius: var(--radius); }
 </style>

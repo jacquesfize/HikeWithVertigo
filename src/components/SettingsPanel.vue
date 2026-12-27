@@ -4,7 +4,7 @@ import { PRESETS } from '@/core/config'
 import type { FactorKey, PresetKey } from '@/core/types'
 import { useFormat } from '@/i18n/format'
 import { useSettings } from '@/stores/settings'
-import GlassPanel from './GlassPanel.vue'
+import BasePanel from './BasePanel.vue'
 import SegmentedControl from './SegmentedControl.vue'
 import { strengthKey } from './strength'
 
@@ -24,10 +24,10 @@ const strength = (f: FactorKey) => t(`settings.strength.${strengthKey(settings.v
 </script>
 
 <template>
-  <GlassPanel class="@container flex flex-col gap-3 p-5" aria-labelledby="settings-title">
+  <BasePanel class="@container flex flex-col gap-3 p-5" aria-labelledby="settings-title">
     <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
       <h2 id="settings-title">{{ t('settings.title') }}</h2>
-      <SegmentedControl v-model="preset" class="bg-ink/10 max-sm:w-full" :legend="t('settings.presets')" :options="presets" />
+      <SegmentedControl v-model="preset" class="border border-line max-sm:w-full" :legend="t('settings.presets')" :options="presets" />
       <button v-if="adjusted" type="button" class="btn-text min-h-10 text-sm font-semibold" @click="settings.applyPreset(settings.vertigo.preset)">
         {{ t('settings.reset') }}
       </button>
@@ -43,5 +43,5 @@ const strength = (f: FactorKey) => t(`settings.strength.${strengthKey(settings.v
         <p class="-mt-1 text-sm text-ink-soft" aria-hidden="true">{{ strength(f) }}</p>
       </div>
     </div>
-  </GlassPanel>
+  </BasePanel>
 </template>

@@ -17,7 +17,7 @@ const name = useId()
 </template>
 
 <style scoped>
-.segmented { display: flex; min-width: 0; padding: 2px; border-radius: 1.375rem; }
+.segmented { display: flex; min-width: 0; padding: 2px; gap: 2px; border-radius: var(--radius); }
 label { position: relative; flex: 1 1 auto; cursor: pointer; }
 span {
   display: flex;
@@ -26,17 +26,17 @@ span {
   height: 100%;
   min-height: 2.5rem;
   padding: 0.25rem 0.875rem;
-  border-radius: 1.25rem;
+  border-radius: 3px;
   font-weight: 600;
   line-height: 1.15;
   text-align: center;
   transition: background-color 0.2s, color 0.2s;
 }
-label:hover span { background: rgb(18 90 104 / 0.1); }
+label:hover input:not(:checked) + span { background: var(--color-ground); }
 input:checked + span {
-  background: var(--color-lake-deep);
+  background: var(--color-primary);
   color: #fff;
-  box-shadow: inset 1px 1.5px 1px -0.5px rgb(255 255 255 / 0.6), inset -1px -1.5px 1px -0.5px rgb(255 255 255 / 0.3);
+  font-weight: 750;
 }
-input:focus-visible + span { outline: 3px solid var(--color-lake-deep); outline-offset: 2px; }
+input:focus-visible + span { outline: 3px solid var(--color-primary-dark); outline-offset: 2px; }
 </style>

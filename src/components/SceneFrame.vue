@@ -6,7 +6,7 @@ import { useSettings } from '@/stores/settings'
 import { useTrek } from '@/stores/trek'
 import AppIcon from './AppIcon.vue'
 import { credits } from './credits'
-import GlassPanel from './GlassPanel.vue'
+import BasePanel from './BasePanel.vue'
 
 export type SceneError = Parameters<NonNullable<SceneCallbacks['onError']>>[0]
 defineProps<{ title: string; empty: boolean; loading: boolean; error: SceneError | null }>()
@@ -19,8 +19,8 @@ const sources = computed(() => credits(settings.layer, store.analysis?.terrain))
 </script>
 
 <template>
-  <GlassPanel class="flex p-2" :class="empty ? 'glass-clear min-h-56 sm:min-h-72' : 'min-h-104'" :aria-label="title">
-    <div class="relative grow overflow-hidden rounded-[1.3125rem]" :class="{ 'bg-mist shadow-[0_0_0_1px_rgb(18_52_59/0.25)]': !empty }">
+  <BasePanel class="flex overflow-hidden" :class="empty ? 'min-h-56 sm:min-h-72' : 'min-h-104'" :aria-label="title">
+    <div class="relative grow overflow-hidden">
       <!-- The 3D scene adds its canvas to this slot. -->
       <slot name="host" />
 
@@ -41,7 +41,7 @@ const sources = computed(() => credits(settings.layer, store.analysis?.terrain))
         </div>
       </template>
     </div>
-  </GlassPanel>
+  </BasePanel>
 </template>
 
 <style scoped>
@@ -50,8 +50,8 @@ const sources = computed(() => credits(settings.layer, store.analysis?.terrain))
   right: 0;
   bottom: 0;
   padding: 0.1875rem 0.75rem 0.125rem 0.625rem;
-  border-top-left-radius: 0.625rem;
-  background: rgb(247 251 252 / 0.88);
+  border-top-left-radius: var(--radius);
+  background: var(--color-panel);
   font-size: 0.75rem;
 }
 .credits a:hover { text-decoration: underline; }

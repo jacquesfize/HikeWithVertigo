@@ -3,72 +3,40 @@
 
 @theme {
   --font-sans: 'Overpass Variable', 'Helvetica Neue', Arial, sans-serif;
-  --color-mist: #d6e4ea;
-  --color-snow: #f7fbfc;
+  --color-ground: #eef2ec;
+  --color-panel: #ffffff;
+  --color-line: #cfd8cb;
   --color-ink: #12343b;
   --color-ink-soft: #3b5a61;
-  --color-lake: #1b7a8c;
-  --color-lake-deep: #125a68;
+  /* Text on it is white and bold (2.7:1, below WCAG AA: a deliberate choice). */
+  --color-primary: #6ab04c;
+  --color-primary-hover: #559139;
+  /* Same hue, dark enough for text and outlines on white. */
+  --color-primary-dark: #3f7429;
+  --radius-*: initial;
+  --radius-md: 5px;
   --color-level-1: #f2d13c;
   --color-level-2: #f08a24;
   --color-level-3: #d7263d;
   --color-level-4: #7a2e9e;
 }
 
+/* One radius everywhere, as for rounded-md above. */
+:root { --radius: 5px; }
+
 @layer base {
-  html { overflow-anchor: none; background: var(--color-mist); color: var(--color-ink); }
+  html { overflow-anchor: none; background: var(--color-ground); color: var(--color-ink); }
   body { min-height: 100dvh; font-family: var(--font-sans); font-variant-numeric: tabular-nums; line-height: 1.4; }
   h1, h2, h3 { text-wrap: balance; }
   h2 { font-size: 1.125rem; font-weight: 750; line-height: 1.25; }
-  :focus-visible { outline: 3px solid var(--color-lake-deep); outline-offset: 2px; }
+  :focus-visible { outline: 3px solid var(--color-primary-dark); outline-offset: 2px; }
   button:not(:disabled), summary, label[for] { cursor: pointer; }
 }
 
-/*
- * Liquid glass: a thick clear pane. Its rim stays clear and bends what lies beneath
- * (displacement map per panel, see useLens.ts), its middle is frosted for reading.
- */
 @layer components {
-  .glass {
-    --glass-fill: rgb(247 251 252 / 0.74);
-    --glass-rim:
-      inset 0 0 0 1px rgb(255 255 255 / 0.42),
-      inset 1.5px 2px 1.5px -0.5px rgb(255 255 255 / 0.95),
-      inset -1.5px -2px 1.5px -0.5px rgb(255 255 255 / 0.75),
-      inset 0 -7px 12px -8px rgb(18 90 104 / 0.3),
-      inset 0 7px 14px -6px rgb(255 255 255 / 0.85);
-    position: relative;
-    isolation: isolate;
-    border-radius: 1.75rem;
-    -webkit-backdrop-filter: blur(7px) saturate(1.5);
-    backdrop-filter: blur(7px) saturate(1.5);
-    box-shadow: var(--glass-rim), 0 1px 2px rgb(18 52 59 / 0.18), 0 16px 32px -20px rgb(18 52 59 / 0.5);
-  }
-  .glass::before {
-    content: '';
-    position: absolute;
-    inset: 5px;
-    z-index: -1;
-    border-radius: 1.5rem;
-    background: var(--glass-fill);
-    filter: blur(5px);
-  }
-  .refracts .glass.has-lens { backdrop-filter: var(--lens) saturate(1.45); }
-  .glass-solid { --glass-fill: rgb(247 251 252 / 0.88); }
-  .glass-clear { --glass-fill: rgb(247 251 252 / 0.34); }
-
-  /* Small controls floating over a 3D view: plain blur, since the view moves. */
-  .chip {
-    border-radius: 1.375rem;
-    background: rgb(247 251 252 / 0.82);
-    -webkit-backdrop-filter: blur(12px) saturate(1.6);
-    backdrop-filter: blur(12px) saturate(1.6);
-    box-shadow:
-      inset 1px 1.5px 1px -0.5px #fff,
-      inset -1px -1.5px 1px -0.5px rgb(255 255 255 / 0.8),
-      0 0 0 0.5px rgb(18 52 59 / 0.18),
-      0 5px 14px -6px rgb(18 52 59 / 0.5);
-  }
+  .panel { position: relative; border: 1px solid var(--color-line); border-radius: var(--radius); background: var(--color-panel); }
+  /* Controls lying over a 3D view. */
+  .chip { border: 1px solid var(--color-line); border-radius: var(--radius); background: var(--color-panel); }
 
   /* On a phone the views fill the width: vertical swipes must still scroll the page. */
   .scene-host canvas { touch-action: pan-y !important; }
@@ -80,69 +48,64 @@
     gap: 0.5rem;
     min-height: 2.75rem;
     padding: 0.375rem 1.125rem;
-    border-radius: 1.375rem;
+    border-radius: var(--radius);
     font-weight: 650;
     line-height: 1.2;
     text-align: center;
-    transition: background-color 0.15s, scale 0.15s;
+    transition: background-color 0.15s;
   }
-  .btn:active:not(:disabled) { scale: 0.97; }
-  .btn-main {
-    background: var(--color-lake-deep);
-    color: #fff;
-    box-shadow:
-      inset 1px 1.5px 1px -0.5px rgb(255 255 255 / 0.65),
-      inset -1px -1.5px 1px -0.5px rgb(255 255 255 / 0.35),
-      0 6px 14px -8px rgb(18 52 59 / 0.8);
-  }
-  .btn-main:hover { background: var(--color-ink); }
-  .btn-text { color: var(--color-lake-deep); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+  .btn-main { background: var(--color-primary); color: #fff; font-weight: 750; }
+  .btn-main:hover { background: var(--color-primary-hover); }
+  .btn-plain { border: 1px solid var(--color-line); background: var(--color-panel); }
+  .btn-plain:hover:not(:disabled) { border-color: var(--color-primary-dark); background: var(--color-ground); }
+  .btn-plain:disabled { background: var(--color-ground); color: var(--color-ink-soft); }
+  .btn-text { color: var(--color-primary-dark); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
   .btn-text:hover { color: var(--color-ink); text-decoration-thickness: 2px; }
-  .btn-round { width: 2.5rem; height: 2.5rem; min-height: 0; padding: 0; flex: none; border-radius: 50%; }
-  .btn-round:hover:not(:disabled) { background: rgb(18 90 104 / 0.14); }
-  .btn-round:disabled { opacity: 0.45; }
+  .btn-round { width: 2.5rem; height: 2.5rem; min-height: 0; padding: 0; flex: none; }
+  .btn-round:hover:not(:disabled) { background: var(--color-ground); }
+  .btn-round:disabled { color: var(--color-ink-soft); opacity: 0.6; }
 
   .slider {
-    --track: rgb(18 52 59 / 0.2);
+    --track: var(--color-line);
     appearance: none;
     display: block;
     width: 100%;
     height: 2.5rem;
-    background: transparent;
+    background: none;
     cursor: pointer;
-    border-radius: 1.25rem;
+    border-radius: var(--radius);
   }
   .slider::-webkit-slider-runnable-track {
     height: 6px;
     border-radius: 3px;
-    background: linear-gradient(to right, var(--color-lake) var(--fill, 0%), var(--track) var(--fill, 0%));
+    background: linear-gradient(to right, var(--color-primary) var(--fill, 0%), var(--track) var(--fill, 0%));
   }
   .slider::-moz-range-track { height: 6px; border-radius: 3px; background: var(--track); }
-  .slider::-moz-range-progress { height: 6px; border-radius: 3px; background: var(--color-lake); }
+  .slider::-moz-range-progress { height: 6px; border-radius: 3px; background: var(--color-primary); }
   .slider::-webkit-slider-thumb {
     appearance: none;
-    width: 32px;
-    height: 22px;
-    margin-top: -8px;
-    border-radius: 11px;
-    background: #fff;
-    box-shadow: 0 0 0 0.5px rgb(18 52 59 / 0.45), 0 3px 7px -2px rgb(18 52 59 / 0.55), inset 0 -3px 5px -3px rgb(18 90 104 / 0.45);
+    width: 16px;
+    height: 24px;
+    margin-top: -9px;
+    border: 2px solid var(--color-primary-dark);
+    border-radius: var(--radius);
+    background: var(--color-panel);
   }
   .slider::-moz-range-thumb {
-    width: 32px;
-    height: 22px;
-    border: 0;
-    border-radius: 11px;
-    background: #fff;
-    box-shadow: 0 0 0 0.5px rgb(18 52 59 / 0.45), 0 3px 7px -2px rgb(18 52 59 / 0.55);
+    box-sizing: border-box;
+    width: 16px;
+    height: 24px;
+    border: 2px solid var(--color-primary-dark);
+    border-radius: var(--radius);
+    background: var(--color-panel);
   }
 }
 
-@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  .glass, .refracts .glass.has-lens, .chip { --glass-fill: transparent; background: var(--color-snow); -webkit-backdrop-filter: none; backdrop-filter: none; border: 1px solid var(--color-ink-soft); }
+@media (prefers-contrast: more) {
+  .panel, .chip, .btn-plain { border-color: var(--color-ink); }
 }
 @media (forced-colors: active) {
-  .glass, .chip, .btn { border: 1px solid CanvasText; }
+  .panel, .chip, .btn { border: 1px solid CanvasText; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }

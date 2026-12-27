@@ -5,7 +5,7 @@ import type { AnalysisStep } from '@/core/types'
 import { useFormat } from '@/i18n/format'
 import { useTrek } from '@/stores/trek'
 import AppIcon from './AppIcon.vue'
-import GlassPanel from './GlassPanel.vue'
+import BasePanel from './BasePanel.vue'
 
 const MAX_BYTES = 25 * 1024 * 1024
 const STEPS: AnalysisStep[] = ['terrain', 'osm', 'metrics']
@@ -47,7 +47,7 @@ function example() {
 </script>
 
 <template>
-  <GlassPanel
+  <BasePanel
     class="flex flex-col p-5" aria-labelledby="upload-title"
     @dragenter.prevent="depth++" @dragleave="depth--" @dragover.prevent @drop.prevent="onDrop"
   >
@@ -56,10 +56,10 @@ function example() {
     <div v-if="store.status === 'loading'" class="flex grow flex-col justify-center gap-2">
       <p class="font-semibold">{{ step }}</p>
       <div
-        class="h-2 overflow-hidden rounded-full bg-ink/20" role="progressbar" :aria-label="step"
+        class="h-2 overflow-hidden rounded-md bg-line" role="progressbar" :aria-label="step"
         aria-valuemin="0" aria-valuemax="100" :aria-valuenow="Math.round(ratio * 100)" :aria-valuetext="percent(ratio)"
       >
-        <div class="h-full rounded-full bg-lake transition-[width] duration-300" :style="{ width: `${Math.max(3, ratio * 100)}%` }" />
+        <div class="h-full rounded-md bg-primary transition-[width] duration-300" :style="{ width: `${Math.max(3, ratio * 100)}%` }" />
       </div>
     </div>
 
@@ -75,7 +75,7 @@ function example() {
         <p class="mt-1.5 text-center text-sm text-ink-soft">{{ t('upload.drop') }}</p>
         <button type="button" class="btn-text min-h-10 text-sm font-semibold" @click="example">{{ t('upload.example') }}</button>
       </template>
-      <div v-if="error" role="alert" class="mt-1 rounded-xl bg-snow p-3 text-sm ring-2 ring-level-3">
+      <div v-if="error" role="alert" class="mt-1 rounded-md bg-panel p-3 text-sm ring-2 ring-level-3">
         <p>{{ error }}</p>
         <p v-if="store.analysis" class="mt-1">{{ t('upload.previousKept') }}</p>
       </div>
@@ -84,8 +84,8 @@ function example() {
 
     <p class="mt-auto pt-2 text-xs text-ink-soft">{{ t('upload.privacy') }}</p>
 
-    <div v-if="depth > 0" class="pointer-events-none absolute inset-2 z-10 grid place-items-center rounded-[1.25rem] bg-lake-deep p-4 text-center font-semibold text-white">
+    <div v-if="depth > 0" class="pointer-events-none absolute inset-2 z-10 grid place-items-center rounded-md bg-primary p-4 text-center font-bold text-white">
       {{ t('upload.release') }}
     </div>
-  </GlassPanel>
+  </BasePanel>
 </template>

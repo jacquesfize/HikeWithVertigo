@@ -2,7 +2,6 @@
 import { computed, onBeforeUnmount, onMounted, watchEffect } from 'vue'
 import { useI18n } from 'vue-i18n'
 import BrandPanel from '@/components/BrandPanel.vue'
-import ContourBackdrop from '@/components/ContourBackdrop.vue'
 import DetailPanel from '@/components/DetailPanel.vue'
 import ExportPanel from '@/components/ExportPanel.vue'
 import OverviewPanel from '@/components/OverviewPanel.vue'
@@ -43,7 +42,6 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <ContourBackdrop />
   <main class="layout screen-only">
     <UploadPanel class="upload" />
     <SettingsPanel class="settings" />

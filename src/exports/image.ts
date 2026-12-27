@@ -15,7 +15,7 @@ export async function buildImage(title: string, credits: string): Promise<Blob> 
   canvas.width = widths.reduce((sum, w) => sum + w, 0) + GAP * (images.length + 1)
   canvas.height = height + GAP + FOOT
   const ctx = canvas.getContext('2d')!
-  ctx.fillStyle = '#f7fbfc'
+  ctx.fillStyle = '#ffffff'
   ctx.fillRect(0, 0, canvas.width, canvas.height)
   let x = GAP
   images.forEach((image, i) => {

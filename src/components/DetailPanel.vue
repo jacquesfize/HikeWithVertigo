@@ -3,7 +3,7 @@ import { nextTick, ref, watch } from 'vue'
 import { useFormat } from '@/i18n/format'
 import { useTrek } from '@/stores/trek'
 import ElevationProfile from './ElevationProfile.vue'
-import GlassPanel from './GlassPanel.vue'
+import BasePanel from './BasePanel.vue'
 import LevelMark from './LevelMark.vue'
 
 const store = useTrek()
@@ -23,7 +23,7 @@ watch(() => store.selected?.id, async () => {
 </script>
 
 <template>
-  <GlassPanel solid class="flex flex-col px-5 pt-2.5 pb-4" aria-labelledby="detail-title">
+  <BasePanel class="flex flex-col px-5 pt-2.5 pb-4" aria-labelledby="detail-title">
     <div class="flex flex-wrap items-center justify-between gap-x-6">
       <h2 id="detail-title">{{ t('detail.title') }}</h2>
       <button type="button" class="btn-text min-h-10 text-sm font-semibold" :aria-expanded="showLimits" aria-controls="limits" @click="showLimits = !showLimits">
@@ -59,7 +59,7 @@ watch(() => store.selected?.id, async () => {
         </li>
       </ol>
     </div>
-  </GlassPanel>
+  </BasePanel>
 </template>
 
 <style scoped>
@@ -69,22 +69,22 @@ watch(() => store.selected?.id, async () => {
   width: 100%;
   margin-block: 2px;
   padding: 0.5rem 0.75rem;
-  border-radius: 1rem;
+  border-radius: var(--radius);
   text-align: left;
 }
-.row:hover { background: rgb(18 90 104 / 0.09); }
-.row[aria-current='true'] { background: #fff; box-shadow: inset 0 0 0 2px var(--color-ink); }
+.row:hover { background: var(--color-ground); }
+.row[aria-current='true'] { background: var(--color-panel); box-shadow: inset 0 0 0 2px var(--color-primary); }
 .row:focus-visible { outline-offset: -3px; }
 .number {
   flex: none;
   width: 1.375rem;
   height: 1.375rem;
   border: 1.5px solid var(--color-ink);
-  border-radius: 50%;
+  border-radius: var(--radius);
   font-size: 0.75rem;
   font-weight: 700;
   line-height: 1.375rem;
   text-align: center;
 }
-[aria-current='true'] .number { background: var(--color-ink); color: #fff; }
+[aria-current='true'] .number { border-color: var(--color-primary); background: var(--color-primary); color: #fff; }
 </style>
