@@ -1,9 +1,10 @@
 import { Vector3 } from 'three'
 import { padBounds } from '@/core/geo'
-import type { MapLayer, OverviewScene, SceneCallbacks, ScoredTrek, Section, TrekAnalysis } from '@/core/types'
+import type { Bounds, MapLayer, OverviewScene, SceneCallbacks, ScoredTrek, Section, TrekAnalysis } from '@/core/types'
 import { elevation } from '@/services/elevation'
 import { loadMapImage } from '@/services/tiles'
 import { createOrbit, dropDirection, frameView, toWorld, type View } from './camera'
+import { blendEdges, detailBounds, lookPoint, screenResolution, stillFits } from './detail'
 import { createJobs } from './jobs'
 import { createMarker, type Marker } from './markers'
 import { nearestSection } from './pick'
@@ -13,6 +14,10 @@ import { createTrail, type Trail } from './trail'
 
 const GRID_SIDE = 340
 const MAP_PIXELS = 2048
+/** Detailed square: finest cell in metres (IGN LiDAR), cells per side, and wait once the camera rests, ms. */
+const FINEST = 0.5
+const DETAIL_SIDE = matchMedia('(pointer: coarse)').matches ? 260 : 420
+const DETAIL_DELAY = 350
 /** A press that moves further than this is a drag, pixels. */
 const DRAG = 6
 
@@ -30,6 +35,8 @@ export function createOverviewScene(host: HTMLElement, callbacks: SceneCallbacks
   const orbit = createOrbit(stage)
   scene.fog = orbit.fog
   const jobs = createJobs((loading) => callbacks.onLoading?.(loading))
+  // Sharpening is silent: the coarse map stays usable meanwhile, and stays if it fails
+  const detailJobs = createJobs(() => {})
   const dot = createMarker(stage, 'dot')
 
   let trek: TrekAnalysis | null = null
@@ -38,16 +45,82 @@ export function createOverviewScene(host: HTMLElement, callbacks: SceneCallbacks
   let layer: MapLayer = 'ign'
   let terrain: Terrain | null = null
   let trail: Trail | null = null
-  let ends: Marker[] = []
+  let ends: { marker: Marker; index: number }[] = []
+  let hovered: number | null = null
+  let detail: Terrain | null = null
+  /** Square being loaded. */
+  let pending: Bounds | null = null
+  /** Metres per pixel of the overview image. */
+  let mapResolution = Infinity
+  let timer = 0
 
-  const ground: HeightAt = (x, y) => terrain?.heightAt(x, y) ?? NaN
+  const coarse: HeightAt = (x, y) => terrain?.heightAt(x, y) ?? NaN
+  const ground: HeightAt = (x, y) => {
+    const fine = detail?.heightAt(x, y) ?? NaN
+    return Number.isNaN(fine) ? coarse(x, y) : fine
+  }
+
+  function dropDetail() {
+    clearTimeout(timer)
+    detailJobs.cancelAll()
+    pending = null
+    detail?.dispose()
+    detail = null
+    terrain?.setHole(null)
+  }
+
+  /** Lays the trail and its markers on the current ground. */
+  function layTrail(step: number) {
+    trail?.dispose()
+    trail = createTrail(trek!.samples, ground, step)
+    scene.add(trail.object)
+    for (const { marker, index } of ends) marker.place(trail.points[index]!)
+    dot.place(hovered === null ? null : trail.points[hovered] ?? null)
+    applyLevels()
+    trail.highlight(selected)
+  }
+
+  /** Loads a sharp square around the place being looked at, when the overview is too blurry there. */
+  function sharpen() {
+    if (!trek || !terrain || !trail || mapResolution === Infinity) return
+    const base = terrain
+    const { origin } = trek
+    const look = lookPoint(camera, orbit.controls.target, ground)
+    const pixels = stage!.size.height * stage!.renderer.getPixelRatio()
+    if (screenResolution(camera, look.distance, pixels) > mapResolution * 0.7) return
+    const bounds = detailBounds(look, camera.aspect, base.bounds)
+    const known = pending ?? detail?.bounds
+    if (known && stillFits(known, bounds)) return
+    const wanted = layer
+    pending = bounds
+    void detailJobs.run('detail', async (signal) => {
+      const side = Math.max(bounds.maxX - bounds.minX, bounds.maxY - bounds.minY)
+      const cell = Math.max(FINEST, side / DETAIL_SIDE)
+      const [grid, image] = await Promise.all([
+        elevation.grid(bounds, origin, cell, signal),
+        loadMapImage(wanted, bounds, origin, MAP_PIXELS, signal),
+      ])
+      if (signal.aborted) return
+      pending = null
+      detail?.dispose()
+      detail = createTerrain(blendEdges(grid, coarse))
+      detail.setImage(image, stage!.renderer.capabilities.getMaxAnisotropy())
+      // Cell centres stop half a cell short of the bounds: overlap slightly rather than leave a gap
+      base.setHole(padBounds(bounds, -1.5 * cell))
+      scene.add(detail.object)
+      layTrail(Math.max(2, cell))
+    }, () => { pending = null })
+  }
 
   function clear() {
+    dropDetail()
     terrain?.dispose()
     trail?.dispose()
-    for (const m of ends) m.dispose()
+    for (const { marker } of ends) marker.dispose()
     terrain = trail = null
     ends = []
+    hovered = null
+    mapResolution = Infinity
     dot.place(null)
     stage!.invalidate()
   }
@@ -98,6 +171,7 @@ export function createOverviewScene(host: HTMLElement, callbacks: SceneCallbacks
       const image = await loadMapImage(wanted, target.bounds, origin, MAP_PIXELS, signal)
       if (signal.aborted) return
       target.setImage(image, stage!.renderer.capabilities.getMaxAnisotropy())
+      mapResolution = (target.bounds.maxX - target.bounds.minX) / image.width
       stage!.setRelief(wanted === 'photo' ? 0.35 : 0.5)
     }, () => {
       target.setImage(null)
@@ -134,10 +208,14 @@ export function createOverviewScene(host: HTMLElement, callbacks: SceneCallbacks
   canvas.addEventListener('pointerup', onUp)
   canvas.addEventListener('pointercancel', onCancel)
 
-  stage.onFrame = (dt) => orbit.update(dt)
+  stage.onFrame = (dt) => {
+    clearTimeout(timer)
+    timer = window.setTimeout(sharpen, DETAIL_DELAY)
+    return orbit.update(dt)
+  }
   stage.onResize = () => {
     dot.resize()
-    for (const m of ends) m.resize()
+    for (const { marker } of ends) marker.resize()
     orbit.resize()
   }
 
@@ -154,19 +232,18 @@ export function createOverviewScene(host: HTMLElement, callbacks: SceneCallbacks
       const cell = Math.max(side / GRID_SIDE, 4)
 
       const build = () => {
-        trail = createTrail(next.samples, ground, cell)
-        scene.add(trail.object)
-        orbit.setArea(bounds, ground, 120)
-        const first = trail.points[0]!
-        const last = trail.points[trail.points.length - 1]!
+        layTrail(cell)
+        orbit.setArea(bounds, ground, 80)
+        const final = trail!.points.length - 1
+        const first = trail!.points[0]!
+        const last = trail!.points[final]!
         // A loop gets one shared marker instead of two on top of each other.
         const loop = first.distanceTo(last) < Math.max(40, size * 0.02)
-        for (const [kind, point] of loop ? [['loop', first] as const] : [['end', last] as const, ['start', first] as const]) {
+        for (const [kind, index] of loop ? [['loop', 0] as const] : [['end', final] as const, ['start', 0] as const]) {
           const marker = createMarker(stage, kind)
-          marker.place(point)
-          ends.push(marker)
+          marker.place(trail!.points[index]!)
+          ends.push({ marker, index })
         }
-        applyLevels()
         showSelection(false)
       }
 
@@ -191,6 +268,12 @@ export function createOverviewScene(host: HTMLElement, callbacks: SceneCallbacks
     setLayer(next) {
       if (next === layer) return Promise.resolve()
       layer = next
+      // Two different maps side by side would be confusing
+      if (detail || pending) {
+        dropDetail()
+        if (trail) layTrail(10)
+      }
+      mapResolution = Infinity
       return loadImage()
     },
     select(section) {
@@ -202,6 +285,7 @@ export function createOverviewScene(host: HTMLElement, callbacks: SceneCallbacks
       stage.invalidate()
     },
     hover(index) {
+      hovered = index
       dot.place(index === null ? null : trail?.points[index] ?? null)
       stage.invalidate()
     },

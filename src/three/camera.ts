@@ -120,7 +120,9 @@ export function createOrbit(stage: Stage) {
       controls.target.x = Math.min(Math.max(controls.target.x, area.minX), area.maxX)
       controls.target.z = Math.min(Math.max(controls.target.z, -area.maxY), -area.minY)
     }
-    const floor = heightAt(camera.position.x, -camera.position.z) + Math.max(3, extent * 0.012)
+    // Closer views may come closer to the ground, even on a large map
+    const clearance = Math.min(extent * 0.012, camera.position.distanceTo(controls.target) * 0.1)
+    const floor = heightAt(camera.position.x, -camera.position.z) + Math.max(3, clearance)
     if (camera.position.y < floor) camera.position.y = floor
     camera.lookAt(controls.target)
     const distance = camera.position.distanceTo(controls.target)

@@ -19,7 +19,8 @@ interface TileSource {
 
 const ign = createLimiter(6)
 const SOURCES: Record<MapLayer, TileSource> = {
-  ign: { url: wmts('GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2', 'image/png'), maxZoom: 19, maxTiles: 120, limit: ign },
+  // Above 17 the plan has no hillshading any more: bare slopes would turn plain white
+  ign: { url: wmts('GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2', 'image/png'), maxZoom: 17, maxTiles: 120, limit: ign },
   photo: { url: wmts('ORTHOIMAGERY.ORTHOPHOTOS', 'image/jpeg'), maxZoom: 19, maxTiles: 120, limit: ign },
   // Run by volunteers: https://operations.osmfoundation.org/policies/tiles/
   osm: { url: (z, x, y) => `https://tile.openstreetmap.org/${z}/${x}/${y}.png`, maxZoom: 19, maxTiles: 40, limit: createLimiter(2) },

@@ -1,6 +1,6 @@
 import {
   BufferAttribute, BufferGeometry, CanvasTexture, Color, DoubleSide, Group, Mesh, MeshBasicMaterial,
-  MeshLambertMaterial, SRGBColorSpace,
+  MeshLambertMaterial, SRGBColorSpace, Vector4,
 } from 'three'
 import type { Bounds, HeightGrid } from '@/core/types'
 
@@ -15,6 +15,8 @@ export interface Terrain {
   readonly heightAt: HeightAt
   /** Drapes a map whose edges match the grid bounds; null shows heights as soft colours. */
   setImage(image: HTMLCanvasElement | null, anisotropy?: number): void
+  /** Stops drawing an area covered by a more detailed terrain. */
+  setHole(area: Bounds | null): void
   dispose(): void
 }
 
@@ -117,16 +119,16 @@ export function createTerrain(grid: HeightGrid, options: TerrainOptions = {}): T
     }
   }
 
-  const hole = options.around?.bounds
+  const inner = options.around?.bounds
   const indices: number[] = []
   for (let r = 0; r < h - 1; r++) {
     for (let c = 0; c < w - 1; c++) {
       const a = r * w + c
-      if (hole) {
+      if (inner) {
         // Whole cells inside the hole are skipped; those on its edge stay and overlap a little.
         const x = b.minX + (c + 0.5) * cellX
         const y = b.maxY - (r + 0.5) * cellY
-        if (x > hole.minX && x + cellX < hole.maxX && y < hole.maxY && y - cellY > hole.minY) continue
+        if (x > inner.minX && x + cellX < inner.maxX && y < inner.maxY && y - cellY > inner.minY) continue
       }
       const d = a + w
       const nw = !Number.isNaN(data[a]!)
@@ -147,6 +149,19 @@ export function createTerrain(grid: HeightGrid, options: TerrainOptions = {}): T
   geometry.setAttribute('color', new BufferAttribute(colors, 3))
   geometry.setIndex(indices)
   const material = new MeshLambertMaterial({ vertexColors: true })
+  const hole = { value: new Vector4(1, 1, 0, 0) }
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.hole = hole
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec2 vGround;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvGround = position.xz;')
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform vec4 hole;\nvarying vec2 vGround;')
+      .replace(
+        '#include <clipping_planes_fragment>',
+        '#include <clipping_planes_fragment>\nif (all(greaterThan(vGround, hole.xy)) && all(lessThan(vGround, hole.zw))) discard;',
+      )
+  }
   const object = new Group()
   object.add(new Mesh(geometry, material))
 
@@ -173,6 +188,10 @@ export function createTerrain(grid: HeightGrid, options: TerrainOptions = {}): T
       material.map = texture
       material.vertexColors = !texture
       material.needsUpdate = true
+    },
+    setHole(area) {
+      if (area) hole.value.set(area.minX, -area.maxY, area.maxX, -area.minY)
+      else hole.value.set(1, 1, 0, 0)
     },
     dispose() {
       object.removeFromParent()
