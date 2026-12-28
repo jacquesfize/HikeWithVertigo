@@ -9,7 +9,8 @@ Elle connaît la forme du terrain, pas le sentier lui-même.
 - un sentier étroit, glissant, effondré ou enneigé ;
 - une petite vire ou une marche dans le rocher ;
 - un vide situé droit devant, par exemple à un belvédère ;
-- un câble, une échelle ou un pont absent d’OpenStreetMap.
+- un câble, une échelle ou un pont absent d’OpenStreetMap ;
+- le vide sous un pont de route ou de piste.
 
 **Elle peut signaler à tort :**
 

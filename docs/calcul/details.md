@@ -39,6 +39,7 @@ La pente du sentier est la droite qui suit le mieux ses hauteurs sur environ 60�
 
 - **Relief inconnu** : aucun vide n’est mesuré.
 - **Tunnel indiqué dans OpenStreetMap** : aucun vide n’est mesuré, car le relief est celui de la montagne au-dessus.
+- **Passerelle indiquée dans OpenStreetMap** : le relief ne contient que le creux en dessous. Le sentier y va donc en ligne droite d’une rive à l’autre, et le vide est mesuré depuis le tablier. Les garde-corps ne sont pas pris en compte.
 
 ## 3. Chercher les équipements
 

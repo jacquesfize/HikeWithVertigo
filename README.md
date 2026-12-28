@@ -56,7 +56,8 @@ of about 300 m or more for terrain, standard map tiles, and squares of about 2 k
 
 1. The trail is resampled every 10 m (`src/core/track.ts`).
 2. At each point, rays go 30 m to each side and measure the drop, the steepest slope and the
-   distance to the edge, allowing for GPS error (`src/core/metrics.ts`).
+   distance to the edge, allowing for GPS error (`src/core/metrics.ts`). On a footbridge known to
+   OpenStreetMap, they start from the deck.
 3. The person's settings turn these facts into a score from 0 to 100, then into sections
    (`src/core/score.ts`). This step alone runs when a slider moves.
 

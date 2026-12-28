@@ -217,15 +217,26 @@ export interface MetricsResult {
 /**
  * Pure. `heightAt(i)` gives the terrain around sample i. Unknown terrain yields no drop.
  * In a tunnel the terrain is the mountain above, so its heights are interpolated instead.
+ * On a footbridge it is the gap below: the path goes straight from bank to bank, and the void is
+ * measured from there.
  */
 export function computeMetrics(
   samples: TrackSample[], heightAt: (i: number) => HeightAt, inTunnel: (i: number) => boolean = () => false,
+  onBridge: (i: number) => boolean = () => false,
 ): MetricsResult {
-  const placed = placeOnTerrain(samples, heightAt)
+  // The gap under a bridge says nothing about where the path is
+  const placed = placeOnTerrain(samples, (i) => (onBridge(i) ? () => NaN : heightAt(i)))
   const ahead = headings(samples)
-  const known = placed.map((p, i) => (inTunnel(i) ? NaN : Number.isFinite(p.h) ? p.h : samples[i]!.ele))
+  const known = placed.map((p, i) => (inTunnel(i) || onBridge(i) ? NaN : Number.isFinite(p.h) ? p.h : samples[i]!.ele))
   const heights: number[] = []
   for (const [start, end] of segmentRanges(samples)) heights.push(...fillGaps(known.slice(start, end + 1)))
+  samples.forEach((s, i) => {
+    if (!onBridge(i)) return
+    // Short bridges are matched to the nearest sample, which may stand on higher ground
+    const h = heightAt(i)(s.x, s.y)
+    if (h > heights[i]!) heights[i] = h
+    placed[i] = { x: s.x, y: s.y, h: heights[i]! }
+  })
   const slope = gradients(samples, heights)
   const metrics = samples.map((_, i): PointMetrics => {
     const p = placed[i]!

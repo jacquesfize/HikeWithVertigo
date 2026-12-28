@@ -70,6 +70,22 @@ describe('metrics', () => {
     expect(m.gradient).toBeCloseTo(-31, 0)
     expect(Math.max(m.dropLeft, m.dropRight)).toBeLessThan(1)
   })
+  it('measures the void under a footbridge from its deck', () => {
+    // A gorge 40 m deep across the trail, between y = 195 and 305
+    const gorge: HeightAt = (_, y) => (y > 195 && y < 305 ? 460 : 500)
+    const onBridge = (i: number) => i >= 20 && i <= 30
+    const before = computeMetrics(north(), () => gorge)
+    const { metrics, heights } = computeMetrics(north(), () => gorge, undefined, onBridge)
+    expect(before.metrics[25]!.dropLeft).toBeLessThan(1)
+    expect(heights.every((h) => Math.abs(h - 500) < 0.01)).toBe(true)
+    for (const side of [metrics[25]!.dropLeft, metrics[25]!.dropRight]) expect(side).toBeCloseTo(40)
+    expect(metrics[25]!.edgeLeft).toBe(0)
+    expect(metrics[10]!.dropLeft).toBeLessThan(1)
+  })
+  it('finds no void under a footbridge lying on flat ground', () => {
+    const { metrics } = computeMetrics(north(), () => () => 500, undefined, (i) => i === 25)
+    expect(metrics[25]).toMatchObject({ dropLeft: 0, dropRight: 0, slopeLeft: 0, slopeRight: 0 })
+  })
   it('ignores the mountain above a tunnel', () => {
     const hill: HeightAt = (x, y) => (y > 200 && y < 300 ? 1080 - 2 * Math.abs(x) : 1000)
     const { metrics, heights } = computeMetrics(north(), () => hill, (i) => i >= 19 && i <= 31)

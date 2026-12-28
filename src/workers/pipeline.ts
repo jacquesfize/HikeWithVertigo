@@ -75,11 +75,13 @@ export async function runAnalysis(
     for (let i = c.start; i <= c.end; i++) terrain.push(at)
   })
   // Segment ends are kept as the only known heights when a whole segment is underground
-  const inTunnel = (i: number) =>
-    !!facts?.[i]?.tunnel && samples[i - 1]?.segment === samples[i]!.segment && samples[i + 1]?.segment === samples[i]!.segment
-  const { metrics, heights } = computeMetrics(samples, (i) => terrain[i]!, inTunnel)
+  const inside = (i: number) => samples[i - 1]?.segment === samples[i]!.segment && samples[i + 1]?.segment === samples[i]!.segment
+  const inTunnel = (i: number) => !!facts?.[i]?.tunnel && inside(i)
+  const onBridge = (i: number) => !!facts?.[i]?.equipment.includes('bridge') && inside(i)
+  const { metrics, heights } = computeMetrics(samples, (i) => terrain[i]!, inTunnel, onBridge)
   const ground = samples.map((s, i) => {
     if (inTunnel(i)) return NaN
+    if (onBridge(i)) return heights[i]!
     const h = terrain[i]!(s.x, s.y)
     return Number.isFinite(h) ? h : s.ele
   })
