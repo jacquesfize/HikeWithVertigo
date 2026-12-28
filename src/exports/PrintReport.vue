@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { creditText } from '@/components/credits'
+import EquipmentIcon from '@/components/EquipmentIcon.vue'
 import ElevationProfile from '@/components/ElevationProfile.vue'
 import { strengthKey } from '@/components/strength'
 import type { FactorKey } from '@/core/types'
@@ -12,7 +13,7 @@ import { reportImages } from './report'
 const FACTORS: FactorKey[] = ['drop', 'slope', 'ridge', 'descent', 'equipment']
 const store = useTrek()
 const settings = useSettings()
-const { t, locale, length, metres, km, level, reason } = useFormat()
+const { t, locale, length, metres, km, place, level, reason } = useFormat()
 const date = computed(() => new Intl.DateTimeFormat(locale.value, { dateStyle: 'long' }).format(new Date()))
 </script>
 
@@ -51,6 +52,14 @@ const date = computed(() => new Intl.DateTimeFormat(locale.value, { dateStyle: '
     </table>
     <p v-else>{{ t('detail.noneTitle') }}. {{ t('detail.noneText') }}</p>
 
+    <template v-if="store.analysis.osmAvailable">
+      <h2>{{ t('equipmentList.title') }}</h2>
+      <p v-if="!store.equipment.length">{{ t('equipmentList.none') }}</p>
+      <ul v-else class="equipment">
+        <li v-for="e in store.equipment" :key="`${e.kind}-${e.start}`"><EquipmentIcon :kind="e.kind" />{{ t(`equipment.${e.kind}`) }}, {{ place(e) }}</li>
+      </ul>
+    </template>
+
     <div class="pictures">
       <figure v-if="reportImages?.map"><img :src="reportImages.map" alt="" /><figcaption>{{ t('report.map') }}</figcaption></figure>
       <figure v-if="reportImages?.preview"><img :src="reportImages.preview" alt="" /><figcaption>{{ t('report.preview') }}</figcaption></figure>
@@ -85,6 +94,8 @@ table { width: 100%; border-collapse: collapse; }
 th, td { padding: 0.375rem 0.75rem 0.375rem 0; border-bottom: 1px solid #12343b; text-align: left; vertical-align: top; }
 td:nth-child(-n + 5) { white-space: nowrap; }
 tr, figure { break-inside: avoid; }
+.equipment { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; }
+.equipment li { display: flex; align-items: center; gap: 0.375rem; break-inside: avoid; }
 .pictures { display: flex; gap: 1rem; margin-top: 1.25rem; }
 figure { flex: 1; min-width: 0; }
 img { width: 100%; }

@@ -166,7 +166,11 @@ export const en: Messages<typeof fr> = {
     equipment: 'Equipped passage: {list}',
     grade: 'Demanding alpine path according to OpenStreetMap',
   },
-  equipment: { cable: 'cable', ladder: 'ladder', 'via-ferrata': 'via ferrata', assisted: 'hand supports', bridge: 'bridge or footbridge' },
+  equipment: { cable: 'cable', ladder: 'ladder', 'via-ferrata': 'via ferrata', assisted: 'hand supports', bridge: 'bridge or footbridge', 'road-bridge': 'road or track bridge' },
+  equipmentList: {
+    title: 'Equipment recorded in OpenStreetMap',
+    none: 'No cable, ladder or bridge is recorded there on this route. Some may exist without being recorded.',
+  },
   offline: {
     button: 'Offline',
     noNetwork: 'No network',

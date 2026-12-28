@@ -4,8 +4,9 @@ import type { MapLayer, OverviewScene, SceneCallbacks, ScoredTrek, Section, Trek
 import { elevation } from '@/services/terrain'
 import { loadMapImage } from '@/services/tiles'
 import { overviewArea } from './areas'
-import { createOrbit, dropDirection, frameView, toWorld, type View } from './camera'
+import { createOrbit, dropDirection, frameView, headingAt, toWorld, type View } from './camera'
 import { createDetail } from './detail'
+import { createEquipment, watchIcons, type EquipmentModels } from './equipment'
 import { createJobs } from './jobs'
 import { createMarker, type Marker } from './markers'
 import { nearestSection } from './pick'
@@ -21,7 +22,7 @@ export function createOverviewScene(host: HTMLElement, callbacks: SceneCallbacks
   if (!stage) {
     queueMicrotask(() => callbacks.onError?.('webgl'))
     return {
-      setTrek: async () => {}, setLevels() {}, setLayer: async () => {}, select() {}, hover() {},
+      setTrek: async () => {}, setLevels() {}, setLayer: async () => {}, select() {}, visit() {}, hover() {},
       capture: async () => new Blob([], { type: 'image/png' }), dispose() {},
     }
   }
@@ -36,10 +37,14 @@ export function createOverviewScene(host: HTMLElement, callbacks: SceneCallbacks
   let trek: TrekAnalysis | null = null
   let scored: ScoredTrek | null = null
   let selected: Section | null = null
+  /** The camera was sent to a point, away from the selected section. */
+  let visiting = false
   let layer: MapLayer = 'ign'
   let terrain: Terrain | null = null
   let trail: Trail | null = null
   let ends: { marker: Marker; index: number }[] = []
+  let equipment: EquipmentModels | null = null
+  const icons = watchIcons(stage, () => equipment, (tip) => callbacks.onEquipment?.(tip))
   let hovered: number | null = null
   /** Metres per pixel of the overview image; Infinity until it is loaded. */
   let mapResolution = Infinity
@@ -57,7 +62,8 @@ export function createOverviewScene(host: HTMLElement, callbacks: SceneCallbacks
   /** Lays the trail and its markers on the current ground. */
   function layTrail(step: number) {
     trail?.dispose()
-    trail = createTrail(trek!.samples, ground, trailStyle, step)
+    const surface = equipment?.place(ground) ?? ground
+    trail = createTrail(trek!.samples, surface, trailStyle, step)
     scene.add(trail.object)
     for (const { marker, index } of ends) marker.place(trail.points[index]!)
     placeDot()
@@ -70,7 +76,8 @@ export function createOverviewScene(host: HTMLElement, callbacks: SceneCallbacks
     terrain?.dispose()
     trail?.dispose()
     for (const { marker } of ends) marker.dispose()
-    terrain = trail = null
+    equipment?.dispose()
+    terrain = trail = equipment = null
     ends = []
     hovered = null
     mapResolution = Infinity
@@ -102,9 +109,22 @@ export function createOverviewScene(host: HTMLElement, callbacks: SceneCallbacks
     })
   }
 
+  /** From beside the trail, on the lower side, where nothing stands in front. */
+  function pointView(index: number): View {
+    const { x, y } = trek!.samples[index]!
+    const h = headingAt(trek!.samples, index)
+    const lower = ground(x + h.y * 30, y - h.x * 30) < ground(x - h.y * 30, y + h.x * 30) ? 1 : -1
+    // A quarter view shows a shape better than its side
+    const from = { x: h.y * lower - h.x * 0.6, y: -h.x * lower - h.y * 0.6 }
+    const target = trail!.points[index]!.clone()
+    target.y += 4
+    return frameView(camera, { points: [target], target, from, elevation: 25, minDistance: 110, heightAt: ground })
+  }
+
   function showSelection(animate: boolean) {
     if (!trail) return
     const section = selected
+    visiting = false
     trail.highlight(section)
     orbit.show(section ? () => sectionView(section) : wholeTrail, animate)
   }
@@ -163,12 +183,18 @@ export function createOverviewScene(host: HTMLElement, callbacks: SceneCallbacks
 
   stage.onFrame = (dt) => {
     detail.schedule()
-    return orbit.update(dt)
+    const moving = orbit.update(dt)
+    equipment?.update()
+    icons.refresh()
+    return moving
   }
   stage.onResize = () => {
     dot.resize()
     for (const { marker } of ends) marker.resize()
     orbit.resize()
+    equipment?.resize()
+    equipment?.update()
+    icons.refresh()
   }
 
   return {
@@ -182,6 +208,7 @@ export function createOverviewScene(host: HTMLElement, callbacks: SceneCallbacks
       const { bounds, cell } = overviewArea(next)
 
       const build = () => {
+        equipment = createEquipment(stage, next)
         layTrail(cell)
         orbit.setArea(bounds, ground, 80)
         const final = trail!.points.length - 1
@@ -224,12 +251,17 @@ export function createOverviewScene(host: HTMLElement, callbacks: SceneCallbacks
       return loadImage()
     },
     select(section) {
-      const same = section?.id === selected?.id
+      const same = section?.id === selected?.id && !visiting
       selected = section
       // Settings may refresh the section object: keep the camera the person chose.
       if (same) trail?.highlight(section)
       else showSelection(true)
       stage.invalidate()
+    },
+    visit(index) {
+      if (!trail) return
+      visiting = true
+      orbit.show(() => pointView(index), true)
     },
     hover(index) {
       hovered = index
@@ -239,6 +271,7 @@ export function createOverviewScene(host: HTMLElement, callbacks: SceneCallbacks
     capture: () => stage.capture(),
     dispose() {
       jobs.cancelAll()
+      icons.dispose()
       canvas.removeEventListener('pointerdown', onDown)
       canvas.removeEventListener('pointermove', onMove)
       canvas.removeEventListener('pointerup', onUp)

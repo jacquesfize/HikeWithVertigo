@@ -19,6 +19,7 @@ Le cadre **Le parcours** résume la distance, la montée, la longueur des passag
 
 - Faites glisser la carte pour tourner autour, utilisez la molette ou deux doigts pour zoomer.
 - Cliquez sur un passage coloré pour le choisir. L’aperçu, le profil et la liste le suivent.
+- De petites formes en 3D, surmontées d’une icône, montrent les équipements indiqués dans OpenStreetMap : via ferrata, échelle, câble, aménagements pour les mains, pont ou passerelle, pont de route ou de piste. Ce sont des symboles : ni leur taille ni leur forme ne sont celles de l’équipement réel. Survolez une icône, ou touchez-la, pour lire son nom.
 - Le bouton en haut à droite de la carte montre de nouveau tout le parcours.
 - Choisissez le fond : **Plan IGN**, **Photo** ou **OpenStreetMap**. La photo aide à voir les arbres et les rochers.
 
@@ -32,6 +33,10 @@ Les flèches font défiler les passages. La vue s’ouvre toujours **De loin**.
 
 ![Vue à hauteur des yeux : le sentier longe une pente raide sous une falaise](../images/a-pied.webp)
 
+Les équipements apparaissent aussi dans l’aperçu. **À pied**, ils sont dessinés à côté du sentier, sauf les ponts : leur position exacte n’est pas connue.
+
+Le relief ne contient pas les ponts : l’application y fait passer la trace en ligne droite, d’une rive à l’autre.
+
 La bande colorée marque la trace. Elle n’indique pas la largeur du sentier.
 
 ## Le profil et la liste
@@ -39,6 +44,12 @@ La bande colorée marque la trace. Elle n’indique pas la largeur du sentier.
 ![Profil altimétrique avec les passages colorés et numérotés, et liste des passages avec leur niveau et leur raison](../images/detail.webp)
 
 Les numéros du profil sont ceux de la liste. Chaque passage indique sa position, sa longueur et la raison du signalement. Gauche et droite s’entendent dans le sens de la trace.
+
+### Les équipements
+
+Sous le profil, une liste donne la position de chaque équipement indiqué dans OpenStreetMap, **même en dehors des passages difficiles**. Survolez un élément pour le situer sur la carte et le profil, cliquez dessus pour que la carte s’en approche.
+
+Cette liste ne dépend pas de vos réglages. Elle peut être incomplète : un câble ou une passerelle absents d’OpenStreetMap n’y figurent pas. Les ponts de route ou de piste sont montrés, mais ne comptent pas dans la note. Les caillebotis posés au sol ne sont pas montrés.
 
 ## Le détail du calcul
 

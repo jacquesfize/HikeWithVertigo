@@ -27,7 +27,7 @@ export interface OsmElement {
   lon?: number
   geometry?: ({ lat: number; lon: number } | null)[]
 }
-export interface OsmFacts { equipment: Equipment[]; sac: number | null; tunnel: boolean }
+export interface OsmFacts { equipment: Equipment[]; roadBridge: boolean; sac: number | null; tunnel: boolean }
 
 type XY = { x: number; y: number }
 
@@ -76,20 +76,23 @@ export function buildQuery(samples: TrackSample[]): string {
 
 const yes = (value: string | undefined) => value !== undefined && value !== 'no'
 
+/** Boardwalks sit on the ground. */
+const isBridge = (tags: Tags) => yes(tags.bridge) && tags.bridge !== 'boardwalk'
+const isRoadBridge = (tags: Tags) => isBridge(tags) && ROADS.includes(tags.highway ?? '')
+
 function equipmentOf(tags: Tags): Equipment[] {
   const list: Equipment[] = []
   if (tags.highway === 'via_ferrata' || yes(tags.via_ferrata_scale)) list.push('via-ferrata')
   if (tags.highway === 'ladder' || yes(tags.ladder) || yes(tags.rungs)) list.push('ladder')
   if (yes(tags.safety_rope)) list.push('cable')
   if (yes(tags.assisted_trail)) list.push('assisted')
-  // Boardwalks sit on the ground; road bridges are wide and have parapets
-  if (yes(tags.bridge) && tags.bridge !== 'boardwalk' && TRAILS.includes(tags.highway ?? '')) list.push('bridge')
+  if (isBridge(tags) && TRAILS.includes(tags.highway ?? '')) list.push('bridge')
   return list
 }
 
 /** Assigns OSM tags to the samples that really walk on each way. */
 export function matchOsm(samples: TrackSample[], elements: OsmElement[], origin: LonLat): OsmFacts[] {
-  const facts: OsmFacts[] = samples.map(() => ({ equipment: [], sac: null, tunnel: false }))
+  const facts: OsmFacts[] = samples.map(() => ({ equipment: [], roadBridge: false, sac: null, tunnel: false }))
   const ahead = headings(samples)
   const ways = elements
     .filter((e) => e.type === 'way' && e.tags && (e.geometry?.length ?? 0) > 1)
@@ -136,6 +139,7 @@ export function matchOsm(samples: TrackSample[], elements: OsmElement[], origin:
     if (!best) return
     best.used = true
     facts[i]!.equipment = equipmentOf(best.tags)
+    facts[i]!.roadBridge = isRoadBridge(best.tags)
     facts[i]!.sac = SAC[best.tags.sac_scale ?? ''] ?? null
     facts[i]!.tunnel = yes(best.tags.tunnel) && best.tags.tunnel !== 'culvert'
   })
@@ -157,10 +161,11 @@ export function matchOsm(samples: TrackSample[], elements: OsmElement[], origin:
   }
   const touches = (p: XY, way: Way) => way.line.some((q) => Math.hypot(p.x - q.x, p.y - q.y) < 1)
 
-  // Ladders and footbridges are often shorter than the gap between two samples
+  // Ladders and bridges are often shorter than the gap between two samples
   for (const way of ways) {
     const equipment = equipmentOf(way.tags)
-    if (way.used || !equipment.length) continue
+    const roadBridge = isRoadBridge(way.tags)
+    if (way.used || !(equipment.length || roadBridge)) continue
     const first = way.line[0]!, last = way.line[way.line.length - 1]!
     const length = Math.hypot(last.x - first.x, last.y - first.y)
     if (length > 2 * ANALYSIS.step) continue
@@ -168,7 +173,9 @@ export function matchOsm(samples: TrackSample[], elements: OsmElement[], origin:
     if (i < 0 || !Number.isFinite(compatible(samples[i]!, ahead[i]!, way))) continue
     // Both ends must continue on ways the trail follows, or it belongs to another path
     const joined = [first, last].every((end) => ways.some((w) => w.used && touches(end, w)))
-    if (joined) add(i, equipment)
+    if (!joined) continue
+    add(i, equipment)
+    if (roadBridge) facts[i]!.roadBridge = true
   }
   for (const e of elements) {
     if (e.type !== 'node' || !e.tags || e.lat === undefined || e.lon === undefined) continue

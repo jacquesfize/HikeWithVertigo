@@ -163,7 +163,11 @@ export const fr = {
     equipment: 'Passage équipé\u00a0: {list}',
     grade: 'Sentier alpin exigeant selon OpenStreetMap',
   },
-  equipment: { cable: 'câble', ladder: 'échelle', 'via-ferrata': 'via ferrata', assisted: 'aménagements pour les mains', bridge: 'pont ou passerelle' },
+  equipment: { cable: 'câble', ladder: 'échelle', 'via-ferrata': 'via ferrata', assisted: 'aménagements pour les mains', bridge: 'pont ou passerelle', 'road-bridge': 'pont de route ou de piste' },
+  equipmentList: {
+    title: 'Équipements indiqués dans OpenStreetMap',
+    none: 'Aucun câble, échelle ou pont n’y est indiqué sur ce parcours. Il peut en exister qui n’y figurent pas.',
+  },
   offline: {
     button: 'Hors ligne',
     noNetwork: 'Sans réseau',

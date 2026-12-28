@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import { computed, ref, shallowRef } from 'vue'
+import { equipmentStretches, type EquipmentStretch } from '@/core/equipment'
 import { GpxError, parseGpx } from '@/core/gpx'
 import { scoreTrek } from '@/core/score'
 import type { AnalysisProgress, GpxErrorCode, ScoredTrek, Section, TrekAnalysis } from '@/core/types'
@@ -21,6 +22,8 @@ export const useTrek = defineStore('trek', () => {
   const hovered = ref<number | null>(null)
   /** Grows each time a section is picked, even the same one again. */
   const picks = ref(0)
+  /** Place the map was last sent to, outside any section choice. A new object each time. */
+  const visited = shallowRef<{ index: number } | null>(null)
   let running: AbortController | null = null
 
   const scored = computed<ScoredTrek | null>(() =>
@@ -39,9 +42,18 @@ export const useTrek = defineStore('trek', () => {
     const peak = lastPeak.value
     return peak === null ? null : (sections.value.find((s) => s.start <= peak && s.end >= peak) ?? null)
   })
+  /** Everything OpenStreetMap knows on the trail, inside difficult sections or not. */
+  const equipment = computed<EquipmentStretch[]>(() =>
+    analysis.value ? equipmentStretches(analysis.value.samples, analysis.value.metrics) : [],
+  )
   const exposedLength = computed(() => sections.value.reduce((sum, s) => sum + s.length, 0))
 
+  function visit(index: number) {
+    visited.value = { index }
+  }
+
   function select(id: string | null) {
+    visited.value = null
     selectedId.value = id
     picks.value++
     lastPeak.value = sections.value.find((s) => s.id === id)?.peak ?? null
@@ -111,7 +123,7 @@ export const useTrek = defineStore('trek', () => {
   }
 
   return {
-    status, error, progress, fileName, analysis, scored, sections, worst, selected, exposedLength, hovered, picks,
-    select, selectNext, open, loadFile, loadExample,
+    status, error, progress, fileName, analysis, scored, sections, worst, selected, exposedLength, equipment, hovered, picks, visited,
+    select, visit, selectNext, open, loadFile, loadExample,
   }
 })

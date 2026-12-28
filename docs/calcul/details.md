@@ -42,7 +42,7 @@ La pente du sentier est la droite qui suit le mieux ses hauteurs sur environ 60�
 
 ## 3. Chercher les équipements
 
-L’application cherche dans OpenStreetMap le chemin que suit la trace : à 15 m au plus, avec un angle de 40° au plus. Elle y lit les câbles, échelles, via ferrata, aménagements pour les mains, passerelles, et la difficulté du sentier sur l’échelle suisse (SAC, de T1 à T6). Les ponts routiers et les caillebotis posés au sol ne comptent pas.
+L’application cherche dans OpenStreetMap le chemin que suit la trace : à 15 m au plus, avec un angle de 40° au plus. Elle y lit les câbles, échelles, via ferrata, aménagements pour les mains, passerelles, et la difficulté du sentier sur l’échelle suisse (SAC, de T1 à T6). Les ponts routiers et les caillebotis posés au sol ne comptent pas ; les ponts routiers sont seulement montrés sur la carte.
 
 <!-- auto:equipement -->
 

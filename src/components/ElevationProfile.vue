@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, useId } from 'vue'
 import { LEVEL_COLORS, LEVEL_WIDTH } from '@/core/config'
+import { EQUIPMENT_ICONS, equipmentStretches } from '@/core/equipment'
 import type { Level, ScoredTrek, TrekAnalysis } from '@/core/types'
 import { useFormat } from '@/i18n/format'
 import { levelRuns, linePath, nearestSample, ticks } from './profile'
@@ -86,6 +87,17 @@ const marks = computed(() => {
 /** The selected mark is drawn last, above its neighbours. */
 const drawn = computed(() => [...marks.value].sort((a, b) => Number(a.selected) - Number(b.selected)))
 
+/** Marks that would overlap are skipped; the equipment list carries them all. */
+const equipment = computed(() => {
+  let end = -Infinity
+  return equipmentStretches(samples.value, props.trek.metrics).flatMap((e) => {
+    const x = scales.value.x((e.startDist + e.endDist) / 2)
+    if (x - end < 20) return []
+    end = x
+    return [{ kind: e.kind, x }]
+  })
+})
+
 const cursor = computed(() => {
   const i = props.hovered
   const s = i == null ? undefined : samples.value[i]
@@ -149,6 +161,11 @@ function onMove(e: PointerEvent) {
           <text class="number" :x="m.mid" y="16" text-anchor="middle">{{ m.n }}</text>
         </template>
         <rect class="hit" :x="m.hitX" y="0" :width="m.hit" :height="base" rx="5" />
+      </g>
+
+      <g v-for="e in equipment" :key="e.x" :transform="`translate(${e.x - 9} ${base - 21})`" pointer-events="none" aria-hidden="true">
+        <rect width="18" height="18" rx="4" fill="#ffffff" stroke="#12343b" stroke-width="1.2" />
+        <path :d="EQUIPMENT_ICONS[e.kind]" transform="translate(2.4 2.4) scale(0.55)" fill="none" stroke="#12343b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
       </g>
 
       <g v-if="cursor" pointer-events="none">

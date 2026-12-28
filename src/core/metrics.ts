@@ -238,7 +238,7 @@ export function computeMetrics(
       slopeLeft: left.slope, slopeRight: right.slope,
       edgeLeft: left.edge, edgeRight: right.edge,
       gradient: Math.atan(slope[i]!) * deg,
-      equipment: [], sac: null,
+      equipment: [], roadBridge: false, sac: null,
     }
   })
   return { metrics, heights }

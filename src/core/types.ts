@@ -40,6 +40,8 @@ export interface ElevationProvider {
 }
 
 export type Equipment = 'cable' | 'ladder' | 'via-ferrata' | 'assisted' | 'bridge'
+/** All that is shown on the trail. Road bridges are wide and have parapets: they never count in the score. */
+export type ShownEquipment = Equipment | 'road-bridge'
 export type Side = 'left' | 'right' | 'both'
 
 /** Raw facts at one sample, independent from the person's settings. */
@@ -56,6 +58,8 @@ export interface PointMetrics {
   /** Along the track, degrees; negative = walking down. */
   gradient: number
   equipment: Equipment[]
+  /** Shown only, never scored. */
+  roadBridge: boolean
   /** SAC grade 1-6 from OpenStreetMap, null if unknown. */
   sac: number | null
 }
@@ -138,6 +142,8 @@ export interface OverviewScene {
   setLayer(layer: MapLayer): Promise<void>
   /** Highlights the section and moves the camera to it; null shows the whole trail. */
   select(section: Section | null): void
+  /** Moves the camera close to one point of the trail. */
+  visit(sampleIndex: number): void
   /** Marks a point while the profile is hovered. */
   hover(sampleIndex: number | null): void
   /** Empty blob (size 0) when WebGL is unavailable. */
@@ -160,7 +166,12 @@ export interface SectionScene {
   dispose(): void
 }
 
+/** Icon under the pointer; x and y are its middle in a 3D view of this width, CSS pixels. */
+export interface EquipmentTip { kind: ShownEquipment; x: number; y: number; width: number }
+
 export interface SceneCallbacks {
+  /** Null once the pointer leaves the icon. */
+  onEquipment?(tip: EquipmentTip | null): void
   onSelect?(sectionId: string): void
   /** Can fire again later, e.g. when the walk loads its distant landscape. */
   onLoading?(loading: boolean): void

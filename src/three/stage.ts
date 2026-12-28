@@ -28,7 +28,7 @@ export interface Stage {
 export function createStage(host: HTMLElement, onContextLost: () => void): Stage | null {
   let renderer: WebGLRenderer
   try {
-    renderer = new WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' })
+    renderer = new WebGLRenderer({ antialias: true, alpha: true, stencil: true, powerPreference: 'high-performance' })
   } catch {
     return null
   }

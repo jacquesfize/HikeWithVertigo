@@ -5,6 +5,7 @@ import { useTrek } from '@/stores/trek'
 import ElevationProfile from './ElevationProfile.vue'
 import BasePanel from './BasePanel.vue'
 import CalculationDialog from './CalculationDialog.vue'
+import EquipmentList from './EquipmentList.vue'
 import LevelMark from './LevelMark.vue'
 
 const store = useTrek()
@@ -61,6 +62,7 @@ watch(() => store.selected?.id, async () => {
         </li>
       </ol>
     </div>
+    <EquipmentList v-if="store.analysis?.osmAvailable && store.scored" class="mt-4" />
   </BasePanel>
 </template>
 

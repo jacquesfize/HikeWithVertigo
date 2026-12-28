@@ -7,7 +7,7 @@ import type { TrekAnalysis, VertigoSettings } from '@/core/types'
  */
 
 /** Change it whenever the content of SavedHike or TrekAnalysis changes: older data is then ignored. */
-const FORMAT = 1
+const FORMAT = 2
 const PREFIX = 'hike-'
 const CURRENT = `${PREFIX}${FORMAT}-`
 const HIKE_URL = '/saved-hike.json'

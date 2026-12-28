@@ -24,6 +24,9 @@ export function useFormat() {
   const length = (v: number) => (v < 1000 ? metres(v) : solid(formats.value.kilometres.format(v / 1000)))
   /** Bare kilometre mark along the trail, e.g. "3,24". */
   const km = (dist: number) => formats.value.km.format(dist / 1000)
+  /** Position of something on the trail: one mark when it is shorter than two samples. */
+  const place = (s: { startDist: number; endDist: number }) =>
+    s.endDist - s.startDist < 20 ? `km\u00a0${km(s.startDist)}` : t('detail.fromTo', { from: km(s.startDist), to: km(s.endDist) })
   const degrees = (v: number) => formats.value.degrees.format(Math.abs(v))
   /** A small share never reads as zero. */
   const percent = (ratio: number) =>
@@ -49,5 +52,5 @@ export function useFormat() {
     }
   }
 
-  return { t, locale, metres, length, km, degrees, percent, plain, level, reason }
+  return { t, locale, metres, length, km, place, degrees, percent, plain, level, reason }
 }

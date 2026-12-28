@@ -7,6 +7,7 @@ import { elevation } from '@/services/terrain'
 import { loadMapImage } from '@/services/tiles'
 import { sectionArea, SURROUNDINGS, surroundingsArea } from './areas'
 import { createOrbit, dropDirection, frameView, inside, toWorld, type View } from './camera'
+import { createEquipment, watchIcons, type EquipmentModels } from './equipment'
 import { createJobs } from './jobs'
 import { createStage, MIST } from './stage'
 import { createTerrain, type HeightAt, type Terrain } from './terrain'
@@ -45,6 +46,8 @@ export function createSectionScene(host: HTMLElement, callbacks: SceneCallbacks 
   let terrain: Terrain | null = null
   let around: Terrain | null = null
   let trail: Trail | null = null
+  let equipment: EquipmentModels | null = null
+  const icons = watchIcons(stage, () => equipment, (tip) => callbacks.onEquipment?.(tip))
   let path: WalkPath | null = null
   let band: ReturnType<typeof createPathBand> | null = null
 
@@ -58,12 +61,16 @@ export function createSectionScene(host: HTMLElement, callbacks: SceneCallbacks 
   let slope = 0
 
   const ground: HeightAt = (x, y) => terrain?.heightAt(x, y) ?? NaN
+  /** Where the trail lies: on the ground, or on a bridge. */
+  let surface = ground
 
   function clear() {
     terrain?.dispose()
     around?.dispose()
     trail?.dispose()
     band?.dispose()
+    equipment?.dispose()
+    equipment = null
     terrain = around = trail = path = band = null
     stage!.invalidate()
   }
@@ -97,7 +104,7 @@ export function createSectionScene(host: HTMLElement, callbacks: SceneCallbacks 
   function applyLevels(levels: Uint8Array) {
     trail?.setLevels(levels)
     band?.dispose()
-    band = path && createPathBand(path, levels, ground)
+    band = path && createPathBand(path, levels, surface)
     if (band) scene.add(band.object)
     showPath()
   }
@@ -164,6 +171,9 @@ export function createSectionScene(host: HTMLElement, callbacks: SceneCallbacks 
       camera.updateProjectionMatrix()
       if (terrain && trail) orbit.show(orbitView, false)
     }
+    equipment?.setWalking(walking)
+    // Signs keep their size on screen although the lens changes
+    equipment?.resize()
     stage!.invalidate()
   }
 
@@ -214,9 +224,11 @@ export function createSectionScene(host: HTMLElement, callbacks: SceneCallbacks 
       const grid = await elevation.grid(bounds, trek.origin, cell, signal)
       if (signal.aborted) return
       terrain = createTerrain(grid, { skirt: true })
-      trail = createTrail(trek.samples, ground, trailStyle, 2, bounds)
+      equipment = createEquipment(stage!, trek, bounds)
+      surface = equipment.place(ground)
+      trail = createTrail(trek.samples, surface, trailStyle, 2, bounds)
       trail.highlight(section)
-      path = createWalkPath(trek.samples, section, padBounds(bounds, -20), ground)
+      path = createWalkPath(trek.samples, section, padBounds(bounds, -20), surface)
       applyLevels(scored.levels)
       scene.add(terrain.object, trail.object)
       stage!.setRelief(null)
@@ -258,7 +270,8 @@ export function createSectionScene(host: HTMLElement, callbacks: SceneCallbacks 
   canvas.addEventListener('pointerup', onUp)
   canvas.addEventListener('pointercancel', onUp)
 
-  stage.onFrame = (dt) => {
+  /** True while something still moves. */
+  function advance(dt: number): boolean {
     if (mode === 'orbit') return orbit.update(dt)
     if (!path) return false
     // Ease in and out of the walk.
@@ -279,8 +292,17 @@ export function createSectionScene(host: HTMLElement, callbacks: SceneCallbacks 
     }
     return playing || speed > 0
   }
+  stage.onFrame = (dt) => {
+    const moving = advance(dt)
+    equipment?.update()
+    icons.refresh()
+    return moving
+  }
   stage.onResize = () => {
     if (mode === 'orbit' && terrain && trail) orbit.resize()
+    equipment?.resize()
+    equipment?.update()
+    icons.refresh()
   }
 
   return {
@@ -326,6 +348,7 @@ export function createSectionScene(host: HTMLElement, callbacks: SceneCallbacks 
     capture: () => stage.capture(),
     dispose() {
       jobs.cancelAll()
+      icons.dispose()
       playing = false
       canvas.removeEventListener('pointerdown', onDown)
       canvas.removeEventListener('pointermove', onMove)

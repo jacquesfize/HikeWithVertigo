@@ -29,6 +29,17 @@ describe('matchOsm', () => {
     const road = way([[0, -10], [0, 500]], { highway: 'residential', bridge: 'yes' })
     expect(matchOsm(north(), [far, road], ORIGIN).every((f) => !f.equipment.length && f.sac === null)).toBe(true)
   })
+  it('keeps road bridges apart from what is scored, even very short ones', () => {
+    const facts = matchOsm(north(), [
+      way([[0, -10], [0, 103]], { highway: 'track' }),
+      way([[0, 103], [0, 106]], { highway: 'track', bridge: 'yes' }),
+      way([[0, 106], [0, 300]], { highway: 'track' }),
+      way([[0, 300], [0, 500]], { highway: 'residential', bridge: 'yes' }),
+    ], ORIGIN)
+    expect(facts.flatMap((f, i) => (f.roadBridge ? [i] : []))[0]).toBe(10)
+    expect(facts.filter((f) => f.roadBridge).length).toBeGreaterThan(15)
+    expect(facts.every((f) => !f.equipment.length)).toBe(true)
+  })
   it('keeps short ladders and nodes that belong to the trail', () => {
     const elements: OsmElement[] = [
       way([[0, -10], [0, 203]], { highway: 'path' }),

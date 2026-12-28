@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
-import type { SectionScene } from '@/core/types'
+import type { EquipmentTip as Tip, SectionScene } from '@/core/types'
 import { setCapture } from '@/exports/captures'
 import { useFormat } from '@/i18n/format'
 import { useSettings } from '@/stores/settings'
 import { useTrek } from '@/stores/trek'
 import AppIcon from './AppIcon.vue'
+import EquipmentTip from './EquipmentTip.vue'
 import SceneFrame, { type SceneError } from './SceneFrame.vue'
 import SegmentedControl from './SegmentedControl.vue'
 
@@ -17,6 +18,7 @@ const { t, length, level } = useFormat()
 const host = ref<HTMLElement | null>(null)
 const scene = shallowRef<SectionScene | null>(null)
 const loading = ref(false)
+const tip = shallowRef<Tip | null>(null)
 const error = ref<SceneError | null>(null)
 const mode = ref<Mode>('orbit')
 const playing = ref(false)
@@ -68,6 +70,7 @@ async function create() {
     onSelect: store.select,
     onLoading: (l) => (loading.value = l),
     onError: (kind) => (error.value = kind),
+    onEquipment: (e) => (tip.value = e),
     onWalk(r, p) {
       ratio.value = r
       playing.value = p
@@ -158,5 +161,6 @@ onBeforeUnmount(() => {
       />
       <span class="shrink-0 text-sm font-semibold" aria-hidden="true">{{ length(ratio * store.selected.length) }}</span>
     </div>
+    <EquipmentTip v-if="tip" :tip="tip" />
   </SceneFrame>
 </template>

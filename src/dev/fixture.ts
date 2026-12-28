@@ -17,7 +17,7 @@ export function fixtureTrek(): { trek: TrekAnalysis; scored: ScoredTrek } {
       dropLeft: ridge ? 18 : 1, dropRight: cliff ? 45 : ridge ? 22 : 2,
       slopeLeft: ridge ? 48 : 8, slopeRight: cliff ? 68 : ridge ? 52 : 12,
       edgeLeft: ridge ? 4 : 30, edgeRight: cliff ? 3 : ridge ? 5 : 30,
-      gradient: 11, equipment: cliff && i > 140 ? ['cable'] : [], sac: cliff ? 3 : 2,
+      gradient: 11, equipment: cliff && i > 140 ? ['cable'] : [], roadBridge: false, sac: cliff ? 3 : 2,
     }
   })
   const make = (start: number, end: number, rest: Omit<Section, 'id' | 'start' | 'end' | 'startDist' | 'endDist' | 'length'>): Section => ({

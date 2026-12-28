@@ -84,7 +84,7 @@ export async function runAnalysis(
     return Number.isFinite(h) ? h : s.ele
   })
   fillGaps(ground).forEach((h, i) => (samples[i]!.ele = h))
-  facts?.forEach(({ equipment, sac }, i) => Object.assign(metrics[i]!, { equipment, sac }))
+  facts?.forEach(({ equipment, roadBridge, sac }, i) => Object.assign(metrics[i]!, { equipment, roadBridge, sac }))
   onProgress({ step: 'metrics', ratio: 1 })
 
   // A chunk without any terrain also lowers confidence
