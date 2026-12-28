@@ -120,6 +120,8 @@ Not tested yet: Safari, Firefox, real phones, very long hikes.
 
 - Code, comments and `README.md` in English, in plain words; the user docs in `docs/` are in French. Comments explain why, not what.
 - Tests sit next to the code (`*.test.ts`); `core/testing.ts` and `dev/fixture.ts` hold helpers.
+- After a change people can see, add it to `src/news.ts` (new version, or the top one if not deployed yet) with
+  its texts in `news.items`: the app shows it once after an update. Write for hikers, not developers.
 - `explainPoint` and `scoreTrek` (`core/score.ts`) share one formula: change both displays through it.
 - Playwright has the same version in `tools/screenshots/Dockerfile` and `package.json`.
 - TypeScript stays on 5.9 for `vue-tsc` compatibility.

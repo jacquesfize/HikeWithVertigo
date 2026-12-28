@@ -53,7 +53,7 @@ function show() {
   <button type="button" class="btn btn-plain min-h-9 px-3 text-sm" aria-haspopup="dialog" data-testid="calc-open" v-bind="$attrs" @click="show">
     {{ t('calc.open') }}
   </button>
-  <dialog ref="dialog" class="panel calc" aria-labelledby="calc-title" data-testid="calc-dialog" @close="open = false" @click.self="dialog?.close()">
+  <dialog ref="dialog" class="panel dialog calc" aria-labelledby="calc-title" data-testid="calc-dialog" @close="open = false" @click.self="dialog?.close()">
     <div v-if="open" class="p-5">
       <div class="flex items-start justify-between gap-4">
         <h2 id="calc-title">{{ store.selected ? t('calc.title') : t('calc.titleNone') }}</h2>
@@ -104,8 +104,7 @@ function show() {
 </template>
 
 <style scoped>
-.calc { position: fixed; margin: auto; width: min(42rem, calc(100vw - 1.5rem)); max-height: calc(100dvh - 1.5rem); overflow-y: auto; color: inherit; }
-.calc::backdrop { background: rgb(18 52 59 / 55%); }
+.calc { width: min(42rem, calc(100vw - 1.5rem)); }
 th, td { padding: 0.5rem 0 0.5rem 0.75rem; border-bottom: 1px solid var(--color-line); vertical-align: top; text-align: right; }
 th:first-child { padding-left: 0; text-align: left; }
 @media (width < 30rem) { th, td { padding-left: 0.5rem; font-size: 0.875rem; } }

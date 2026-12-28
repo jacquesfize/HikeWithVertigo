@@ -195,6 +195,39 @@ export const en: Messages<typeof fr> = {
       gone: 'This hike is no longer on the device. The browser may have erased it to free space.',
     },
   },
+  news: {
+    button: 'What’s new',
+    title: 'What’s new',
+    updated: 'The app has been updated',
+    again: 'The “What’s new” button at the top of the page shows this list again.',
+    close: 'Close',
+    items: {
+      equipment: {
+        title: 'Bridges, cables and ladders in 3D',
+        text: 'Equipment recorded in OpenStreetMap appears as 3D shapes on the map and preview, and also on the profile and in the report. Point at an icon to read its name.',
+      },
+      bridgeVoid: {
+        title: 'Drops measured from footbridges',
+        text: 'The height is now measured from the deck. The same track may therefore show harder sections than before.',
+      },
+      saveAgain: {
+        title: 'Save your offline hike again',
+        text: 'A hike saved before this update can no longer be opened. While you have a network, open the track again and save it.',
+      },
+      offline: {
+        title: 'Use without network',
+        text: 'The app can be installed on the device, and the “Offline” menu keeps one hike with its terrain and maps.',
+      },
+      calculation: {
+        title: 'How difficulty is calculated',
+        text: '“See the calculation” shows the measures, your settings and the points behind the score of a section.',
+      },
+      zoom: {
+        title: 'A sharper map up close',
+        text: 'Terrain and base map get finer when you zoom in on the 3D map.',
+      },
+    },
+  },
   brand: {
     tagline: 'Helps you prepare an outing. It does not guarantee your safety.',
     language: 'Language',

@@ -26,6 +26,15 @@ Le mode hors ligne complet n’existe que dans l’image de production : le fic
 
 Avant de modifier le code, lisez `CLAUDE.md`, à la racine : il décrit les choix à respecter et les pièges des services de carte.
 
+## Annoncer une nouveauté
+
+Après une mise à jour, l’application présente les changements que la personne n’a pas encore vus. Cette liste s’écrit à la main :
+
+1. Dans `src/news.ts`, ajoutez une version en tête de `RELEASES`, avec le numéro suivant, la date et un nom court par nouveauté.
+2. Écrivez le titre et le texte de chaque nom dans `news.items`, dans `src/i18n/fr.ts` et `src/i18n/en.ts`.
+
+Si la dernière version de la liste n’a pas encore été mise en ligne, complétez-la au lieu d’en ajouter une. Ne changez jamais le numéro d’une version déjà en ligne : c’est lui que les navigateurs retiennent. Les tests signalent un texte oublié ou un numéro mal choisi.
+
 ## Ajouter un service de carte
 
 Autorisez son adresse dans la ligne `Content-Security-Policy` de `docker/nginx.conf`. Cette règle n’existe que dans l’image de production : faites-y vos essais.

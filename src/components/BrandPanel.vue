@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { setLocale, type Locale } from '@/i18n'
 import DropdownButton from './DropdownButton.vue'
+import NewsDialog from './NewsDialog.vue'
 import OfflineMenu from './OfflineMenu.vue'
 
 const { t, locale } = useI18n()
@@ -25,6 +26,7 @@ function choose(value: Locale, close: () => void) {
     <p class="flex-1 basis-36 text-sm font-medium">{{ t('brand.tagline') }}</p>
     <div class="relative flex flex-wrap gap-2 sm:ml-auto">
       <OfflineMenu />
+      <NewsDialog />
       <DropdownButton :label="t('brand.sources')">
         <div class="w-88 max-w-[calc(100vw-3rem)] space-y-2 p-4 text-sm">
           <p>{{ t('brand.sourcesText') }}</p>

@@ -24,6 +24,16 @@ export const shots = [
     take: async () => {},
   },
   {
+    name: 'nouveautes', page: 'empty', about: 'What changed, as shown once after an update',
+    take: async (page) => {
+      // As if the version before the latest one was the last seen
+      const latest = await page.evaluate(() => Number(localStorage.getItem('news')))
+      await page.evaluate((seen) => localStorage.setItem('news', String(seen)), latest - 1)
+      await page.reload()
+      return page.getByTestId('news-dialog')
+    },
+  },
+  {
     name: 'vue-ensemble', page: 'desktop', about: 'Whole page with the example hike',
     take: async () => {},
   },

@@ -5,7 +5,8 @@ Open a GPX file: the app measures the terrain on both sides of the trail and sho
 the drops are, why a section is flagged, and what it looks like in 3D.
 
 "Voir le calcul" shows how the score of a section is made. The app can be installed, and one
-hike at a time can be saved for use without network (needs HTTPS or localhost).
+hike at a time can be saved for use without network (needs HTTPS or localhost). After an update,
+it shows once what changed; the list is in `src/news.ts`.
 
 It helps prepare an outing. It is not a safety guarantee or medical advice.
 

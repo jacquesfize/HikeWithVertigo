@@ -192,6 +192,39 @@ export const fr = {
       gone: 'Cette randonnée n’est plus sur l’appareil. Le navigateur a pu l’effacer pour libérer de l’espace.',
     },
   },
+  news: {
+    button: 'Nouveautés',
+    title: 'Nouveautés',
+    updated: 'L’application a été mise à jour',
+    again: 'Le bouton «\u00a0Nouveautés\u00a0», en haut de la page, permet de relire cette liste.',
+    close: 'Fermer',
+    items: {
+      equipment: {
+        title: 'Ponts, câbles et échelles en 3D',
+        text: 'Les équipements indiqués dans OpenStreetMap apparaissent en relief sur la carte et l’aperçu, ainsi que sur le profil et dans le rapport. Passez la souris sur une icône pour lire son nom.',
+      },
+      bridgeVoid: {
+        title: 'Le vide mesuré depuis les passerelles',
+        text: 'La hauteur se mesure maintenant depuis le tablier. Une même trace peut donc montrer des passages plus difficiles qu’avant.',
+      },
+      saveAgain: {
+        title: 'Randonnée hors ligne à enregistrer de nouveau',
+        text: 'Une randonnée enregistrée avant cette mise à jour ne peut plus être ouverte. Avec du réseau, rouvrez la trace et enregistrez-la.',
+      },
+      offline: {
+        title: 'Utilisation sans réseau',
+        text: 'L’application peut s’installer sur l’appareil, et le menu «\u00a0Hors ligne\u00a0» garde une randonnée avec son relief et ses cartes.',
+      },
+      calculation: {
+        title: 'Le calcul de la difficulté',
+        text: '«\u00a0Voir le calcul\u00a0» montre les mesures, vos réglages et les points qui donnent la note d’un passage.',
+      },
+      zoom: {
+        title: 'Une carte plus nette de près',
+        text: 'Le relief et le fond de carte se précisent quand vous zoomez sur la carte 3D.',
+      },
+    },
+  },
   brand: {
     tagline: 'Une aide pour préparer une sortie, pas une garantie de sécurité.',
     language: 'Langue',
