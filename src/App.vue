@@ -71,7 +71,7 @@ onBeforeUnmount(() => {
 @media (width >= 64rem) {
   .layout {
     /* The map takes all the room beside one narrow column of facts. */
-    grid-template-columns: clamp(19rem, 22%, 24rem) minmax(0, 1fr) clamp(10.5rem, 14vw, 14rem);
+    grid-template-columns: clamp(19rem, 22%, 24rem) minmax(0, 1fr) auto;
     grid-template-rows: auto auto auto minmax(20rem, 1fr);
     grid-template-areas:
       'brand brand brand'

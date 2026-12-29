@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { markSeen, RELEASES, takeNews, type Release } from '@/news'
 import AppIcon from './AppIcon.vue'
 
-/** A button that lists what changed in each version. Opens by itself once after an update. */
+/** Lists what changed in each version. Opens by itself once after an update. */
 const { t, locale } = useI18n()
 const dialog = useTemplateRef('dialog')
 const shown = shallowRef<Release[]>([])
@@ -23,6 +23,7 @@ function closed() {
   shown.value = []
   markSeen()
 }
+defineExpose({ showAll: () => show(RELEASES, false) })
 onMounted(() => {
   const news = takeNews()
   if (news.length) show(news, true)
@@ -30,7 +31,6 @@ onMounted(() => {
 </script>
 
 <template>
-  <button type="button" class="btn btn-plain text-sm" aria-haspopup="dialog" @click="show(RELEASES, false)">{{ t('news.button') }}</button>
   <dialog ref="dialog" class="panel dialog news" aria-labelledby="news-title" data-testid="news-dialog" @close="closed" @click.self="dialog?.close()">
     <div v-if="shown.length" class="p-5">
       <div class="flex items-start justify-between gap-4">

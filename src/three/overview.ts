@@ -1,4 +1,4 @@
-import { Vector3 } from 'three'
+import { Box3, Vector3 } from 'three'
 import { longestSide } from '@/core/geo'
 import type { MapLayer, OverviewScene, SceneCallbacks, ScoredTrek, Section, TrekAnalysis } from '@/core/types'
 import { elevation } from '@/services/terrain'
@@ -132,6 +132,17 @@ export function createOverviewScene(host: HTMLElement, callbacks: SceneCallbacks
     const target = trail!.points[index]!.clone()
     target.y += 4
     return frameView(camera, { points: [target], target, from, elevation: 25, minDistance: 110, heightAt: ground, free: stage!.free })
+  }
+
+  /** A stretch of trail seen from a given side, high enough for its sections to stand apart. */
+  function stretchView(from: number, to: number, side: { x: number; y: number }): View {
+    const points = trail!.points.slice(from, to + 1)
+    const target = new Box3().setFromPoints(points).getCenter(new Vector3())
+    const length = Math.hypot(side.x, side.y)
+    return frameView(camera, {
+      points, target, from: length > 1 ? { x: side.x / length, y: side.y / length } : { x: 0, y: -1 },
+      elevation: 46, minDistance: 260, heightAt: ground, margin: 1.5, free: stage!.free,
+    })
   }
 
   function showSelection(animate: boolean) {
@@ -294,10 +305,12 @@ export function createOverviewScene(host: HTMLElement, callbacks: SceneCallbacks
       else showSelection(true)
       stage.invalidate()
     },
-    visit(index) {
+    visit(from, to) {
       if (!trail) return
       visiting = true
-      orbit.show(() => pointView(index), true)
+      // Kept from the current view, so that the person does not lose their bearings
+      const side = { x: camera.position.x - orbit.controls.target.x, y: orbit.controls.target.z - camera.position.z }
+      orbit.show(() => (from === to ? pointView(from) : stretchView(from, to, side)), true)
     },
     hover(index) {
       hovered = index

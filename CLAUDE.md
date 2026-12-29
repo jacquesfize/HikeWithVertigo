@@ -63,7 +63,7 @@ GPX -> core/gpx, core/track (sample every 10 m)
   rests, blended into the coarse terrain: `createDetail` in `three/detail.ts` owns its loading and
   removal. Offline it falls back on the saved area of the selected section.
 - The profile and the labels are HTML over the map. The scene gives screen positions (`onSpots`), `components/labels.ts`
-  places the labels; `setInsets` centres the view in what the panels leave free.
+  groups neighbouring sections and places the labels; `setInsets` centres the view in what the panels leave free.
 - The eye-level walk (`three/walkScene.ts`, `WalkView.vue`) is created on request, over the map.
 - Never import `services/elevation` in the page: its computing would freeze it. 3D views use
   `services/terrain`, which runs it in `workers/terrain.worker`; the analysis has its own worker.

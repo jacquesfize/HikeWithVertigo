@@ -22,8 +22,8 @@ export const useTrek = defineStore('trek', () => {
   const hovered = ref<number | null>(null)
   /** Grows each time a section is picked, even the same one again. */
   const picks = ref(0)
-  /** Place the map was last sent to, outside any section choice. A new object each time. */
-  const visited = shallowRef<{ index: number } | null>(null)
+  /** Stretch the map was last sent to, outside any section choice; often a single point. A new object each time. */
+  const visited = shallowRef<{ from: number; to: number } | null>(null)
   let running: AbortController | null = null
 
   const scored = computed<ScoredTrek | null>(() =>
@@ -48,8 +48,8 @@ export const useTrek = defineStore('trek', () => {
   )
   const exposedLength = computed(() => sections.value.reduce((sum, s) => sum + s.length, 0))
 
-  function visit(index: number) {
-    visited.value = { index }
+  function visit(from: number, to = from) {
+    visited.value = { from, to }
   }
 
   function select(id: string | null) {

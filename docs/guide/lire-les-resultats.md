@@ -25,9 +25,9 @@ Le cadre **Votre randonnée** résume le parcours sur une ligne, un symbole deva
 
 ### Les difficultés écrites sur la carte
 
-Chaque passage difficile porte une étiquette avec son numéro, son niveau et son critère principal : hauteur du vide, pente, crête, descente ou équipement. Le passage choisi montre tous ses critères, avec sa position, sa longueur et son altitude. Gauche et droite s’entendent dans le sens de la trace.
+Chaque passage difficile porte une étiquette avec son numéro et son niveau. Les plus difficiles à l’écran affichent aussi leur critère principal : hauteur du vide, pente, crête, descente ou équipement. Pour les autres, survolez l’étiquette. Le passage choisi montre tous ses critères, avec sa position, sa longueur et son altitude. Gauche et droite s’entendent dans le sens de la trace.
 
-Quand la place manque, une étiquette se réduit à son numéro ou disparaît : zoomez pour la retrouver. Celle d’un passage caché par une montagne ne s’affiche pas.
+Vus de loin, les passages voisins partagent une étiquette, par exemple « 4 à 8 », avec le niveau du plus difficile. Cliquez dessus, ou touchez-la : la carte s’approche et les sépare. L’étiquette d’un passage caché par une montagne ne s’affiche pas.
 
 ### Le profil altimétrique
 

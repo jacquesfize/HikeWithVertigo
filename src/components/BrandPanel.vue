@@ -1,22 +1,12 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { setLocale, type Locale } from '@/i18n'
-import DropdownButton from './DropdownButton.vue'
 import NewsDialog from './NewsDialog.vue'
 import OfflineMenu from './OfflineMenu.vue'
+import SideMenu from './SideMenu.vue'
 
-const { t, locale } = useI18n()
-const languages: { value: Locale; label: string; flag: string }[] = [
-  { value: 'fr', label: 'Français', flag: '🇫🇷' },
-  { value: 'en', label: 'English', flag: '🇬🇧' },
-]
-const current = computed(() => languages.find((l) => l.value === locale.value))
-
-function choose(value: Locale, close: () => void) {
-  setLocale(value)
-  close()
-}
+const { t } = useI18n()
+const news = useTemplateRef('news')
 </script>
 
 <template>
@@ -26,32 +16,10 @@ function choose(value: Locale, close: () => void) {
     <p class="flex-1 basis-36 text-sm font-medium">{{ t('brand.tagline') }}</p>
     <div class="relative flex flex-wrap gap-2 sm:ml-auto">
       <OfflineMenu />
-      <NewsDialog />
-      <DropdownButton :label="t('brand.sources')">
-        <div class="w-88 max-w-[calc(100vw-3rem)] space-y-2 p-4 text-sm">
-          <p>{{ t('brand.sourcesText') }}</p>
-          <p>{{ t('brand.method') }}</p>
-          <p>{{ t('brand.privacy') }}</p>
-        </div>
-      </DropdownButton>
-      <DropdownButton :label="t('brand.language')">
-        <template #label><span class="sr-only">{{ t('brand.language') }}</span><span aria-hidden="true">{{ current?.flag }}</span>{{ current?.label }}</template>
-        <template #default="{ close }">
-          <div class="flex flex-col gap-1 p-1">
-            <button
-              v-for="l in languages"
-              :key="l.value"
-              type="button"
-              :lang="l.value"
-              :aria-pressed="l.value === locale"
-              class="flex min-h-10 items-center gap-2 rounded-md px-3 text-sm font-semibold"
-              :class="l.value === locale ? 'bg-primary text-white' : 'hover:bg-ground'"
-              @click="choose(l.value, close)"
-            ><span aria-hidden="true">{{ l.flag }}</span>{{ l.label }}</button>
-          </div>
-        </template>
-      </DropdownButton>
+      <SideMenu @news="news?.showAll()" />
     </div>
+    <!-- Outside the menu: it also opens by itself after an update -->
+    <NewsDialog ref="news" />
   </header>
 </template>
 

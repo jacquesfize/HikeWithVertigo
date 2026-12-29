@@ -2,6 +2,8 @@
 
 ![Les trois boutons d’export : trace GPX annotée, rapport à imprimer et image PNG](../images/export.webp){ .small }
 
+Les boutons ne montrent qu’une icône : survolez-les pour lire leur nom.
+
 | Bouton | Ce que vous obtenez |
 |---|---|
 | Trace GPX annotée | La trace, avec un point de repère au début de chaque passage difficile. Le point porte le niveau et les raisons. Ouvrez ce fichier dans votre application de randonnée ou votre GPS. |

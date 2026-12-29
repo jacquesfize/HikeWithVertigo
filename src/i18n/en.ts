@@ -89,6 +89,8 @@ export const en: Messages<typeof fr> = {
     whole: 'Show the whole route',
     legend: 'Difficulty levels',
     facts: 'km {km}, {length}, alt. {altitude}',
+    /** Numbers of neighbouring sections under one label. */
+    group: '{from} to {to}',
     showProfile: 'Show the profile',
     hideProfile: 'Hide the profile',
     loading: 'Loading the terrain…',
@@ -201,7 +203,7 @@ export const en: Messages<typeof fr> = {
     button: 'What’s new',
     title: 'What’s new',
     updated: 'The app has been updated',
-    again: 'The “What’s new” button at the top of the page shows this list again.',
+    again: '“What’s new”, in the menu at the top of the page, shows this list again.',
     close: 'Close',
     items: {
       bigMap: {
@@ -210,7 +212,15 @@ export const en: Messages<typeof fr> = {
       },
       criteria: {
         title: 'Difficulties written on the terrain',
-        text: 'Height of the drop, slope, ridge or equipment: each difficult section carries its main factor on the map. Tap it to see all of them.',
+        text: 'Height of the drop, slope, ridge or equipment: the hardest sections carry their main factor on the map. Tap a section to see all of them.',
+      },
+      groups: {
+        title: 'A readable map, even with many sections',
+        text: 'From afar, neighbouring sections share one label, with the level of the hardest one. Tap it to zoom in and separate them. Only the hardest sections show their factor.',
+      },
+      menu: {
+        title: 'A menu for what you need less often',
+        text: 'Language, news, sources and limits are in the menu at the top of the page. The exports are now icons: point at them to read their names.',
       },
       equipment: {
         title: 'Bridges, cables and ladders in 3D',
@@ -246,6 +256,7 @@ export const en: Messages<typeof fr> = {
       },
     },
   },
+  menu: { open: 'Menu', close: 'Close the menu' },
   brand: {
     tagline: 'Helps you prepare an outing. It does not guarantee your safety.',
     language: 'Language',

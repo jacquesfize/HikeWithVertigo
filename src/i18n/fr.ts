@@ -86,6 +86,8 @@ export const fr = {
     whole: 'Voir tout le parcours',
     legend: 'Niveaux de difficulté',
     facts: 'km {km}, {length}, alt. {altitude}',
+    /** Numbers of neighbouring sections under one label. */
+    group: '{from} à {to}',
     showProfile: 'Afficher le profil',
     hideProfile: 'Masquer le profil',
     loading: 'Chargement du relief…',
@@ -198,7 +200,7 @@ export const fr = {
     button: 'Nouveautés',
     title: 'Nouveautés',
     updated: 'L’application a été mise à jour',
-    again: 'Le bouton «\u00a0Nouveautés\u00a0», en haut de la page, permet de relire cette liste.',
+    again: '«\u00a0Nouveautés\u00a0», dans le menu en haut de la page, permet de relire cette liste.',
     close: 'Fermer',
     items: {
       bigMap: {
@@ -207,7 +209,15 @@ export const fr = {
       },
       criteria: {
         title: 'Les difficultés écrites sur le relief',
-        text: 'Hauteur du vide, pente, crête ou équipement\u00a0: chaque passage difficile porte son critère principal sur la carte. Touchez-le pour voir tous ses critères.',
+        text: 'Hauteur du vide, pente, crête ou équipement\u00a0: les passages les plus difficiles portent leur critère principal sur la carte. Touchez un passage pour voir tous ses critères.',
+      },
+      groups: {
+        title: 'Une carte lisible même avec beaucoup de passages',
+        text: 'Vus de loin, les passages voisins partagent une étiquette, avec le niveau du plus difficile. Touchez-la pour zoomer et les séparer. Seuls les passages les plus difficiles affichent leur critère.',
+      },
+      menu: {
+        title: 'Un menu pour ce qui sert moins souvent',
+        text: 'La langue, les nouveautés, les sources et les limites sont dans le menu, en haut de la page. Les exports deviennent des icônes\u00a0: survolez-les pour lire leur nom.',
       },
       equipment: {
         title: 'Ponts, câbles et échelles en 3D',
@@ -243,6 +253,7 @@ export const fr = {
       },
     },
   },
+  menu: { open: 'Menu', close: 'Fermer le menu' },
   brand: {
     tagline: 'Une aide pour préparer une sortie, pas une garantie de sécurité.',
     language: 'Langue',

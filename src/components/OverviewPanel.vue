@@ -118,7 +118,7 @@ watch(() => store.picks, () => {
 watch(() => store.selected?.id, () => { if (shown.value && picked) scene.value?.select(store.selected) })
 // Another section always opens from afar: nobody lands on a ledge unasked.
 watch([() => store.analysis, () => store.selected?.id], () => { walk.value = 'closed' })
-watch(() => store.visited, (place) => { if (shown.value && place) scene.value?.visit(place.index) })
+watch(() => store.visited, (place) => { if (shown.value && place) scene.value?.visit(place.from, place.to) })
 watch(() => store.hovered, (i) => { if (shown.value) scene.value?.hover(i) })
 watch(() => settings.layer, (layer) => {
   if (error.value === 'tiles') error.value = null
@@ -150,7 +150,7 @@ onBeforeUnmount(() => {
           {{ store.selected ? t('passage.current', { n: index + 1, total: store.sections.length }) : t('passage.count', { n: store.sections.length }, store.sections.length) }}
         </p>
         <button type="button" class="btn btn-round" :disabled="store.sections.length < 2" :aria-label="t('passage.next')" @click="store.selectNext(1)"><AppIcon name="next" /></button>
-        <button v-if="store.selected" ref="walkButton" type="button" class="walk btn-text" @click="openWalk">{{ t('walk.open') }}</button>
+        <button v-if="store.selected" ref="walkButton" type="button" class="walk btn-text" @click="openWalk"><AppIcon name="walk" /><span>{{ t('walk.open') }}</span></button>
       </div>
       <button
         v-if="store.selected || store.visited" type="button" class="btn btn-round chip ml-auto" :aria-label="t('map.whole')" :title="t('map.whole')"
@@ -178,7 +178,7 @@ onBeforeUnmount(() => {
       <h3 id="walk-title" class="font-bold">{{ t('walk.noticeTitle') }}</h3>
       <p class="mt-1 mb-4 text-sm">{{ t('walk.noticeText') }}</p>
       <div class="flex flex-wrap gap-2">
-        <button type="button" class="btn btn-main" @click="startWalk">{{ t('walk.noticeStart') }}</button>
+        <button type="button" class="btn btn-main" @click="startWalk"><AppIcon name="walk" />{{ t('walk.noticeStart') }}</button>
         <button type="button" class="btn btn-text" @click="closeWalk">{{ t('walk.noticeStay') }}</button>
       </div>
     </div>
@@ -189,7 +189,7 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .layers { white-space: nowrap; }
-.walk { min-height: 2.5rem; padding-inline: 0.75rem; border-left: 1px solid var(--color-line); font-size: 0.875rem; font-weight: 700; }
+.walk { display: flex; align-items: center; gap: 0.25rem; min-height: 2.5rem; padding-inline: 0.5rem 0.75rem; border-left: 1px solid var(--color-line); font-size: 0.875rem; font-weight: 700; }
 @media (width < 26rem) {
   .layers { font-size: 0.8125rem; }
   .layers :deep(span) { padding-inline: 0.625rem; }

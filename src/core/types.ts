@@ -142,8 +142,8 @@ export interface OverviewScene {
   setLayer(layer: MapLayer): Promise<void>
   /** Highlights the section and moves the camera to it; null shows the whole trail. */
   select(section: Section | null): void
-  /** Moves the camera close to one point of the trail. */
-  visit(sampleIndex: number): void
+  /** Moves the camera close to one point of the trail, or to a stretch of it. */
+  visit(from: number, to: number): void
   /** Marks a point while the profile is hovered. */
   hover(sampleIndex: number | null): void
   /** Height covered by panels at the top and the bottom, CSS pixels. */
