@@ -11,6 +11,10 @@ export interface Stage {
   readonly scene: Scene
   readonly camera: PerspectiveCamera
   readonly size: { width: number; height: number }
+  /** Share of the height left free by the panels lying over the view. */
+  readonly free: number
+  /** Height covered at the top and the bottom, CSS pixels: the view is centred in between. */
+  setInsets(top: number, bottom: number): void
   /** Runs before each render; return true to ask for another frame. dt in seconds. */
   onFrame: (dt: number) => boolean
   onResize: () => void
@@ -47,6 +51,7 @@ export function createStage(host: HTMLElement, onContextLost: () => void): Stage
   scene.add(sky, sun)
 
   const size = { width: 1, height: 1 }
+  const insets = { top: 0, bottom: 0 }
   let frame = 0
   let dirty = true
   let onScreen = true
@@ -71,6 +76,11 @@ export function createStage(host: HTMLElement, onContextLost: () => void): Stage
     }
   }
 
+  /** Shifts the picture so that its centre is the middle of the free part. */
+  function applyLens() {
+    camera.setViewOffset(size.width, size.height, 0, (insets.bottom - insets.top) / 2, size.width, size.height)
+  }
+
   function resize() {
     const width = Math.max(1, host.clientWidth)
     const height = Math.max(1, host.clientHeight)
@@ -80,8 +90,7 @@ export function createStage(host: HTMLElement, onContextLost: () => void): Stage
     size.height = height
     renderer.setPixelRatio(ratio)
     renderer.setSize(width, height, false)
-    camera.aspect = width / height
-    camera.updateProjectionMatrix()
+    applyLens()
     stage.onResize()
     // Resizing clears the canvas: draw now to avoid a blank flash.
     renderer.render(scene, camera)
@@ -105,6 +114,16 @@ export function createStage(host: HTMLElement, onContextLost: () => void): Stage
 
   const stage: Stage = {
     canvas, renderer, scene, camera, size,
+    get free() {
+      return Math.max(0.35, 1 - (insets.top + insets.bottom) / size.height)
+    },
+    setInsets(top, bottom) {
+      if (top === insets.top && bottom === insets.bottom) return
+      Object.assign(insets, { top, bottom })
+      applyLens()
+      stage.onResize()
+      stage.invalidate()
+    },
     maxAnisotropy: renderer.capabilities.getMaxAnisotropy(),
     onFrame: () => false,
     onResize: () => {},

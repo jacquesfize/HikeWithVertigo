@@ -48,20 +48,23 @@ GPX -> core/gpx, core/track (sample every 10 m)
     -> workers/pipeline: terrain (services/elevation) + OSM tags (services/overpass)
     -> core/metrics: raw facts per point, computed once
     -> core/score: settings -> scores, levels, sections (reruns on every slider change)
-    -> stores/trek -> components, three/overview, three/section, exports
+    -> stores/trek -> components, three/overview, three/walkScene, exports
 ```
 
 - `src/core` is pure logic: no Vue, network or Three.js. Shared contracts are in `types.ts`,
   and **every detection threshold is in `config.ts`**, marked "own calibration" when unpublished.
-- One selected section (`stores/trek`) drives the map, preview, profile and list.
+- One selected section (`stores/trek`) drives the map, its labels, the profile and the list.
 - **Coordinates:** one local frame, in metres: Web Mercator minus the trek origin, times
   cos(origin latitude). x = east, y = north. In Three.js: X = x, Y = height, Z = -y.
 - Height grids: row 0 is the north edge, values are at cell centres, `NaN` means unknown.
 - 3D renders on demand: call `stage.invalidate()` after a change. Async loading goes through
   `createJobs` (a new job aborts the previous one in its slot); check `signal.aborted` after each await.
-- The left map (`three/overview.ts`) loads a sharper square around the viewed point once the camera
+- The map (`three/overview.ts`) loads a sharper square around the viewed point once the camera
   rests, blended into the coarse terrain: `createDetail` in `three/detail.ts` owns its loading and
-  removal. The right preview is `three/section.ts`.
+  removal. Offline it falls back on the saved area of the selected section.
+- The profile and the labels are HTML over the map. The scene gives screen positions (`onSpots`), `components/labels.ts`
+  places the labels; `setInsets` centres the view in what the panels leave free.
+- The eye-level walk (`three/walkScene.ts`, `WalkView.vue`) is created on request, over the map.
 - Never import `services/elevation` in the page: its computing would freeze it. 3D views use
   `services/terrain`, which runs it in `workers/terrain.worker`; the analysis has its own worker.
 - A scene keeps one `createTrailStyle()` for its lifetime; creating materials recompiles shaders.

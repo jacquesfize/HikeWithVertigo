@@ -10,9 +10,8 @@
  * A shot must not count on an earlier one having run.
  */
 const map = (page) => page.getByLabel('Carte 3D du parcours', { exact: true })
-const preview = (page) => page.getByLabel('Aperçu 3D du passage', { exact: true })
 const panel = (page, title) => page.getByRole('region', { name: title, exact: true })
-/** Picks a section of the example from the list, as a person would: both 3D views move to it. */
+/** Picks a section of the example from the list, as a person would: the map moves to it. */
 const pickSection = (page, number) => page.getByRole('list', { name: 'Passages difficiles' }).getByRole('button').nth(number - 1).click()
 /** Under the summit: the void is on one side and the view is wide. */
 const LEDGE = 4
@@ -49,27 +48,19 @@ export const shots = [
     },
   },
   {
-    name: 'apercu', page: 'desktop', about: '3D preview of a section, from afar',
+    name: 'a-pied', page: 'desktop', about: 'Section at eye level',
     take: async (page) => {
       await pickSection(page, LEDGE)
-      await preview(page).getByText('De loin', { exact: true }).click()
-      return preview(page)
-    },
-  },
-  {
-    name: 'a-pied', page: 'desktop', about: '3D preview at eye level',
-    take: async (page) => {
-      await pickSection(page, LEDGE)
-      await preview(page).getByText('À pied', { exact: true }).click()
+      await page.getByRole('button', { name: 'À pied', exact: true }).click()
       // The notice is shown once per visit
       const start = page.getByRole('button', { name: 'Voir à pied' })
       if (await start.isVisible()) await start.click()
       await page.getByLabel('Position dans le passage').fill('0.3')
-      return preview(page)
+      return page.getByLabel('Le passage à hauteur des yeux', { exact: true })
     },
   },
   {
-    name: 'detail', page: 'desktop', about: 'Height profile and list of sections',
+    name: 'detail', page: 'desktop', about: 'List of sections',
     take: async (page) => {
       await pickSection(page, LEDGE)
       return panel(page, 'Le détail du parcours')

@@ -3,8 +3,8 @@ import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js'
 import { LineSegments2 } from 'three/examples/jsm/lines/LineSegments2.js'
 import { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeometry.js'
 import { LEVEL_COLORS, LEVEL_WIDTH } from '@/core/config'
-import type { Bounds, Level, TrackSample } from '@/core/types'
-import { inside, toWorld } from './camera'
+import type { Level, TrackSample } from '@/core/types'
+import { toWorld } from './camera'
 import type { HeightAt } from './terrain'
 
 const LEVELS = [0, 1, 2, 3, 4] as const
@@ -77,7 +77,7 @@ export type TrailStyle = ReturnType<typeof createTrailStyle>
 
 /** Shows nothing until setLevels is called. */
 export function createTrail(
-  samples: TrackSample[], heightAt: HeightAt, style: TrailStyle, step: number, area?: Bounds,
+  samples: TrackSample[], heightAt: HeightAt, style: TrailStyle, step: number,
 ): Trail {
   const object = new Group()
   const height = (x: number, y: number, fallback: number) => {
@@ -89,7 +89,7 @@ export function createTrail(
   /** Line pieces between sample i and i+1, following the ground. Empty across a gap. */
   const pieces = samples.map((s, i) => {
     const n = samples[i + 1]
-    if (!n || n.segment !== s.segment || (area && !(inside(area, s) && inside(area, n)))) return []
+    if (!n || n.segment !== s.segment) return []
     const count = Math.max(1, Math.min(20, Math.ceil(Math.hypot(n.x - s.x, n.y - s.y) / step)))
     const at = (k: number) => {
       const t = k / count

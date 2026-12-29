@@ -1,9 +1,9 @@
 import { computed, shallowReactive } from 'vue'
 
-export type CaptureKind = 'map' | 'preview'
+export type CaptureKind = 'map'
 type Capture = () => Promise<Blob>
 
-/** The 3D panels publish their picture here while they have something to show. */
+/** The 3D map publishes its picture here while it has something to show. */
 const sources = shallowReactive<Partial<Record<CaptureKind, Capture>>>({})
 export const canCapture = computed(() => sources.map !== undefined)
 

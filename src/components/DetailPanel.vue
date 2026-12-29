@@ -2,12 +2,11 @@
 import { nextTick, ref, watch } from 'vue'
 import { useFormat } from '@/i18n/format'
 import { useTrek } from '@/stores/trek'
-import ElevationProfile from './ElevationProfile.vue'
 import BasePanel from './BasePanel.vue'
 import CalculationDialog from './CalculationDialog.vue'
 import EquipmentList from './EquipmentList.vue'
 import LevelMark from './LevelMark.vue'
-import { revealPreview } from './reveal'
+import { revealMap } from './reveal'
 
 const store = useTrek()
 const { t, length, km, level, reason } = useFormat()
@@ -16,7 +15,7 @@ const showLimits = ref(false)
 
 function pick(id: string) {
   store.select(id)
-  revealPreview()
+  revealMap()
 }
 
 // Scrolls the list only, never the page.
@@ -34,7 +33,7 @@ watch(() => store.selected?.id, async () => {
   <BasePanel class="flex flex-col px-5 pt-2.5 pb-4" aria-labelledby="detail-title">
     <div class="flex flex-wrap items-center justify-between gap-x-6">
       <h2 id="detail-title">{{ t('detail.title') }}</h2>
-      <CalculationDialog v-if="store.analysis && store.scored" class="ml-auto" />
+      <CalculationDialog v-if="store.analysis && store.scored" class="ml-auto lg:ml-0" />
       <button type="button" class="btn-text min-h-10 text-sm font-semibold" :aria-expanded="showLimits" aria-controls="limits" @click="showLimits = !showLimits">
         {{ t('detail.limitsTitle') }}
       </button>
@@ -42,17 +41,12 @@ watch(() => store.selected?.id, async () => {
     <p v-show="showLimits" id="limits" class="mb-3 max-w-[90ch] text-sm">{{ t('detail.limits') }}</p>
     <p v-if="!store.analysis || !store.scored" class="mt-1">{{ t('detail.empty') }}</p>
 
-    <div v-else class="mt-1 grid grow gap-x-6 gap-y-4 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
-      <ElevationProfile
-        class="h-52 xl:h-auto xl:min-h-44" :trek="store.analysis" :scored="store.scored" :selected-id="store.selected?.id" :hovered="store.hovered"
-        @select="pick" @hover="store.hovered = $event"
-      />
-
-      <div v-if="!store.sections.length" class="self-center">
+    <div v-else ref="list" class="relative mt-1 lg:h-0 lg:min-h-0 lg:grow lg:overflow-y-auto">
+      <div v-if="!store.sections.length">
         <h3 class="text-lg font-bold">{{ t('detail.noneTitle') }}</h3>
         <p class="mt-1 max-w-[50ch]">{{ t('detail.noneText') }}</p>
       </div>
-      <ol v-else ref="list" class="relative -mx-2 px-1 lg:h-48 lg:overflow-y-auto" :aria-label="t('detail.list')">
+      <ol v-else class="px-1" :aria-label="t('detail.list')">
         <li v-for="(s, i) in store.sections" :key="s.id">
           <button type="button" class="row" :aria-current="s.id === store.selected?.id" @click="pick(s.id)">
             <span class="number">{{ i + 1 }}</span>
@@ -60,15 +54,15 @@ watch(() => store.selected?.id, async () => {
               <span class="flex flex-wrap items-center gap-x-2">
                 <LevelMark :level="s.level" />
                 <b>{{ level(s.level) }}</b>
-                <span class="text-sm max-sm:basis-full sm:ml-auto">{{ t('detail.fromTo', { from: km(s.startDist), to: km(s.endDist) }) }}, {{ length(s.length) }}</span>
+                <span class="text-sm max-sm:basis-full sm:max-lg:ml-auto lg:basis-full">{{ t('detail.fromTo', { from: km(s.startDist), to: km(s.endDist) }) }}, {{ length(s.length) }}</span>
               </span>
               <span v-for="r in s.id === store.selected?.id ? s.reasons : s.reasons.slice(0, 1)" :key="r.factor" class="block text-sm">{{ reason(r, s) }}</span>
             </span>
           </button>
         </li>
       </ol>
+      <EquipmentList v-if="store.analysis.osmAvailable" class="mt-4" />
     </div>
-    <EquipmentList v-if="store.analysis?.osmAvailable && store.scored" class="mt-4" />
   </BasePanel>
 </template>
 

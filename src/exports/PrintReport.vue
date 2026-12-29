@@ -60,11 +60,10 @@ const date = computed(() => new Intl.DateTimeFormat(locale.value, { dateStyle: '
       </ul>
     </template>
 
-    <div class="pictures">
-      <figure v-if="reportImages?.map"><img :src="reportImages.map" alt="" /><figcaption>{{ t('report.map') }}</figcaption></figure>
-      <figure v-if="reportImages?.preview"><img :src="reportImages.preview" alt="" /><figcaption>{{ t('report.preview') }}</figcaption></figure>
-    </div>
-    <p v-if="reportImages?.map || reportImages?.preview">{{ creditText(t, settings.layer, store.analysis.terrain) }}</p>
+    <template v-if="reportImages?.map">
+      <figure><img :src="reportImages.map" alt="" /><figcaption>{{ t('report.map') }}</figcaption></figure>
+      <p>{{ creditText(t, settings.layer, store.analysis.terrain) }}</p>
+    </template>
 
     <h2>{{ t('report.settings') }}</h2>
     <p>{{ t('report.preset') }}{{ locale === 'fr' ? '\u00a0:' : ':' }} {{ t(`settings.preset.${settings.vertigo.preset}`) }}.</p>
@@ -96,7 +95,6 @@ td:nth-child(-n + 5) { white-space: nowrap; }
 tr, figure { break-inside: avoid; }
 .equipment { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; }
 .equipment li { display: flex; align-items: center; gap: 0.375rem; break-inside: avoid; }
-.pictures { display: flex; gap: 1rem; margin-top: 1.25rem; }
-figure { flex: 1; min-width: 0; }
-img { width: 100%; }
+figure { margin-top: 1.25rem; }
+img { max-width: 100%; max-height: 110mm; }
 </style>

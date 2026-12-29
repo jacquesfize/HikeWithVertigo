@@ -15,7 +15,7 @@ const show = (e: EquipmentStretch | null) => { store.hovered = e && middle(e) }
   <section aria-labelledby="equipment-title">
     <h3 id="equipment-title" class="font-bold">{{ t('equipmentList.title') }}</h3>
     <p v-if="!store.equipment.length" class="text-sm">{{ t('equipmentList.none') }}</p>
-    <ul v-else class="relative mt-1.5 flex flex-wrap gap-1.5 p-1 lg:max-h-32 lg:overflow-y-auto">
+    <ul v-else class="relative mt-1.5 flex flex-wrap gap-1.5 p-1">
       <li v-for="e in store.equipment" :key="`${e.kind}-${e.start}`">
         <button
           type="button" class="item" @click="store.visit(middle(e))" @focus="show(e)" @blur="show(null)"

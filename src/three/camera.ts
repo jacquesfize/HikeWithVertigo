@@ -64,12 +64,15 @@ export interface FramingOptions {
   heightAt: HeightAt
   /** Free space around the points, 1 = none. */
   margin?: number
+  /** Share of the height not covered by panels. */
+  free?: number
 }
 
 /** Smallest distance showing all points from a given side, with a clear line of sight. */
 export function frameView(camera: PerspectiveCamera, o: FramingOptions): View {
-  const tanV = Math.tan((camera.fov * Math.PI) / 360) / (o.margin ?? 1.15)
-  const tanH = tanV * camera.aspect
+  const tan = Math.tan((camera.fov * Math.PI) / 360) / (o.margin ?? 1.15)
+  const tanV = tan * (o.free ?? 1)
+  const tanH = tan * camera.aspect
   let view!: View
   for (let elevation = o.elevation; elevation <= 70; elevation += 6) {
     const e = (elevation * Math.PI) / 180
@@ -89,7 +92,8 @@ export function frameView(camera: PerspectiveCamera, o: FramingOptions): View {
   return view
 }
 
-function isClear({ target, position }: View, heightAt: HeightAt): boolean {
+/** True when no ground stands between the camera and the target. */
+export function isClear({ target, position }: View, heightAt: HeightAt): boolean {
   for (let k = 2; k <= 60; k++) {
     const t = k / 60
     const y = target.y + 2 + (position.y - target.y) * t

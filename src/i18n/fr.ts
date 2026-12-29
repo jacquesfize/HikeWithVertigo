@@ -87,6 +87,9 @@ export const fr = {
     layer: { ign: 'Plan IGN', photo: 'Photo', osm: 'OpenStreetMap' },
     whole: 'Voir tout le parcours',
     legend: 'Niveaux de difficulté',
+    facts: 'km {km}, {length}, alt. {altitude}',
+    showProfile: 'Afficher le profil',
+    hideProfile: 'Masquer le profil',
     loading: 'Chargement du relief…',
     ign: '© IGN – Géoplateforme',
     osm: '© les contributeurs d’OpenStreetMap',
@@ -99,28 +102,28 @@ export const fr = {
     retry: 'Réessayer',
     dismiss: 'Fermer le message',
   },
-  preview: {
-    title: 'Aperçu 3D du passage',
-    empty: 'Ouvrez une trace pour observer chaque passage de près.',
-    choose: 'Choisissez un passage sur la carte, le profil ou la liste.',
+  passage: {
+    count: 'Aucun passage détecté | {n} passage détecté | {n} passages détectés',
     current: 'Passage {n} sur {total}',
     previous: 'Passage précédent',
     next: 'Passage suivant',
-    view: 'Point de vue',
-    orbit: 'De loin',
-    walk: 'À pied',
+  },
+  walk: {
+    title: 'Le passage à hauteur des yeux',
+    open: 'À pied',
+    back: 'Revenir à la carte',
     play: 'Avancer',
     pause: 'Mettre en pause',
     position: 'Position dans le passage',
     positionValue: '{done} sur {total}',
     noticeTitle: 'Vue à hauteur des yeux',
-    noticeText: 'Vous allez voir le vide comme si vous étiez sur le sentier. Cela peut être désagréable. Vous pouvez revenir à la vue de loin à tout moment.',
+    noticeText: 'Vous allez voir le vide comme si vous étiez sur le sentier. Cela peut être désagréable. Vous pouvez revenir à la carte à tout moment.',
     noticeStart: 'Voir à pied',
-    noticeStay: 'Rester de loin',
+    noticeStay: 'Rester sur la carte',
   },
   detail: {
     title: 'Le détail du parcours',
-    empty: 'Le profil et la liste des passages difficiles s’afficheront ici.',
+    empty: 'La liste des passages difficiles s’affichera ici.',
     profile: 'Profil altimétrique, {length}, de {min} à {max}',
     cursor: 'Position sur le profil',
     sectionLabel: 'Passage {n}, {level}, du km {from} au km {to}',
@@ -163,6 +166,7 @@ export const fr = {
     equipment: 'Passage équipé\u00a0: {list}',
     grade: 'Sentier alpin exigeant selon OpenStreetMap',
   },
+  criterion: { drop: '{value} de vide', slope: 'pente à {value}', ridge: 'crête, {value} de vide', descent: 'descente à {value}', grade: 'sentier alpin exigeant' },
   equipment: { cable: 'câble', ladder: 'échelle', 'via-ferrata': 'via ferrata', assisted: 'aménagements pour les mains', bridge: 'pont ou passerelle', 'road-bridge': 'pont de route ou de piste' },
   equipmentList: {
     title: 'Équipements indiqués dans OpenStreetMap',
@@ -199,6 +203,14 @@ export const fr = {
     again: 'Le bouton «\u00a0Nouveautés\u00a0», en haut de la page, permet de relire cette liste.',
     close: 'Fermer',
     items: {
+      bigMap: {
+        title: 'Une grande carte, avec le profil dessus',
+        text: 'La carte 3D occupe presque toute la page. Le profil altimétrique est posé en bas de la carte et peut se masquer. L’aperçu séparé disparaît\u00a0: choisir un passage rapproche la carte, et «\u00a0À pied\u00a0» s’ouvre au même endroit.',
+      },
+      criteria: {
+        title: 'Les difficultés écrites sur le relief',
+        text: 'Hauteur du vide, pente, crête ou équipement\u00a0: chaque passage difficile porte son critère principal sur la carte. Touchez-le pour voir tous ses critères.',
+      },
       equipment: {
         title: 'Ponts, câbles et échelles en 3D',
         text: 'Les équipements indiqués dans OpenStreetMap apparaissent en relief sur la carte et l’aperçu, ainsi que sur le profil et dans le rapport. Passez la souris sur une icône pour lire son nom.',
@@ -217,7 +229,7 @@ export const fr = {
       },
       phone: {
         title: 'Plus pratique sur téléphone',
-        text: 'Le résumé du parcours s’affiche juste sous la trace, et toucher un passage dans la liste amène à son aperçu 3D.',
+        text: 'Le résumé du parcours s’affiche juste sous la trace, et toucher un passage dans la liste amène à la carte 3D.',
       },
       offline: {
         title: 'Utilisation sans réseau',
@@ -246,7 +258,6 @@ export const fr = {
     settings: 'Réglages utilisés',
     preset: 'Sensibilité',
     map: 'Carte du parcours',
-    preview: 'Passage sélectionné',
     km: 'Position',
     length: 'Longueur',
     level: 'Niveau',

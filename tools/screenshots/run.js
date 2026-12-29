@@ -67,7 +67,7 @@ async function settle({ page, isQuiet }) {
 /** Without working 3D the image would be an empty frame that looks like a success. */
 async function checkScenes(page) {
   const canvases = await page.locator('.scene-host canvas').all()
-  if (canvases.length !== 2) throw new Error(`expected 2 3D views, found ${canvases.length}`)
+  if (canvases.length !== 1) throw new Error(`expected one 3D view, found ${canvases.length}`)
   for (const canvas of canvases) {
     const { entropy } = await sharp(await canvas.screenshot()).stats()
     if (entropy < 3) throw new Error(`a 3D view looks blank (entropy ${entropy.toFixed(1)})`)

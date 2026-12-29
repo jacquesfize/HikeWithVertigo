@@ -19,7 +19,7 @@ Le réseau manque souvent en montagne. Vous pouvez enregistrer la randonnée aff
 
 **Une seule randonnée** est gardée à la fois : la suivante la remplace. Le menu permet aussi de la rouvrir ou de la supprimer.
 
-Les passages gardés de près sont ceux de vos réglages et des trois sensibilités. Si vous déplacez les curseurs sans réseau, un nouveau passage peut apparaître sans son aperçu 3D.
+Les passages gardés de près sont ceux de vos réglages et des trois sensibilités. Si vous déplacez les curseurs sans réseau, un nouveau passage peut apparaître sans relief précis.
 
 Si le menu indique que la randonnée est incomplète, enregistrez-la de nouveau pour obtenir ce qui manque.
 
@@ -36,4 +36,4 @@ L’application peut s’installer comme une autre, avec sa propre icône.
 
 L’installation et le mode hors ligne demandent une adresse en `https://`. Si le menu le signale, prévenez la personne qui gère le site : voir [HTTPS](../installation/https.md).
 
-![L’application sur un téléphone : les réglages, la carte et l’aperçu l’un sous l’autre](../images/mobile.webp){ .phone }
+![L’application sur un téléphone : la carte 3D avec les critères des passages et le profil](../images/mobile.webp){ .phone }

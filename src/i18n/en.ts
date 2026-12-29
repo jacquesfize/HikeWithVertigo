@@ -90,6 +90,9 @@ export const en: Messages<typeof fr> = {
     layer: { ign: 'IGN map', photo: 'Photo', osm: 'OpenStreetMap' },
     whole: 'Show the whole route',
     legend: 'Difficulty levels',
+    facts: 'km {km}, {length}, alt. {altitude}',
+    showProfile: 'Show the profile',
+    hideProfile: 'Hide the profile',
     loading: 'Loading the terrain…',
     ign: '© IGN – Géoplateforme',
     osm: '© OpenStreetMap contributors',
@@ -102,28 +105,28 @@ export const en: Messages<typeof fr> = {
     retry: 'Try again',
     dismiss: 'Close the message',
   },
-  preview: {
-    title: '3D preview of the section',
-    empty: 'Open a track to look at each section up close.',
-    choose: 'Choose a section on the map, the profile or the list.',
+  passage: {
+    count: 'No section detected | {n} section detected | {n} sections detected',
     current: 'Section {n} of {total}',
     previous: 'Previous section',
     next: 'Next section',
-    view: 'Viewpoint',
-    orbit: 'From afar',
-    walk: 'On foot',
+  },
+  walk: {
+    title: 'The section at eye level',
+    open: 'On foot',
+    back: 'Back to the map',
     play: 'Move forward',
     pause: 'Pause',
     position: 'Position in the section',
     positionValue: '{done} of {total}',
     noticeTitle: 'Eye-level view',
-    noticeText: 'You will see the drop as if you were standing on the path. This may be unpleasant. You can go back to the view from afar at any time.',
+    noticeText: 'You will see the drop as if you were standing on the path. This may be unpleasant. You can go back to the map at any time.',
     noticeStart: 'View on foot',
-    noticeStay: 'Stay afar',
+    noticeStay: 'Stay on the map',
   },
   detail: {
     title: 'The route in detail',
-    empty: 'The profile and the list of difficult sections will appear here.',
+    empty: 'The list of difficult sections will appear here.',
     profile: 'Elevation profile, {length}, from {min} to {max}',
     cursor: 'Position on the profile',
     sectionLabel: 'Section {n}, {level}, from km {from} to km {to}',
@@ -166,6 +169,7 @@ export const en: Messages<typeof fr> = {
     equipment: 'Equipped passage: {list}',
     grade: 'Demanding alpine path according to OpenStreetMap',
   },
+  criterion: { drop: '{value} drop', slope: '{value} slope', ridge: 'ridge, {value} drop', descent: '{value} descent', grade: 'demanding alpine path' },
   equipment: { cable: 'cable', ladder: 'ladder', 'via-ferrata': 'via ferrata', assisted: 'hand supports', bridge: 'bridge or footbridge', 'road-bridge': 'road or track bridge' },
   equipmentList: {
     title: 'Equipment recorded in OpenStreetMap',
@@ -202,6 +206,14 @@ export const en: Messages<typeof fr> = {
     again: 'The “What’s new” button at the top of the page shows this list again.',
     close: 'Close',
     items: {
+      bigMap: {
+        title: 'A large map, with the profile on it',
+        text: 'The 3D map fills most of the page. The elevation profile lies at the bottom of the map and can be hidden. The separate preview is gone: choosing a section brings the map closer, and “On foot” opens in the same place.',
+      },
+      criteria: {
+        title: 'Difficulties written on the terrain',
+        text: 'Height of the drop, slope, ridge or equipment: each difficult section carries its main factor on the map. Tap it to see all of them.',
+      },
       equipment: {
         title: 'Bridges, cables and ladders in 3D',
         text: 'Equipment recorded in OpenStreetMap appears as 3D shapes on the map and preview, and also on the profile and in the report. Point at an icon to read its name.',
@@ -220,7 +232,7 @@ export const en: Messages<typeof fr> = {
       },
       phone: {
         title: 'Easier on a phone',
-        text: 'The summary of the route appears right below the track, and tapping a section in the list takes you to its 3D preview.',
+        text: 'The summary of the route appears right below the track, and tapping a section in the list takes you to the 3D map.',
       },
       offline: {
         title: 'Use without network',
@@ -249,7 +261,6 @@ export const en: Messages<typeof fr> = {
     settings: 'Settings used',
     preset: 'Sensitivity',
     map: 'Map of the route',
-    preview: 'Selected section',
     km: 'Position',
     length: 'Length',
     level: 'Level',

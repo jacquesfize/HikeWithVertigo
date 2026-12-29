@@ -146,25 +146,27 @@ export interface OverviewScene {
   visit(sampleIndex: number): void
   /** Marks a point while the profile is hovered. */
   hover(sampleIndex: number | null): void
+  /** Height covered by panels at the top and the bottom, CSS pixels. */
+  setInsets(top: number, bottom: number): void
   /** Empty blob (size 0) when WebGL is unavailable. */
   capture(): Promise<Blob>
   dispose(): void
 }
 
-export interface SectionScene {
-  /** Same trek object (compared by identity) and section: only recolours the trail. */
-  show(trek: TrekAnalysis, scored: ScoredTrek, section: Section | null): Promise<void>
+/** Eye-level walk along one section. */
+export interface WalkScene {
+  /** Same trek object (compared by identity) and section: only recolours the path. */
+  show(trek: TrekAnalysis, scored: ScoredTrek, section: Section): Promise<void>
   setLayer(layer: MapLayer): Promise<void>
-  /** 'orbit' looks from outside; 'walk' moves along at eye height. */
-  setMode(mode: 'orbit' | 'walk'): void
   play(): void
   pause(): void
   /** Position along the section, 0-1. */
   seek(ratio: number): void
-  /** Empty blob (size 0) when WebGL is unavailable. */
-  capture(): Promise<Blob>
   dispose(): void
 }
+
+/** Hardest point of a section on the overview, CSS pixels. Not visible when off screen or behind a mountain. */
+export interface Spot { id: string; x: number; y: number; visible: boolean }
 
 /** Icon under the pointer; x and y are its middle in a 3D view of this width, CSS pixels. */
 export interface EquipmentTip { kind: ShownEquipment; x: number; y: number; width: number }
@@ -173,6 +175,8 @@ export interface SceneCallbacks {
   /** Null once the pointer leaves the icon. */
   onEquipment?(tip: EquipmentTip | null): void
   onSelect?(sectionId: string): void
+  /** After each move of the overview: one spot per section, and points along the trail, CSS pixels. */
+  onSpots?(spots: Spot[], trail: { x: number; y: number }[]): void
   /** Can fire again later, e.g. when the walk loads its distant landscape. */
   onLoading?(loading: boolean): void
   onError?(kind: 'terrain' | 'tiles' | 'webgl'): void

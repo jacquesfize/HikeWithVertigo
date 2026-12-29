@@ -4,7 +4,7 @@ import { useFormat } from '@/i18n/format'
 import { useTrek } from '@/stores/trek'
 import BasePanel from './BasePanel.vue'
 import LevelMark from './LevelMark.vue'
-import { revealPreview } from './reveal'
+import { revealMap } from './reveal'
 
 const LEVELS: Level[] = [1, 2, 3, 4]
 const store = useTrek()
@@ -12,7 +12,7 @@ const { t, metres, length, percent, km, level, reason } = useFormat()
 
 function pick(id: string) {
   store.select(id)
-  revealPreview()
+  revealMap()
 }
 </script>
 
