@@ -18,6 +18,8 @@ Ce choix fixe la hauteur et la pente à partir desquelles un passage compte. Il 
 
 Chaque curseur dit à quel point une situation vous gêne, de « Pas du tout » à « Énormément ». Le mot affiché suit le curseur.
 
+Sur téléphone, les curseurs sont masqués : touchez **Régler chaque critère** pour les afficher.
+
 | Curseur | Ce qu’il concerne |
 |---|---|
 | Hauteur du vide | La hauteur sous le sentier, à gauche ou à droite |

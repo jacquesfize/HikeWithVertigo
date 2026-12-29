@@ -47,6 +47,8 @@ export const en: Messages<typeof fr> = {
     },
     strength: { none: 'Not at all', little: 'Barely', some: 'A little', much: 'A lot', extreme: 'Enormously' },
     reset: 'Restore settings',
+    showFactors: 'Adjust each factor',
+    hideFactors: 'Hide the factors',
   },
   exports: {
     title: 'Export',
@@ -221,6 +223,18 @@ export const en: Messages<typeof fr> = {
       menu: {
         title: 'A menu for what you need less often',
         text: 'Language, news, sources and limits are in the menu at the top of the page. The exports are now icons: point at them to read their names.',
+      },
+      figures: {
+        title: 'Route figures above the button',
+        text: 'Distance, climb, altitude and exposed length are right below the name of the track.',
+      },
+      sliders: {
+        title: 'Shorter settings on a phone',
+        text: 'Only the choice of sensitivity is shown. “Adjust each factor” opens the five sliders.',
+      },
+      pins: {
+        title: 'Equipment pinned to the profile',
+        text: 'Bridges, cables and ladders sit in markers whose tip touches the curve, right where you meet them. Tap one to bring the map closer to it.',
       },
       equipment: {
         title: 'Bridges, cables and ladders in 3D',

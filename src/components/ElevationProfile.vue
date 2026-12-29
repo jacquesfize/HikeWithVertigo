@@ -4,7 +4,7 @@ import { LEVEL_COLORS, LEVEL_WIDTH } from '@/core/config'
 import { EQUIPMENT_ICONS, equipmentStretches } from '@/core/equipment'
 import type { Level, ScoredTrek, TrekAnalysis } from '@/core/types'
 import { useFormat } from '@/i18n/format'
-import { levelRuns, linePath, nearestSample, ticks } from './profile'
+import { levelRuns, linePath, nearestSample, PIN, pinAt, ticks } from './profile'
 
 const props = defineProps<{
   trek: TrekAnalysis
@@ -14,14 +14,14 @@ const props = defineProps<{
   /** Print version: fixed size, no interaction. */
   fixed?: { width: number; height: number }
 }>()
-const emit = defineEmits<{ select: [id: string]; hover: [index: number | null] }>()
+const emit = defineEmits<{ select: [id: string]; hover: [index: number | null]; /** Equipment picked: its sample. */ visit: [index: number] }>()
 
 const LEFT = 58
 const RIGHT = 14
 const TOP = 26
 const BOTTOM = 24
 
-const { t, length, metres, km, plain, level } = useFormat()
+const { t, length, metres, km, plain, level, place } = useFormat()
 const uid = useId()
 const box = ref<HTMLElement | null>(null)
 const measured = ref({ width: 0, height: 0 })
@@ -91,10 +91,11 @@ const drawn = computed(() => [...marks.value].sort((a, b) => Number(a.selected) 
 const equipment = computed(() => {
   let end = -Infinity
   return equipmentStretches(samples.value, props.trek.metrics).flatMap((e) => {
-    const x = scales.value.x((e.startDist + e.endDist) / 2)
-    if (x - end < 20) return []
-    end = x
-    return [{ kind: e.kind, x }]
+    const index = nearestSample(samples.value, (e.startDist + e.endDist) / 2)
+    const pin = pinAt(samples.value, index, scales.value, { top: TOP - 2, bottom: base.value - 1 })
+    if (!pin || pin.x - end < 21) return []
+    end = pin.x
+    return [{ kind: e.kind, index, label: `${t(`equipment.${e.kind}`)}, ${place(e)}`, ...pin }]
   })
 })
 
@@ -163,14 +164,21 @@ function onMove(e: PointerEvent) {
         <rect class="hit" :x="m.hitX" y="0" :width="m.hit" :height="base" rx="5" />
       </g>
 
-      <g v-for="e in equipment" :key="e.x" :transform="`translate(${e.x - 9} ${base - 21})`" pointer-events="none" aria-hidden="true">
-        <rect width="18" height="18" rx="4" fill="#ffffff" stroke="#12343b" stroke-width="1.2" />
-        <path :d="EQUIPMENT_ICONS[e.kind]" transform="translate(2.4 2.4) scale(0.55)" fill="none" stroke="#12343b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
-      </g>
-
       <g v-if="cursor" pointer-events="none">
         <line :x1="cursor.x" :x2="cursor.x" :y1="TOP" :y2="base" stroke="#12343b" stroke-width="1" />
         <circle :cx="cursor.x" :cy="cursor.y" r="5" fill="#12343b" stroke="#ffffff" stroke-width="2" />
+      </g>
+      <!-- After the cursor, whose line would cross the icons -->
+      <g
+        v-for="e in equipment" :key="e.x" class="pin" :aria-hidden="fixed ? true : undefined"
+        :role="fixed ? undefined : 'button'" :tabindex="fixed ? undefined : 0" :aria-label="fixed ? undefined : e.label"
+        @click="emit('visit', e.index)" @keydown.enter="emit('visit', e.index)" @keydown.space.prevent="emit('visit', e.index)"
+        @focus="emit('hover', e.index)" @blur="emit('hover', null)"
+      >
+        <title v-if="!fixed">{{ e.label }}</title>
+        <rect class="hit" :x="e.x - PIN / 2 - 4" :y="e.top - 4" :width="PIN + 8" :height="PIN + 8" rx="5" />
+        <path class="pin-box" :d="e.path" />
+        <path :d="EQUIPMENT_ICONS[e.kind]" :transform="`translate(${e.x - 6.6} ${e.top + 2.4}) scale(0.55)`" fill="none" stroke="#12343b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
       </g>
     </svg>
     <p
@@ -190,6 +198,10 @@ function onMove(e: PointerEvent) {
 .line { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .mark:hover .hit { fill: rgb(18 52 59 / 0.07); }
 .mark:focus-visible .hit { stroke: var(--color-primary-dark); stroke-width: 3; }
+.pin { cursor: pointer; outline: none; }
+.pin-box { fill: var(--color-panel); stroke: var(--color-ink); stroke-width: 1.2; stroke-linejoin: round; }
+.pin:hover .pin-box { fill: var(--color-ground); stroke: var(--color-primary-dark); stroke-width: 2; }
+.pin:focus-visible .hit { stroke: var(--color-primary-dark); stroke-width: 3; }
 .badge { fill: var(--color-panel); stroke: var(--color-ink); stroke-width: 1.5; }
 .number { fill: var(--color-ink); font-size: 12px; font-weight: 700; }
 .selected .badge { fill: var(--color-primary); stroke: var(--color-primary); }

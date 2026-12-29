@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { fixtureTrek } from '@/dev/fixture'
-import { levelRuns, linePath, nearestSample, ticks } from './profile'
+import { levelRuns, linePath, nearestSample, PIN, pinAt, ticks } from './profile'
 import { strengthKey } from './strength'
 
 const { samples } = fixtureTrek().trek
@@ -30,6 +30,33 @@ describe('profile', () => {
     const split = samples.map((s, i) => ({ ...s, segment: i < 100 ? 0 : 1 }))
     expect(linePath(split, 0, 300, scales).match(/M/g)).toHaveLength(2)
     expect(linePath(split, 0, 300, scales, 0).match(/Z/g)).toHaveLength(2)
+  })
+})
+
+describe('pinAt', () => {
+  const room = { top: 24, bottom: 104 }
+  const at = (ele: (i: number) => number) => pinAt(samples.map((s, i) => ({ ...s, ele: ele(i) })), 150, { x: (d) => d / 5, y: (e) => e }, room)!
+
+  it('stands above the curve and touches it', () => {
+    const pin = at(() => 90)
+    expect(pin.top + PIN).toBeLessThan(90)
+    expect(pin.path).toContain('L300.0 90.0')
+  })
+
+  it('hangs below near the top, clear of the section numbers', () => {
+    const pin = at(() => 30)
+    expect(pin.top).toBeGreaterThan(30)
+    expect(pin.top + PIN).toBeLessThanOrEqual(room.bottom)
+    expect(pin.path).toContain('L300.0 30.0')
+  })
+
+  it('moves away from a slope until the box clears the curve', () => {
+    const slope = (i: number) => 80 - (i - 150) * 2
+    expect(at(slope).top + PIN).toBeLessThan(slope(154))
+  })
+
+  it('skips a point without height', () => {
+    expect(at(() => NaN)).toBeNull()
   })
 })
 

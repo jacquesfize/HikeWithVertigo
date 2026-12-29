@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { PRESETS } from '@/core/config'
 import type { FactorKey, PresetKey } from '@/core/types'
 import { useFormat } from '@/i18n/format'
 import { useSettings } from '@/stores/settings'
+import AppIcon from './AppIcon.vue'
 import BasePanel from './BasePanel.vue'
 import SegmentedControl from './SegmentedControl.vue'
 import { strengthKey } from './strength'
@@ -11,6 +12,8 @@ import { strengthKey } from './strength'
 const FACTORS: FactorKey[] = ['drop', 'slope', 'ridge', 'descent', 'equipment']
 const settings = useSettings()
 const { t } = useFormat()
+/** On a phone the sliders push the map far down: they open on request. */
+const showFactors = ref(false)
 
 const presets = computed(() =>
   (['uneasy', 'sensitive', 'very'] as PresetKey[]).map((value) => ({ value, label: t(`settings.preset.${value}`) })),
@@ -32,8 +35,15 @@ const strength = (f: FactorKey) => t(`settings.strength.${strengthKey(settings.v
         {{ t('settings.reset') }}
       </button>
     </div>
+    <button
+      type="button" class="btn btn-plain text-sm sm:hidden" :aria-expanded="showFactors" aria-controls="factors"
+      @click="showFactors = !showFactors"
+    >
+      {{ showFactors ? t('settings.hideFactors') : t('settings.showFactors') }}
+      <AppIcon name="down" :class="{ 'rotate-180': showFactors }" />
+    </button>
     <!-- Narrow: one row per factor. Wide: one column each, as wide as its label needs. -->
-    <div class="my-auto flex flex-col gap-x-5 @lg:flex-row @lg:items-end">
+    <div id="factors" class="my-auto flex flex-col gap-x-5 @lg:flex-row @lg:items-end" :class="{ 'max-sm:hidden': !showFactors }">
       <div v-for="f in FACTORS" :key="f" class="flex items-center gap-3 @lg:flex-auto @lg:flex-col @lg:items-stretch @lg:gap-0">
         <div class="text-sm leading-tight @max-lg:w-36 @max-lg:shrink-0 @max-lg:py-1">
           <label :for="`weight-${f}`" class="block font-semibold">{{ t(`settings.factors.${f}`) }}</label>

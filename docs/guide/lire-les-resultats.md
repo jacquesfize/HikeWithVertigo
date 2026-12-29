@@ -31,7 +31,7 @@ Vus de loin, les passages voisins partagent une étiquette, par exemple « 4 à 
 
 ### Le profil altimétrique
 
-Il est posé en bas de la carte. Ses numéros sont ceux des étiquettes et de la liste. Survolez-le pour situer un point sur le relief, cliquez sur un passage pour le choisir. La flèche à droite du profil le masque pour laisser plus de place à la carte.
+Il est posé en bas de la carte. Ses numéros sont ceux des étiquettes et de la liste. Survolez-le pour situer un point sur le relief, cliquez sur un passage pour le choisir. Les ponts, câbles et échelles y sont signalés par des repères dont la pointe touche la courbe : cliquez sur un repère pour que la carte s’en approche. La flèche à droite du profil le masque pour laisser plus de place à la carte.
 
 ## À pied
 

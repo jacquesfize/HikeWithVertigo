@@ -59,3 +59,43 @@ export function linePath(samples: TrackSample[], from: number, to: number, { x, 
   close(to)
   return path
 }
+
+/** Side of the box of a pin, and its shortest distance to the curve, px. */
+export const PIN = 18
+const PIN_GAP = 7
+
+export interface Pin { x: number; /** Top of the box. */ top: number; /** Outline: the box and its point, which touches the curve. */ path: string }
+
+/**
+ * Pin whose point touches the curve at a sample. It stands above the curve, or hangs below
+ * near the top, where the section numbers are. On a slope it moves away until the box clears the curve.
+ */
+export function pinAt(samples: TrackSample[], index: number, { x, y }: Scales, room: { top: number; bottom: number }): Pin | null {
+  const s = samples[index]
+  if (!s || !Number.isFinite(s.ele)) return null
+  const px = x(s.dist)
+  const tip = y(s.ele)
+  let high = tip
+  let low = tip
+  for (const step of [-1, 1]) {
+    for (let i = index + step; samples[i] && Math.abs(x(samples[i]!.dist) - px) <= PIN / 2 + 2; i += step) {
+      const ele = samples[i]!.ele
+      if (!Number.isFinite(ele)) continue
+      high = Math.min(high, y(ele))
+      low = Math.max(low, y(ele))
+    }
+  }
+  const above = high - PIN_GAP - PIN
+  const below = low + PIN_GAP
+  const hangs = above < room.top && below + PIN <= room.bottom
+  const top = hangs ? below : Math.max(room.top, above)
+  // Side of the box facing the curve, then the opposite one
+  const near = hangs ? top : top + PIN
+  const d = hangs ? 1 : -1
+  const far = near + d * PIN
+  const h = PIN / 2
+  const p = (dx: number, py: number) => `${(px + dx).toFixed(1)} ${py.toFixed(1)}`
+  const path = `M${p(-4, near)}L${p(0, tip)}L${p(4, near)}L${p(h - 4, near)}Q${p(h, near)} ${p(h, near + d * 4)}L${p(h, far - d * 4)}Q${p(h, far)} ${p(h - 4, far)}`
+    + `L${p(4 - h, far)}Q${p(-h, far)} ${p(-h, far - d * 4)}L${p(-h, near + d * 4)}Q${p(-h, near)} ${p(4 - h, near)}Z`
+  return { x: px, top, path }
+}

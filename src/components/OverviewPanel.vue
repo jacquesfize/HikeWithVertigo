@@ -170,7 +170,7 @@ onBeforeUnmount(() => {
       </div>
       <ElevationProfile
         v-if="showProfile" class="h-32 lg:h-38" :trek="store.analysis" :scored="store.scored" :selected-id="store.selected?.id" :hovered="store.hovered"
-        @select="store.select" @hover="store.hovered = $event"
+        @select="store.select" @hover="store.hovered = $event" @visit="store.visit"
       />
     </div>
 

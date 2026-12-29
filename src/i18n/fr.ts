@@ -44,6 +44,8 @@ export const fr = {
     },
     strength: { none: 'Pas du tout', little: 'À peine', some: 'Un peu', much: 'Beaucoup', extreme: 'Énormément' },
     reset: 'Rétablir les réglages',
+    showFactors: 'Régler chaque critère',
+    hideFactors: 'Masquer les critères',
   },
   exports: {
     title: 'Exporter',
@@ -218,6 +220,18 @@ export const fr = {
       menu: {
         title: 'Un menu pour ce qui sert moins souvent',
         text: 'La langue, les nouveautés, les sources et les limites sont dans le menu, en haut de la page. Les exports deviennent des icônes\u00a0: survolez-les pour lire leur nom.',
+      },
+      figures: {
+        title: 'Les chiffres du parcours avant le bouton',
+        text: 'Distance, dénivelé, altitude et longueur exposée se lisent juste sous le nom de la trace.',
+      },
+      sliders: {
+        title: 'Des réglages plus courts sur téléphone',
+        text: 'Seul le choix de la sensibilité est affiché. «\u00a0Régler chaque critère\u00a0» ouvre les cinq curseurs.',
+      },
+      pins: {
+        title: 'Les équipements pointés sur le profil',
+        text: 'Ponts, câbles et échelles sont dans des repères dont la pointe touche la courbe, à l’endroit où vous les croisez. Touchez un repère pour que la carte s’en approche.',
       },
       equipment: {
         title: 'Ponts, câbles et échelles en 3D',

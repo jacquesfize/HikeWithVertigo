@@ -67,9 +67,13 @@ function example() {
     </div>
 
     <template v-else>
-      <p v-if="store.analysis" class="mb-2 truncate text-sm" :title="store.analysis.name ?? store.fileName ?? ''">
-        {{ t('upload.loaded', { name: store.analysis.name ?? store.fileName ?? '' }) }}
-      </p>
+      <i18n-t
+        v-if="store.analysis" keypath="upload.loaded" tag="p" scope="global"
+        class="mb-2 truncate text-sm font-bold" :title="store.analysis.name ?? store.fileName ?? ''"
+      >
+        <template #name><em class="font-normal">{{ store.analysis.name ?? store.fileName ?? '' }}</em></template>
+      </i18n-t>
+      <RouteSummary />
       <button type="button" class="btn btn-main" @click="input?.click()">
         <AppIcon name="file" />
         {{ store.analysis ? t('upload.change') : t('upload.choose') }}
@@ -83,7 +87,6 @@ function example() {
         <p v-if="store.analysis" class="mt-1">{{ t('upload.previousKept') }}</p>
       </div>
     </template>
-    <RouteSummary v-if="store.status !== 'loading'" />
 
     <input ref="input" type="file" accept=".gpx,application/gpx+xml" hidden :aria-label="t('upload.choose')" @change="onPick" />
 

@@ -34,7 +34,7 @@ const ems = computed(() => 11.2 + 0.45 * facts.value.reduce((n, f) => n + f.valu
 </script>
 
 <template>
-  <div v-if="store.analysis" class="summary mt-2.5">
+  <div v-if="store.analysis" class="summary mb-3">
     <dl class="facts" :style="{ '--ems': ems }" :aria-label="t('stats.title')">
       <div v-for="f in facts" :key="f.icon" :title="`${f.name}${$i18n.locale === 'fr' ? '\u00a0' : ''}: ${f.full ?? f.value}`">
         <dt><AppIcon :name="f.icon" /><span class="sr-only">{{ f.name }}</span></dt>
@@ -48,18 +48,17 @@ const ems = computed(() => 11.2 + 0.45 * facts.value.reduce((n, f) => n + f.valu
 
 <style scoped>
 /* Five figures must stay on one line, even on a phone or for a long hike: the text shrinks to fit. */
-.summary { container-type: inline-size; margin-inline: -0.5rem; }
+.summary { container-type: inline-size; }
 .facts {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 0.25rem 0.4em;
-  padding-inline: 0.125rem;
-  font-size: clamp(0.625rem, calc((100cqi - 0.25rem) / var(--ems)), 0.875rem);
+  font-size: clamp(0.625rem, calc(100cqi / var(--ems)), 0.875rem);
   white-space: nowrap;
 }
 .facts > div { display: flex; align-items: center; gap: 0.15em; }
 .facts svg { width: 1.1em; height: 1.1em; color: var(--color-ink-soft); }
 dd { font-weight: 700; }
-.notice { margin: 0.5rem 0.5rem 0; padding-left: 0.625rem; border-left: 4px solid var(--color-level-2); font-size: 0.75rem; }
+.notice { margin-top: 0.5rem; padding-left: 0.625rem; border-left: 4px solid var(--color-level-2); font-size: 0.75rem; }
 </style>
