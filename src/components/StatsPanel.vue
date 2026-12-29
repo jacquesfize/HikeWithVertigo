@@ -4,10 +4,16 @@ import { useFormat } from '@/i18n/format'
 import { useTrek } from '@/stores/trek'
 import BasePanel from './BasePanel.vue'
 import LevelMark from './LevelMark.vue'
+import { revealPreview } from './reveal'
 
 const LEVELS: Level[] = [1, 2, 3, 4]
 const store = useTrek()
 const { t, metres, length, percent, km, level, reason } = useFormat()
+
+function pick(id: string) {
+  store.select(id)
+  revealPreview()
+}
 </script>
 
 <template>
@@ -31,7 +37,7 @@ const { t, metres, length, percent, km, level, reason } = useFormat()
         </div>
       </dl>
 
-      <button v-if="store.worst" type="button" class="worst" @click="store.select(store.worst.id)">
+      <button v-if="store.worst" type="button" class="worst" @click="pick(store.worst.id)">
         <span class="block text-sm">{{ t('stats.worst') }}</span>
         <span class="mt-1 flex items-center gap-2 text-lg leading-tight font-bold">
           <LevelMark :level="store.worst.level" />

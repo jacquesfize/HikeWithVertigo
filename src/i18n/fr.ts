@@ -211,6 +211,14 @@ export const fr = {
         title: 'Randonnée hors ligne à enregistrer de nouveau',
         text: 'Une randonnée enregistrée avant cette mise à jour ne peut plus être ouverte. Avec du réseau, rouvrez la trace et enregistrez-la.',
       },
+      settingsKept: {
+        title: 'Vos réglages sont conservés',
+        text: 'Votre sensibilité et vos curseurs restent sur cet appareil et reviennent à la prochaine visite. Chaque curseur affiche aussi sa valeur en mots.',
+      },
+      phone: {
+        title: 'Plus pratique sur téléphone',
+        text: 'Le résumé du parcours s’affiche juste sous la trace, et toucher un passage dans la liste amène à son aperçu 3D.',
+      },
       offline: {
         title: 'Utilisation sans réseau',
         text: 'L’application peut s’installer sur l’appareil, et le menu «\u00a0Hors ligne\u00a0» garde une randonnée avec son relief et ses cartes.',

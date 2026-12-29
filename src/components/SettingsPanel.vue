@@ -34,8 +34,12 @@ const strength = (f: FactorKey) => t(`settings.strength.${strengthKey(settings.v
     </div>
     <!-- Narrow: one row per factor. Wide: one column each, as wide as its label needs. -->
     <div class="my-auto flex flex-col gap-x-5 @lg:flex-row @lg:items-end">
-      <div v-for="f in FACTORS" :key="f" class="flex items-center gap-3 @lg:flex-auto @lg:flex-col @lg:items-stretch @lg:gap-0" :title="strength(f)">
-        <label :for="`weight-${f}`" class="text-sm leading-tight font-semibold @max-lg:w-36 @max-lg:shrink-0">{{ t(`settings.factors.${f}`) }}</label>
+      <div v-for="f in FACTORS" :key="f" class="flex items-center gap-3 @lg:flex-auto @lg:flex-col @lg:items-stretch @lg:gap-0">
+        <div class="text-sm leading-tight @max-lg:w-36 @max-lg:shrink-0 @max-lg:py-1">
+          <label :for="`weight-${f}`" class="block font-semibold">{{ t(`settings.factors.${f}`) }}</label>
+          <!-- Screen readers get it from the slider -->
+          <span class="text-ink-soft" aria-hidden="true">{{ strength(f) }}</span>
+        </div>
         <input
           :id="`weight-${f}`" v-model.number="settings.vertigo.weights[f]" class="slider lg:pointer-fine:h-8"
           type="range" min="0" max="1" step="0.05" :aria-valuetext="strength(f)"

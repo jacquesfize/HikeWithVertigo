@@ -11,7 +11,7 @@ export interface Release {
 }
 
 export const RELEASES: Release[] = [
-  { id: 2, date: '2026-12-28', items: ['equipment', 'bridgeVoid', 'saveAgain'] },
+  { id: 2, date: '2026-12-28', items: ['equipment', 'bridgeVoid', 'saveAgain', 'settingsKept', 'phone'] },
   { id: 1, date: '2026-12-27', items: ['offline', 'calculation', 'zoom'] },
 ]
 

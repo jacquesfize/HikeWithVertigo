@@ -7,11 +7,17 @@ import BasePanel from './BasePanel.vue'
 import CalculationDialog from './CalculationDialog.vue'
 import EquipmentList from './EquipmentList.vue'
 import LevelMark from './LevelMark.vue'
+import { revealPreview } from './reveal'
 
 const store = useTrek()
 const { t, length, km, level, reason } = useFormat()
 const list = ref<HTMLElement | null>(null)
 const showLimits = ref(false)
+
+function pick(id: string) {
+  store.select(id)
+  revealPreview()
+}
 
 // Scrolls the list only, never the page.
 watch(() => store.selected?.id, async () => {
@@ -39,7 +45,7 @@ watch(() => store.selected?.id, async () => {
     <div v-else class="mt-1 grid grow gap-x-6 gap-y-4 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
       <ElevationProfile
         class="h-52 xl:h-auto xl:min-h-44" :trek="store.analysis" :scored="store.scored" :selected-id="store.selected?.id" :hovered="store.hovered"
-        @select="store.select" @hover="store.hovered = $event"
+        @select="pick" @hover="store.hovered = $event"
       />
 
       <div v-if="!store.sections.length" class="self-center">
@@ -48,7 +54,7 @@ watch(() => store.selected?.id, async () => {
       </div>
       <ol v-else ref="list" class="relative -mx-2 px-1 lg:h-48 lg:overflow-y-auto" :aria-label="t('detail.list')">
         <li v-for="(s, i) in store.sections" :key="s.id">
-          <button type="button" class="row" :aria-current="s.id === store.selected?.id" @click="store.select(s.id)">
+          <button type="button" class="row" :aria-current="s.id === store.selected?.id" @click="pick(s.id)">
             <span class="number">{{ i + 1 }}</span>
             <span class="min-w-0 grow">
               <span class="flex flex-wrap items-center gap-x-2">

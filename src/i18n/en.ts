@@ -214,6 +214,14 @@ export const en: Messages<typeof fr> = {
         title: 'Save your offline hike again',
         text: 'A hike saved before this update can no longer be opened. While you have a network, open the track again and save it.',
       },
+      settingsKept: {
+        title: 'Your settings are kept',
+        text: 'Your sensitivity and sliders stay on this device and come back on your next visit. Each slider also shows its value in words.',
+      },
+      phone: {
+        title: 'Easier on a phone',
+        text: 'The summary of the route appears right below the track, and tapping a section in the list takes you to its 3D preview.',
+      },
       offline: {
         title: 'Use without network',
         text: 'The app can be installed on the device, and the “Offline” menu keeps one hike with its terrain and maps.',

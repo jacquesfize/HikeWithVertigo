@@ -16,7 +16,7 @@ Ce choix fixe la hauteur et la pente à partir desquelles un passage compte. Il 
 
 ## Les cinq curseurs
 
-Chaque curseur dit à quel point une situation vous gêne, de « Pas du tout » à « Énormément ».
+Chaque curseur dit à quel point une situation vous gêne, de « Pas du tout » à « Énormément ». Le mot affiché suit le curseur.
 
 | Curseur | Ce qu’il concerne |
 |---|---|
@@ -29,4 +29,4 @@ Chaque curseur dit à quel point une situation vous gêne, de « Pas du tout �
 Un curseur à zéro retire ce critère du calcul. **Rétablir les réglages** remet les curseurs à la valeur prévue pour la sensibilité choisie.
 
 !!! tip "Trouver vos réglages"
-    Ouvrez la trace d’une randonnée que vous connaissez bien. Ajustez les réglages jusqu’à ce que les passages signalés ressemblent à vos souvenirs, puis notez-les pour ouvrir votre prochaine trace.
+    Ouvrez la trace d’une randonnée que vous connaissez bien. Ajustez les réglages jusqu’à ce que les passages signalés ressemblent à vos souvenirs. Ils sont conservés sur cet appareil pour votre prochaine trace.

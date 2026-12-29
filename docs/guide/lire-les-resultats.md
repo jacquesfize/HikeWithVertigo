@@ -45,6 +45,8 @@ La bande colorée marque la trace. Elle n’indique pas la largeur du sentier.
 
 Les numéros du profil sont ceux de la liste. Chaque passage indique sa position, sa longueur et la raison du signalement. Gauche et droite s’entendent dans le sens de la trace.
 
+Sur téléphone, toucher un passage dans la liste ou sur le profil amène à son aperçu 3D.
+
 ### Les équipements
 
 Sous le profil, une liste donne la position de chaque équipement indiqué dans OpenStreetMap, **même en dehors des passages difficiles**. Survolez un élément pour le situer sur la carte et le profil, cliquez dessus pour que la carte s’en approche.

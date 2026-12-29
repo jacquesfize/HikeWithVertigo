@@ -46,12 +46,12 @@ onBeforeUnmount(() => {
     <BrandPanel class="brand" />
     <main class="contents">
       <UploadPanel class="upload" />
+      <StatsPanel class="stats" :class="{ later: !store.analysis }" />
       <SettingsPanel class="settings" />
       <OverviewPanel class="map" />
-      <PreviewPanel class="preview" />
+      <PreviewPanel id="preview" class="preview" />
       <DetailPanel class="detail" />
-      <StatsPanel class="stats" />
-      <ExportPanel class="export" />
+      <ExportPanel class="export" :class="{ later: !store.analysis }" />
     </main>
   </div>
   <p class="sr-only" role="status" aria-live="polite">{{ announcement }}</p>
@@ -68,6 +68,10 @@ onBeforeUnmount(() => {
   margin-inline: auto;
   padding: var(--gap);
 }
+/* Stacked panels: the summary follows the file, but before that it only explains the levels. */
+.later { order: 1; }
+.preview { scroll-margin-block: var(--gap); }
+/* Same width in components/reveal.ts */
 @media (width >= 64rem) {
   .layout {
     /* Three visual columns; the last one is split so that export sits beside the settings. */
