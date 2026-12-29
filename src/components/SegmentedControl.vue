@@ -33,10 +33,12 @@ span {
   transition: background-color 0.2s, color 0.2s;
 }
 label:hover input:not(:checked) + span { background: var(--color-ground); }
+label:active input:not(:checked) + span { background: var(--color-line); }
 input:checked + span {
   background: var(--color-primary);
   color: #fff;
   font-weight: 750;
 }
+@media (pointer: coarse) { span { min-height: 2.75rem; } }
 input:focus-visible + span { outline: 3px solid var(--color-primary-dark); outline-offset: 2px; }
 </style>

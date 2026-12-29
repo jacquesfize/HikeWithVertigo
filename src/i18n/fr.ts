@@ -68,8 +68,8 @@ export const fr = {
     altitude: 'Altitude',
     range: 'de {min} à {max}',
     exposed: 'Passages exposés',
-    exposedShare: '{length}, soit {share}',
     none: 'aucun détecté',
+    exposedLine: '{length} exposés, soit {share} du parcours',
     terrarium: 'Relief peu précis ici\u00a0: ce parcours sort de la zone couverte par l’IGN. Des falaises et des vires étroites peuvent manquer.',
     mixed: 'Une partie du parcours sort de la zone couverte par l’IGN. Le relief y est moins précis et des passages peuvent manquer.',
     osmMissing: 'OpenStreetMap n’a pas répondu. Les câbles, échelles et ponts ne sont pas pris en compte.',
@@ -129,7 +129,6 @@ export const fr = {
   },
   detail: {
     title: 'Le détail du parcours',
-    empty: 'La liste des passages difficiles s’affichera ici.',
     profile: 'Profil altimétrique, {length}, de {min} à {max}',
     cursor: 'Position sur le profil',
     sectionLabel: 'Passage {n}, {level}, du km {from} au km {to}',
@@ -227,7 +226,7 @@ export const fr = {
       },
       figures: {
         title: 'Les chiffres du parcours avant le bouton',
-        text: 'Distance, dénivelé, altitude et longueur exposée se lisent juste sous le nom de la trace.',
+        text: 'Distance, dénivelé et altitude se lisent juste sous le nom de la trace. Une barre au-dessus de la liste des passages montre la part exposée.',
       },
       sliders: {
         title: 'Des réglages plus courts sur téléphone',

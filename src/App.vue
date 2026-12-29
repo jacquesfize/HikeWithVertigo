@@ -39,13 +39,14 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="layout screen-only">
+  <div class="layout screen-only" :class="{ blank: !store.analysis }">
     <BrandPanel class="brand" />
     <main class="contents">
       <UploadPanel class="upload" />
       <SettingsPanel class="settings" />
       <OverviewPanel id="map" class="map" />
-      <DetailPanel class="detail" />
+      <!-- Nothing to list yet: the start page has the whole width -->
+      <DetailPanel v-if="store.analysis" class="detail" />
     </main>
   </div>
   <p class="sr-only" role="status" aria-live="polite">{{ announcement }}</p>
@@ -74,6 +75,12 @@ onBeforeUnmount(() => {
       'upload settings'
       'detail map';
     min-height: 100dvh;
+  }
+  .layout.blank {
+    grid-template-areas:
+      'brand brand'
+      'upload settings'
+      'map map';
   }
   .upload { grid-area: upload; }
   .settings { grid-area: settings; }

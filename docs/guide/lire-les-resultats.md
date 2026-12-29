@@ -13,7 +13,7 @@ Dans l’application, leur sens est rappelé dans le menu, sous **Quatre niveaux
 
 Plus le niveau est élevé, plus le trait est large sur la carte. Un trait fin bleu-vert signifie que **rien n’a été détecté**, pas qu’il n’y a pas de danger.
 
-Le cadre **Votre randonnée** résume le parcours sur une ligne, un symbole devant chaque chiffre : distance (double flèche), montée et descente (flèches), altitude la plus haute (montagne), longueur des passages exposés (triangle). Sur ordinateur, survolez un chiffre pour lire son nom ; l’altitude la plus basse et la part de passages exposés s’y ajoutent. Un message y apparaît si le relief est moins précis ou si OpenStreetMap n’a pas répondu.
+Le cadre **Votre randonnée** résume le parcours sur une ligne : distance (double flèche), montée et descente (flèches), altitude la plus haute (montagne). Survolez un chiffre, ou touchez-le, pour lire ce qu’il veut dire ; l’altitude la plus basse s’y ajoute. Un message y apparaît si le relief est moins précis ou si OpenStreetMap n’a pas répondu.
 
 ## La carte 3D
 
@@ -50,6 +50,8 @@ La bande colorée marque la trace. Elle n’indique pas la largeur du sentier.
 ## La liste des passages
 
 ![Liste des passages avec leur niveau et leur raison](../images/detail.webp)
+
+Au-dessus de la liste, une barre orange montre la part exposée du parcours, avec sa longueur.
 
 Chaque passage indique sa position, sa longueur et la raison du signalement.
 

@@ -14,6 +14,8 @@
   --color-primary-hover: #559139;
   /* Same hue, dark enough for text and outlines on white. */
   --color-primary-dark: #3f7429;
+  /* Share of the route that is exposed. */
+  --color-exposed: #e67e22;
   --radius-*: initial;
   --radius-md: 5px;
   --color-level-1: #f2d13c;
@@ -29,7 +31,7 @@
   html { overflow-anchor: none; background: var(--color-ground); color: var(--color-ink); }
   body { min-height: 100dvh; font-family: var(--font-sans); font-variant-numeric: tabular-nums; line-height: 1.4; }
   h1, h2, h3 { text-wrap: balance; }
-  h2 { font-size: 1.125rem; font-weight: 750; line-height: 1.25; }
+  h2 { font-size: 1.125rem; font-weight: 750; line-height: 1.25; text-decoration: underline; }
   :focus-visible { outline: 3px solid var(--color-primary-dark); outline-offset: 2px; }
   button:not(:disabled), summary, label[for] { cursor: pointer; }
 }
@@ -61,14 +63,24 @@
   }
   .btn-main { background: var(--color-primary); color: #fff; font-weight: 750; }
   .btn-main:hover { background: var(--color-primary-hover); }
+  .btn-main:active { background: var(--color-primary-dark); }
   .btn-plain { border: 1px solid var(--color-line); background: var(--color-panel); }
   .btn-plain:hover:not(:disabled) { border-color: var(--color-primary-dark); background: var(--color-ground); }
+  .btn-plain:active:not(:disabled) { background: var(--color-line); }
   .btn-plain:disabled { background: var(--color-ground); color: var(--color-ink-soft); }
   .btn-text { color: var(--color-primary-dark); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
   .btn-text:hover { color: var(--color-ink); text-decoration-thickness: 2px; }
   .btn-round { width: 2.5rem; height: 2.5rem; min-height: 0; padding: 0; flex: none; }
   .btn-round:hover:not(:disabled) { background: var(--color-ground); }
+  .btn-round:active:not(:disabled) { background: var(--color-line); }
   .btn-round:disabled { color: var(--color-ink-soft); opacity: 0.6; }
+
+  /* Room for a finger. */
+  @media (pointer: coarse) {
+    .btn-round { width: 2.75rem; height: 2.75rem; }
+    /* Over the smaller height set where it is used */
+    .btn-text { min-height: 2.75rem !important; }
+  }
 
   .slider {
     --track: var(--color-line);

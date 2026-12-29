@@ -71,8 +71,8 @@ export const en: Messages<typeof fr> = {
     altitude: 'Altitude',
     range: '{min} to {max}',
     exposed: 'Exposed sections',
-    exposedShare: '{length}, or {share}',
     none: 'none detected',
+    exposedLine: '{length} exposed, or {share} of the route',
     terrarium: 'Coarse terrain here: this route is outside the area covered by IGN. Cliffs and narrow ledges may be missing.',
     mixed: 'Part of this route is outside the area covered by IGN. The terrain is coarser there and sections may be missing.',
     osmMissing: 'OpenStreetMap did not respond. Cables, ladders and bridges are not taken into account.',
@@ -132,7 +132,6 @@ export const en: Messages<typeof fr> = {
   },
   detail: {
     title: 'The route in detail',
-    empty: 'The list of difficult sections will appear here.',
     profile: 'Elevation profile, {length}, from {min} to {max}',
     cursor: 'Position on the profile',
     sectionLabel: 'Section {n}, {level}, from km {from} to km {to}',
@@ -230,7 +229,7 @@ export const en: Messages<typeof fr> = {
       },
       figures: {
         title: 'Route figures above the button',
-        text: 'Distance, climb, altitude and exposed length are right below the name of the track.',
+        text: 'Distance, climb and altitude are right below the name of the track. A bar above the list of sections shows the exposed share.',
       },
       sliders: {
         title: 'Shorter settings on a phone',

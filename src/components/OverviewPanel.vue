@@ -7,6 +7,7 @@ import { useFormat } from '@/i18n/format'
 import { useSettings } from '@/stores/settings'
 import { useTrek } from '@/stores/trek'
 import AppIcon from './AppIcon.vue'
+import EmptyTrail from './EmptyTrail.vue'
 import ElevationProfile from './ElevationProfile.vue'
 import EquipmentTip from './EquipmentTip.vue'
 import LevelMark from './LevelMark.vue'
@@ -138,8 +139,12 @@ onBeforeUnmount(() => {
   <SceneFrame :title="t('map.title')" :empty="!store.analysis" :loading="loading" :error="error" @retry="show" @dismiss="error = null">
     <template #host><div ref="host" class="scene-host absolute inset-0" /></template>
     <template #empty>
-      <h2 class="max-w-[16ch] text-[2rem]/[1.1] font-extrabold tracking-tight">{{ t('map.emptyTitle') }}</h2>
-      <p class="mt-3 max-w-[40ch] font-medium">{{ t('map.emptyText') }}</p>
+      <EmptyTrail class="order-last mt-auto h-40 w-full sm:absolute sm:h-auto sm:inset-x-0 sm:bottom-0" />
+      <div class="relative p-5 sm:p-7">
+        <h2 class="max-w-[16ch] text-[2rem]/[1.1] font-extrabold tracking-tight">{{ t('map.emptyTitle') }}</h2>
+        <p class="mt-3 max-w-[40ch] font-medium">{{ t('map.emptyText') }}</p>
+        <p class="mt-3 max-w-[40ch] text-sm">{{ t('brand.caution') }}</p>
+      </div>
     </template>
 
     <SpotLabels :spots="spots.sections" :trail="spots.trail" :area="free" />
@@ -147,7 +152,7 @@ onBeforeUnmount(() => {
     <div ref="head" class="pointer-events-none absolute inset-x-2.5 top-2.5 flex items-start gap-2 max-sm:gap-1.5">
       <div class="flex min-w-0 grow flex-wrap items-start gap-2 *:pointer-events-auto">
       <SegmentedControl v-model="settings.layer" class="layers chip text-sm" :legend="t('map.layers')" :options="layers" />
-      <div v-if="store.sections.length" class="chip order-last flex items-center sm:order-none">
+      <div v-if="store.sections.length" class="steps chip order-last flex items-center sm:order-none">
         <button type="button" class="btn btn-round" :disabled="store.sections.length < 2" :aria-label="t('passage.previous')" @click="store.selectNext(-1)"><AppIcon name="previous" /></button>
         <p class="px-1 text-center text-sm font-bold" aria-live="polite">
           {{ store.selected ? t('passage.current', { n: index + 1, total: store.sections.length }) : t('passage.count', { n: store.sections.length }, store.sections.length) }}
@@ -172,7 +177,7 @@ onBeforeUnmount(() => {
 
     <div v-if="store.analysis && store.scored" ref="foot" class="chip absolute inset-x-2.5 bottom-7 px-2 pb-1" data-testid="map-profile">
       <div class="flex items-center gap-2">
-        <ul class="flex grow flex-wrap gap-x-3 pl-1 text-xs font-semibold max-sm:gap-x-2 max-sm:text-[0.6875rem]" :aria-label="t('map.legend')">
+        <ul class="flex grow flex-wrap gap-x-3 pl-1 text-xs font-semibold max-sm:gap-x-2" :aria-label="t('map.legend')">
           <li v-for="l in LEGEND" :key="l" class="flex items-center gap-1"><LevelMark :level="l" />{{ level(l) }}</li>
         </ul>
         <button
@@ -201,10 +206,13 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .layers { white-space: nowrap; }
+/* As tall as the others for a finger, but this line must fit on a phone. */
+.steps .btn-round { width: 2.5rem; }
+@media (width < 23.4rem) { .steps .btn-round { width: 2rem; } }
 .image:disabled { opacity: 1; }
 .walk { display: flex; align-items: center; gap: 0.25rem; min-height: 2.5rem; padding-inline: 0.5rem 0.75rem; border-left: 1px solid var(--color-line); font-size: 0.875rem; font-weight: 700; }
 @media (width < 26rem) {
-  .walk { padding-inline: 0.375rem 0.5rem; }
+  .walk { padding-inline: 0.25rem 0.375rem; }
   .layers { font-size: 0.8125rem; }
   .layers :deep(span) { padding-inline: 0.625rem; }
 }

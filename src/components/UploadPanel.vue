@@ -76,7 +76,7 @@ function example() {
       </i18n-t>
       <RouteSummary />
       <div v-if="store.analysis" class="relative flex gap-2">
-        <button type="button" class="btn btn-main flex-1 px-3" :aria-label="t('upload.change')" :title="t('upload.change')" @click="input?.click()">
+        <button type="button" class="btn btn-plain flex-1 px-2 text-sm whitespace-nowrap" :aria-label="t('upload.change')" :title="t('upload.change')" @click="input?.click()">
           <AppIcon name="file" />{{ t('upload.changeShort') }}
         </button>
         <OfflineMenu class="flex-1" />

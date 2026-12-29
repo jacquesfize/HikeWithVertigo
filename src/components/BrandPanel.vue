@@ -14,7 +14,7 @@ const news = useTemplateRef('news')
 </script>
 
 <template>
-  <header class="flex flex-wrap items-center gap-x-8 gap-y-3 px-2 py-1">
+  <header class="flex flex-wrap items-center gap-x-4 gap-y-3 px-2 py-1">
     <!-- The name stands on a ledge, and Vertigo is what lies beyond it. -->
     <h1 class="wordmark"><span>HikeWith</span><span>Vertigo</span></h1>
     <div class="ml-auto flex flex-wrap items-center gap-4">
@@ -36,5 +36,7 @@ const news = useTemplateRef('news')
     linear-gradient(var(--color-ink), var(--color-ink)) 0 1.875rem / calc(100% - 3px) 6px no-repeat,
     linear-gradient(var(--color-ink), var(--color-ink)) 100% 1.875rem / 6px 100% no-repeat;
 }
+/* Leaves room for the menu on the same line */
+@media (width < 26rem) { .wordmark { font-size: 1.5rem; } }
 .wordmark span:last-child { align-self: end; padding: 0 0 0.0625rem 0.5rem; }
 </style>

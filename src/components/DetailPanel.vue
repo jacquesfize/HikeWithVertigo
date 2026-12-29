@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nextTick, ref, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
 import { useExports } from '@/exports/useExports'
 import { useFormat } from '@/i18n/format'
 import { useTrek } from '@/stores/trek'
@@ -11,11 +11,12 @@ import LevelMark from './LevelMark.vue'
 import { revealMap } from './reveal'
 
 const store = useTrek()
-const { t, length, km, level, reason } = useFormat()
+const { t, length, km, level, percent, reason } = useFormat()
 const { busy, failed, saveGpx, saveReport } = useExports()
 const list = ref<HTMLElement | null>(null)
 const showLimits = ref(false)
 const calculation = useTemplateRef('calculation')
+const share = computed(() => (store.analysis ? store.exposedLength / store.analysis.stats.length : 0))
 
 function pick(id: string) {
   store.select(id)
@@ -44,9 +45,18 @@ watch(() => store.selected?.id, async () => {
       </button>
     </div>
     <p v-show="showLimits" id="limits" class="mb-3 max-w-[90ch] text-sm">{{ t('detail.limits') }}</p>
-    <p v-if="!store.analysis || !store.scored" class="mt-1">{{ t('detail.empty') }}</p>
 
-    <div v-else ref="list" class="relative mt-1 lg:h-0 lg:min-h-0 lg:grow lg:overflow-y-auto">
+    <div v-if="share > 0" class="mt-2 mb-2">
+      <i18n-t keypath="stats.exposedLine" tag="p" scope="global" class="text-sm" data-testid="exposed">
+        <template #length><b>{{ length(store.exposedLength) }}</b></template>
+        <template #share><b>{{ percent(share) }}</b></template>
+      </i18n-t>
+      <!-- The line above says it to screen readers -->
+      <div class="mt-1 h-2 overflow-hidden rounded-md bg-line" aria-hidden="true">
+        <div class="h-full rounded-md bg-exposed transition-[width] duration-300" :style="{ width: `${share * 100}%` }" />
+      </div>
+    </div>
+    <div v-if="store.analysis && store.scored" ref="list" class="relative mt-1 lg:h-0 lg:min-h-0 lg:grow lg:overflow-y-auto">
       <div v-if="!store.sections.length">
         <h3 class="text-lg font-bold">{{ t('detail.noneTitle') }}</h3>
         <p class="mt-1 max-w-[50ch]">{{ t('detail.noneText') }}</p>
@@ -96,6 +106,7 @@ watch(() => store.selected?.id, async () => {
   text-align: left;
 }
 .row:hover { background: var(--color-ground); }
+.row:active { background: var(--color-line); }
 .row[aria-current='true'] { background: var(--color-panel); box-shadow: inset 0 0 0 2px var(--color-primary); }
 .row:focus-visible { outline-offset: -3px; }
 .info { position: absolute; top: 0.25rem; right: 0.25rem; color: var(--color-ink-soft); }
