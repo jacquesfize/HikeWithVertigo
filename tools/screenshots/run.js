@@ -69,7 +69,11 @@ async function checkScenes(page) {
   const canvases = await page.locator('.scene-host canvas').all()
   if (canvases.length !== 1) throw new Error(`expected one 3D view, found ${canvases.length}`)
   for (const canvas of canvases) {
-    const { entropy } = await sharp(await canvas.screenshot()).stats()
+    const image = await canvas.screenshot()
+    const { width, height } = await sharp(image).metadata()
+    // The middle only: a narrow hike leaves wide white margins on both sides of the terrain
+    const middle = { left: Math.round(width * 0.35), top: Math.round(height * 0.2), width: Math.round(width * 0.3), height: Math.round(height * 0.35) }
+    const { entropy } = await sharp(await sharp(image).extract(middle).toBuffer()).stats()
     if (entropy < 3) throw new Error(`a 3D view looks blank (entropy ${entropy.toFixed(1)})`)
   }
 }

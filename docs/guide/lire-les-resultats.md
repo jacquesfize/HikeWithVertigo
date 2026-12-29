@@ -11,7 +11,7 @@
 
 Plus le niveau est élevé, plus le trait est large sur la carte. Un trait fin bleu-vert signifie que **rien n’a été détecté**, pas qu’il n’y a pas de danger.
 
-Le cadre **Le parcours** résume la distance, la montée, la longueur des passages exposés et le passage le plus difficile. Un message y apparaît si le relief est moins précis ou si OpenStreetMap n’a pas répondu.
+Le cadre **Votre randonnée** résume le parcours sur une ligne, un symbole devant chaque chiffre : distance (double flèche), montée et descente (flèches), altitude la plus haute (montagne), longueur des passages exposés (triangle). Sur ordinateur, survolez un chiffre pour lire son nom ; l’altitude la plus basse et la part de passages exposés s’y ajoutent. Un message y apparaît si le relief est moins précis ou si OpenStreetMap n’a pas répondu.
 
 ## La carte 3D
 

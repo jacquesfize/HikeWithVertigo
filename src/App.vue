@@ -4,9 +4,9 @@ import { useI18n } from 'vue-i18n'
 import BrandPanel from '@/components/BrandPanel.vue'
 import DetailPanel from '@/components/DetailPanel.vue'
 import ExportPanel from '@/components/ExportPanel.vue'
+import LevelsPanel from '@/components/LevelsPanel.vue'
 import OverviewPanel from '@/components/OverviewPanel.vue'
 import SettingsPanel from '@/components/SettingsPanel.vue'
-import StatsPanel from '@/components/StatsPanel.vue'
 import UploadPanel from '@/components/UploadPanel.vue'
 import { reportImages } from '@/exports/report'
 import PrintReport from '@/exports/PrintReport.vue'
@@ -45,11 +45,11 @@ onBeforeUnmount(() => {
     <BrandPanel class="brand" />
     <main class="contents">
       <UploadPanel class="upload" />
-      <StatsPanel class="stats" :class="{ later: !store.analysis }" />
       <SettingsPanel class="settings" />
       <OverviewPanel id="map" class="map" />
-      <DetailPanel class="detail" />
-      <ExportPanel class="export" :class="{ later: !store.analysis }" />
+      <DetailPanel class="detail" :class="{ tall: store.analysis }" />
+      <LevelsPanel v-if="!store.analysis" class="levels" />
+      <ExportPanel class="export" />
     </main>
   </div>
   <p class="sr-only" role="status" aria-live="polite">{{ announcement }}</p>
@@ -66,19 +66,17 @@ onBeforeUnmount(() => {
   margin-inline: auto;
   padding: var(--gap);
 }
-/* Stacked panels: the summary follows the file, but before that it only explains the levels. */
-.later { order: 1; }
 #map { scroll-margin-block: var(--gap); }
 /* Same width in components/reveal.ts */
 @media (width >= 64rem) {
   .layout {
     /* The map takes all the room beside one narrow column of facts. */
-    grid-template-columns: clamp(17rem, 22%, 24rem) minmax(0, 1fr) clamp(10.5rem, 14vw, 14rem);
+    grid-template-columns: clamp(19rem, 22%, 24rem) minmax(0, 1fr) clamp(10.5rem, 14vw, 14rem);
     grid-template-rows: auto auto auto minmax(20rem, 1fr);
     grid-template-areas:
       'brand brand brand'
       'upload settings export'
-      'stats map map'
+      'levels map map'
       'detail map map';
     min-height: 100dvh;
   }
@@ -86,7 +84,9 @@ onBeforeUnmount(() => {
   .settings { grid-area: settings; }
   .map { grid-area: map; }
   .detail { grid-area: detail; }
-  .stats { grid-area: stats; }
+  .levels { grid-area: levels; }
+  /* The levels leave their place to the list once a track is open. */
+  .tall { grid-row-start: levels; }
   .export { grid-area: export; }
   .brand { grid-area: brand; }
 }

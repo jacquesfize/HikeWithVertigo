@@ -68,8 +68,6 @@ export const en: Messages<typeof fr> = {
     exposed: 'Exposed sections',
     exposedShare: '{length}, or {share}',
     none: 'none detected',
-    worst: 'The hardest section',
-    worstText: '{level}, at km {km}',
     terrarium: 'Coarse terrain here: this route is outside the area covered by IGN. Cliffs and narrow ledges may be missing.',
     mixed: 'Part of this route is outside the area covered by IGN. The terrain is coarser there and sections may be missing.',
     osmMissing: 'OpenStreetMap did not respond. Cables, ladders and bridges are not taken into account.',
@@ -232,7 +230,7 @@ export const en: Messages<typeof fr> = {
       },
       phone: {
         title: 'Easier on a phone',
-        text: 'The summary of the route appears right below the track, and tapping a section in the list takes you to the 3D map.',
+        text: 'The summary of the route fits on one line with the track, and tapping a section in the list takes you to the 3D map.',
       },
       offline: {
         title: 'Use without network',

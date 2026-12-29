@@ -65,8 +65,6 @@ export const fr = {
     exposed: 'Passages exposés',
     exposedShare: '{length}, soit {share}',
     none: 'aucun détecté',
-    worst: 'Le passage le plus difficile',
-    worstText: '{level}, au km {km}',
     terrarium: 'Relief peu précis ici\u00a0: ce parcours sort de la zone couverte par l’IGN. Des falaises et des vires étroites peuvent manquer.',
     mixed: 'Une partie du parcours sort de la zone couverte par l’IGN. Le relief y est moins précis et des passages peuvent manquer.',
     osmMissing: 'OpenStreetMap n’a pas répondu. Les câbles, échelles et ponts ne sont pas pris en compte.',
@@ -229,7 +227,7 @@ export const fr = {
       },
       phone: {
         title: 'Plus pratique sur téléphone',
-        text: 'Le résumé du parcours s’affiche juste sous la trace, et toucher un passage dans la liste amène à la carte 3D.',
+        text: 'Le résumé du parcours tient sur une ligne avec la trace, et toucher un passage dans la liste amène à la carte 3D.',
       },
       offline: {
         title: 'Utilisation sans réseau',

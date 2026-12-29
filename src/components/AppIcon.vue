@@ -12,6 +12,11 @@ const PATHS = {
   whole: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5',
   offline: 'M12 3v12M7 10l5 5 5-5M4 20h16',
   noNetwork: 'M3 3l18 18M5 12a10 10 0 0 1 4-2.4M2 8.5A15 15 0 0 1 6 6M12.5 5a15 15 0 0 1 9.5 3.5M15 10.2a10 10 0 0 1 4 1.8M8.5 15.5a5 5 0 0 1 7 0M12 19.5h.01',
+  distance: 'M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4',
+  ascent: 'M5 19L19 5M9 5h10v10',
+  descent: 'M5 5l14 14M19 9v10H9',
+  altitude: 'M2 19L9 6l4.5 8L16 10l6 9z',
+  exposed: 'M12 4l9.5 16h-19zM12 10v4.5M12 17.2h.01',
   close: 'M6 6l12 12M18 6L6 18',
 }
 export type IconName = keyof typeof PATHS
