@@ -7,6 +7,7 @@ import { useOffline } from '@/stores/offline'
 import { useTrek } from '@/stores/trek'
 import AppIcon from './AppIcon.vue'
 import BasePanel from './BasePanel.vue'
+import OfflineMenu from './OfflineMenu.vue'
 import RouteSummary from './RouteSummary.vue'
 
 const MAX_BYTES = 25 * 1024 * 1024
@@ -74,11 +75,14 @@ function example() {
         <template #name><em class="font-normal">{{ store.analysis.name ?? store.fileName ?? '' }}</em></template>
       </i18n-t>
       <RouteSummary />
-      <button type="button" class="btn btn-main" @click="input?.click()">
-        <AppIcon name="file" />
-        {{ store.analysis ? t('upload.change') : t('upload.choose') }}
-      </button>
-      <template v-if="!store.analysis">
+      <div v-if="store.analysis" class="relative flex gap-2">
+        <button type="button" class="btn btn-main flex-1 px-3" :aria-label="t('upload.change')" :title="t('upload.change')" @click="input?.click()">
+          <AppIcon name="file" />{{ t('upload.changeShort') }}
+        </button>
+        <OfflineMenu class="flex-1" />
+      </div>
+      <template v-else>
+        <button type="button" class="btn btn-main" @click="input?.click()"><AppIcon name="file" />{{ t('upload.choose') }}</button>
         <button v-if="offline.saved" type="button" class="btn btn-plain mt-2 px-2 text-sm" @click="offline.open()">{{ t('offline.openSaved') }}</button>
         <button type="button" class="btn-text min-h-10 text-sm font-semibold" @click="example">{{ t('upload.example') }}</button>
       </template>

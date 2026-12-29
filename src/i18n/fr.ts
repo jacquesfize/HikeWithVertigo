@@ -7,7 +7,8 @@ export const fr = {
   upload: {
     title: 'Votre randonnée',
     choose: 'Choisir ou déposer un GPX',
-    change: 'Ouvrir une autre trace',
+    change: 'Changer de trace',
+    changeShort: 'Changer',
     release: 'Lâchez le fichier pour lancer l’analyse',
     example: 'Essayer l’exemple\u00a0: Dent de Crolles',
     privacy: 'Votre fichier reste dans ce navigateur. Les services de carte ne reçoivent que le secteur approximatif.',
@@ -50,9 +51,11 @@ export const fr = {
   exports: {
     title: 'Exporter',
     gpx: 'Trace GPX annotée',
+    gpxShort: 'Trace GPX',
     report: 'Rapport à imprimer',
+    reportShort: 'Rapport',
+    reportFailed: 'Le rapport n’a pas pu être créé. Réessayez.',
     image: 'Image PNG',
-    needTrek: 'Ouvrez une trace pour pouvoir l’exporter.',
     needScene: 'L’image sera disponible une fois la carte 3D affichée.',
     failed: 'L’image n’a pas pu être créée. Attendez la fin du chargement de la carte, puis réessayez.',
     wptName: '{n}. {level}',
@@ -71,6 +74,7 @@ export const fr = {
     mixed: 'Une partie du parcours sort de la zone couverte par l’IGN. Le relief y est moins précis et des passages peuvent manquer.',
     osmMissing: 'OpenStreetMap n’a pas répondu. Les câbles, échelles et ponts ne sont pas pris en compte.',
     levelsTitle: 'Quatre niveaux de difficulté',
+    levelsClose: 'Fermer',
   },
   levels: { '0': 'Rien de détecté', '1': 'Sensible', '2': 'Difficile', '3': 'Très difficile', '4': 'Extrême' },
   levelHelp: {
@@ -180,7 +184,6 @@ export const fr = {
     noNetwork: 'Sans réseau',
     intro: 'Garde sur cet appareil le relief, le plan IGN et les photos de la randonnée affichée. Le fond OpenStreetMap n’est pas enregistré.',
     insecure: 'L’enregistrement hors ligne n’est possible que sur une adresse HTTPS.',
-    needTrek: 'Ouvrez une trace pour pouvoir l’enregistrer.',
     needNetwork: 'Retrouvez du réseau pour enregistrer une randonnée.',
     save: 'Enregistrer cette randonnée',
     replaces: 'Elle remplacera celle déjà enregistrée.',
@@ -220,7 +223,7 @@ export const fr = {
       },
       menu: {
         title: 'Un menu pour ce qui sert moins souvent',
-        text: 'La langue, les nouveautés, les sources et les limites sont dans le menu, en haut de la page. Les exports deviennent des icônes\u00a0: survolez-les pour lire leur nom.',
+        text: 'La langue, le sens des quatre niveaux de difficulté, les nouveautés, les sources et les limites sont dans le menu, en haut de la page.',
       },
       figures: {
         title: 'Les chiffres du parcours avant le bouton',
@@ -237,6 +240,10 @@ export const fr = {
       info: {
         title: 'Le calcul de chaque passage à portée de main',
         text: 'Dans la liste, chaque passage a son icône d’information\u00a0: elle explique sa note sans déplacer la carte.',
+      },
+      actions: {
+        title: 'Chaque bouton à côté de ce qu’il concerne',
+        text: '«\u00a0Hors ligne\u00a0» est dans «\u00a0Votre randonnée\u00a0», l’image PNG sur la carte, la trace GPX et le rapport sous la liste des passages.',
       },
       equipment: {
         title: 'Ponts, câbles et échelles en 3D',
@@ -274,7 +281,7 @@ export const fr = {
   },
   menu: { open: 'Menu', close: 'Fermer le menu' },
   brand: {
-    tagline: 'Une aide pour préparer une sortie, pas une garantie de sécurité.',
+    caution: 'Une aide pour préparer une sortie, pas une garantie de sécurité.',
     language: 'Langue',
     sources: 'Sources et limites',
     sourcesText: 'Relief\u00a0: IGN LiDAR HD et RGE ALTI en France, Terrain Tiles (Mapzen, AWS) ailleurs. Fonds de carte\u00a0: IGN et OpenStreetMap. Câbles, échelles et ponts\u00a0: contributeurs d’OpenStreetMap, licence ODbL.',

@@ -5,8 +5,8 @@ import { setLocale, type Locale } from '@/i18n'
 import AppIcon from './AppIcon.vue'
 import DropdownButton from './DropdownButton.vue'
 
-/** What is read or set once in a while, in a drawer on the right: language, news, sources and limits. */
-defineEmits<{ news: [] }>()
+/** What is read or set once in a while, in a drawer on the right: language, levels, news, sources and limits. */
+defineEmits<{ levels: []; news: [] }>()
 const { t, locale } = useI18n()
 const drawer = useTemplateRef('drawer')
 const languages: { value: Locale; label: string; flag: string }[] = [
@@ -51,6 +51,7 @@ function choose(value: Locale, close: () => void) {
         </DropdownButton>
       </div>
 
+      <button type="button" class="row link w-full" aria-haspopup="dialog" @click="$emit('levels')">{{ t('stats.levelsTitle') }}<AppIcon name="next" /></button>
       <button type="button" class="row link w-full" aria-haspopup="dialog" @click="$emit('news')">{{ t('news.button') }}<AppIcon name="next" /></button>
 
       <section class="border-t border-line pt-4" aria-labelledby="sources-title">

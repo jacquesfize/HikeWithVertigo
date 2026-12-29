@@ -74,7 +74,7 @@ const date = computed(() => new Intl.DateTimeFormat(locale.value, { dateStyle: '
     <h2>{{ t('detail.limitsTitle') }}</h2>
     <p>{{ t('detail.limits') }}</p>
     <p>{{ t('brand.sourcesText') }}</p>
-    <p>{{ t('brand.tagline') }}</p>
+    <p>{{ t('brand.caution') }}</p>
   </article>
 </template>
 

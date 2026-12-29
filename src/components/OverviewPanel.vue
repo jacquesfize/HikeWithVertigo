@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import type { EquipmentTip as Tip, Level, MapLayer, OverviewScene, Spot, TrekAnalysis } from '@/core/types'
-import { setCapture } from '@/exports/captures'
+import { canCapture, setCapture } from '@/exports/captures'
+import { useExports } from '@/exports/useExports'
 import { useFormat } from '@/i18n/format'
 import { useSettings } from '@/stores/settings'
 import { useTrek } from '@/stores/trek'
@@ -18,6 +19,7 @@ const LEGEND: Level[] = [4, 3, 2, 1]
 const store = useTrek()
 const settings = useSettings()
 const { t, level } = useFormat()
+const { busy, failed: imageFailed, saveImage } = useExports()
 
 const host = ref<HTMLElement | null>(null)
 const scene = shallowRef<OverviewScene | null>(null)
@@ -142,7 +144,8 @@ onBeforeUnmount(() => {
 
     <SpotLabels :spots="spots.sections" :trail="spots.trail" :area="free" />
 
-    <div ref="head" class="pointer-events-none absolute inset-x-2.5 top-2.5 flex flex-wrap items-start gap-2 *:pointer-events-auto">
+    <div ref="head" class="pointer-events-none absolute inset-x-2.5 top-2.5 flex items-start gap-2 max-sm:gap-1.5">
+      <div class="flex min-w-0 grow flex-wrap items-start gap-2 *:pointer-events-auto">
       <SegmentedControl v-model="settings.layer" class="layers chip text-sm" :legend="t('map.layers')" :options="layers" />
       <div v-if="store.sections.length" class="chip order-last flex items-center sm:order-none">
         <button type="button" class="btn btn-round" :disabled="store.sections.length < 2" :aria-label="t('passage.previous')" @click="store.selectNext(-1)"><AppIcon name="previous" /></button>
@@ -152,10 +155,19 @@ onBeforeUnmount(() => {
         <button type="button" class="btn btn-round" :disabled="store.sections.length < 2" :aria-label="t('passage.next')" @click="store.selectNext(1)"><AppIcon name="next" /></button>
         <button v-if="store.selected" ref="walkButton" type="button" class="walk btn-text" @click="openWalk"><AppIcon name="walk" /><span>{{ t('walk.open') }}</span></button>
       </div>
-      <button
-        v-if="store.selected || store.visited" type="button" class="btn btn-round chip ml-auto" :aria-label="t('map.whole')" :title="t('map.whole')"
-        @click="store.select(null)"
-      ><AppIcon name="whole" /></button>
+        <p v-if="imageFailed" class="chip order-last basis-full px-3 py-2 text-sm" role="alert">{{ t('exports.failed') }}</p>
+      </div>
+      <!-- One above the other on a phone, where the first line is full. The image stays in the corner. -->
+      <div class="flex flex-none flex-col gap-2 *:pointer-events-auto sm:flex-row-reverse">
+        <button
+          v-if="store.analysis" type="button" class="btn btn-round chip image" :disabled="!canCapture || busy" :aria-label="t('exports.image')"
+          :title="canCapture ? t('exports.image') : t('exports.needScene')" @click="saveImage"
+        ><AppIcon name="image" /></button>
+        <button
+          v-if="store.selected || store.visited" type="button" class="btn btn-round chip" :aria-label="t('map.whole')" :title="t('map.whole')"
+          @click="store.select(null)"
+        ><AppIcon name="whole" /></button>
+      </div>
     </div>
 
     <div v-if="store.analysis && store.scored" ref="foot" class="chip absolute inset-x-2.5 bottom-7 px-2 pb-1" data-testid="map-profile">
@@ -189,8 +201,10 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .layers { white-space: nowrap; }
+.image:disabled { opacity: 1; }
 .walk { display: flex; align-items: center; gap: 0.25rem; min-height: 2.5rem; padding-inline: 0.5rem 0.75rem; border-left: 1px solid var(--color-line); font-size: 0.875rem; font-weight: 700; }
 @media (width < 26rem) {
+  .walk { padding-inline: 0.375rem 0.5rem; }
   .layers { font-size: 0.8125rem; }
   .layers :deep(span) { padding-inline: 0.625rem; }
 }

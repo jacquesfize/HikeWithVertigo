@@ -2,6 +2,8 @@
 
 ## Les quatre niveaux
 
+Dans l’application, leur sens est rappelé dans le menu, sous **Quatre niveaux de difficulté**.
+
 | Niveau | Ce que cela veut dire |
 |---|---|
 | Sensible | Le vide se remarque, sans dominer. |

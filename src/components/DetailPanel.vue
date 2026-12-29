@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { nextTick, ref, useTemplateRef, watch } from 'vue'
+import { useExports } from '@/exports/useExports'
 import { useFormat } from '@/i18n/format'
 import { useTrek } from '@/stores/trek'
 import AppIcon from './AppIcon.vue'
@@ -11,6 +12,7 @@ import { revealMap } from './reveal'
 
 const store = useTrek()
 const { t, length, km, level, reason } = useFormat()
+const { busy, failed, saveGpx, saveReport } = useExports()
 const list = ref<HTMLElement | null>(null)
 const showLimits = ref(false)
 const calculation = useTemplateRef('calculation')
@@ -35,6 +37,8 @@ watch(() => store.selected?.id, async () => {
   <BasePanel class="flex flex-col px-5 pt-2.5 pb-4" aria-labelledby="detail-title">
     <div class="flex flex-wrap items-center justify-between gap-x-6">
       <h2 id="detail-title">{{ t('detail.title') }}</h2>
+      <!-- Always visible, next to the results it is about -->
+      <p class="order-last basis-full text-sm lg:order-none">{{ t('brand.caution') }}</p>
       <button type="button" class="btn-text min-h-10 text-sm font-semibold" :aria-expanded="showLimits" aria-controls="limits" @click="showLimits = !showLimits">
         {{ t('detail.limitsTitle') }}
       </button>
@@ -69,6 +73,13 @@ watch(() => store.selected?.id, async () => {
         </li>
       </ol>
       <EquipmentList v-if="store.analysis.osmAvailable" class="mt-4" />
+    </div>
+    <div v-if="store.analysis && store.scored" class="mt-3 border-t border-line pt-3">
+      <div class="flex gap-2" role="group" :aria-label="t('exports.title')">
+        <button type="button" class="btn btn-plain flex-1 px-3 text-sm" :aria-label="t('exports.gpx')" :title="t('exports.gpx')" @click="saveGpx"><AppIcon name="gpx" />{{ t('exports.gpxShort') }}</button>
+        <button type="button" class="btn btn-plain flex-1 px-3 text-sm" :aria-label="t('exports.report')" :title="t('exports.report')" :disabled="busy" @click="saveReport"><AppIcon name="print" />{{ t('exports.reportShort') }}</button>
+      </div>
+      <p v-if="failed" role="alert" class="mt-2 text-sm">{{ t('exports.reportFailed') }}</p>
     </div>
     <CalculationDialog v-if="store.analysis && store.scored" ref="calculation" />
   </BasePanel>

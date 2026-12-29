@@ -82,8 +82,8 @@ export const shots = [
     },
   },
   {
-    name: 'export', page: 'desktop', about: 'Export buttons',
-    take: async (page) => panel(page, 'Exporter'),
+    name: 'export', page: 'desktop', about: 'Export buttons under the list',
+    take: async (page) => [page.getByRole('group', { name: 'Exporter', exact: true })],
   },
   {
     name: 'mobile', page: 'mobile', about: 'Map on a phone, 375 px wide',

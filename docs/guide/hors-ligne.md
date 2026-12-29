@@ -7,7 +7,7 @@ Le réseau manque souvent en montagne. Vous pouvez enregistrer la randonnée aff
 ![Menu « Hors ligne » ouvert, avec le bouton pour enregistrer la randonnée affichée](../images/hors-ligne.webp){ .medium }
 
 1. Avec du réseau, ouvrez la trace et attendez la fin de l’analyse.
-2. Ouvrez le menu **Hors ligne**, puis cliquez sur **Enregistrer cette randonnée**.
+2. Dans le cadre **Votre randonnée**, cliquez sur **Hors ligne**, puis sur **Enregistrer cette randonnée**.
 3. Gardez la page ouverte jusqu’à la fin.
 4. Avant de partir, passez en mode avion et ouvrez la randonnée enregistrée pour vérifier.
 

@@ -3,8 +3,6 @@ import { computed, onBeforeUnmount, onMounted, watchEffect } from 'vue'
 import { useI18n } from 'vue-i18n'
 import BrandPanel from '@/components/BrandPanel.vue'
 import DetailPanel from '@/components/DetailPanel.vue'
-import ExportPanel from '@/components/ExportPanel.vue'
-import LevelsPanel from '@/components/LevelsPanel.vue'
 import OverviewPanel from '@/components/OverviewPanel.vue'
 import SettingsPanel from '@/components/SettingsPanel.vue'
 import UploadPanel from '@/components/UploadPanel.vue'
@@ -47,9 +45,7 @@ onBeforeUnmount(() => {
       <UploadPanel class="upload" />
       <SettingsPanel class="settings" />
       <OverviewPanel id="map" class="map" />
-      <DetailPanel class="detail" :class="{ tall: store.analysis }" />
-      <LevelsPanel v-if="!store.analysis" class="levels" />
-      <ExportPanel class="export" />
+      <DetailPanel class="detail" />
     </main>
   </div>
   <p class="sr-only" role="status" aria-live="polite">{{ announcement }}</p>
@@ -71,23 +67,18 @@ onBeforeUnmount(() => {
 @media (width >= 64rem) {
   .layout {
     /* The map takes all the room beside one narrow column of facts. */
-    grid-template-columns: clamp(19rem, 22%, 24rem) minmax(0, 1fr) auto;
-    grid-template-rows: auto auto auto minmax(20rem, 1fr);
+    grid-template-columns: clamp(19rem, 22%, 24rem) minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(20rem, 1fr);
     grid-template-areas:
-      'brand brand brand'
-      'upload settings export'
-      'levels map map'
-      'detail map map';
+      'brand brand'
+      'upload settings'
+      'detail map';
     min-height: 100dvh;
   }
   .upload { grid-area: upload; }
   .settings { grid-area: settings; }
   .map { grid-area: map; }
   .detail { grid-area: detail; }
-  .levels { grid-area: levels; }
-  /* The levels leave their place to the list once a track is open. */
-  .tall { grid-row-start: levels; }
-  .export { grid-area: export; }
   .brand { grid-area: brand; }
 }
 </style>

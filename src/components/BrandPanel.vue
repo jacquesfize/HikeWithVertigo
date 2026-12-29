@@ -1,11 +1,15 @@
 <script setup lang="ts">
 import { useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useOffline } from '@/stores/offline'
+import AppIcon from './AppIcon.vue'
+import LevelsDialog from './LevelsDialog.vue'
 import NewsDialog from './NewsDialog.vue'
-import OfflineMenu from './OfflineMenu.vue'
 import SideMenu from './SideMenu.vue'
 
 const { t } = useI18n()
+const offline = useOffline()
+const levels = useTemplateRef('levels')
 const news = useTemplateRef('news')
 </script>
 
@@ -13,11 +17,11 @@ const news = useTemplateRef('news')
   <header class="flex flex-wrap items-center gap-x-8 gap-y-3 px-2 py-1">
     <!-- The name stands on a ledge, and Vertigo is what lies beyond it. -->
     <h1 class="wordmark"><span>HikeWith</span><span>Vertigo</span></h1>
-    <p class="flex-1 basis-36 text-sm font-medium">{{ t('brand.tagline') }}</p>
-    <div class="relative flex flex-wrap gap-2 sm:ml-auto">
-      <OfflineMenu />
-      <SideMenu @news="news?.showAll()" />
+    <div class="ml-auto flex flex-wrap items-center gap-4">
+      <p v-if="!offline.online" class="flex items-center gap-1.5 text-sm font-semibold" role="status"><AppIcon name="noNetwork" />{{ t('offline.noNetwork') }}</p>
+      <SideMenu @levels="levels?.show()" @news="news?.showAll()" />
     </div>
+    <LevelsDialog ref="levels" />
     <!-- Outside the menu: it also opens by itself after an update -->
     <NewsDialog ref="news" />
   </header>

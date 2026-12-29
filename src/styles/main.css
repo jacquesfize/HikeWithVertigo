@@ -70,30 +70,6 @@
   .btn-round:hover:not(:disabled) { background: var(--color-ground); }
   .btn-round:disabled { color: var(--color-ink-soft); opacity: 0.6; }
 
-  /* Name of a button that only shows an icon; also give it an aria-label. Opens to the left. */
-  .tip { position: relative; }
-  .tip:hover::after, .tip:focus-visible::after {
-    content: attr(data-tip);
-    position: absolute;
-    z-index: 20;
-    top: 50%;
-    right: calc(100% + 0.375rem);
-    translate: 0 -50%;
-    padding: 0.25rem 0.625rem;
-    border-radius: var(--radius);
-    background: var(--color-ink);
-    color: #fff;
-    font-size: 0.875rem;
-    font-weight: 600;
-    white-space: nowrap;
-    pointer-events: none;
-  }
-  @media (width < 64rem) {
-    .tip:hover::after, .tip:focus-visible::after { top: auto; right: auto; bottom: calc(100% + 0.375rem); left: 50%; translate: -50% 0; }
-    .tip:first-of-type:hover::after, .tip:first-of-type:focus-visible::after { left: 0; translate: 0 0; }
-    .tip:last-of-type:hover::after, .tip:last-of-type:focus-visible::after { right: 0; left: auto; translate: 0 0; }
-  }
-
   .slider {
     --track: var(--color-line);
     appearance: none;

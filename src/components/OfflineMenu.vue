@@ -1,12 +1,10 @@
 <script setup lang="ts">
 import { useFormat } from '@/i18n/format'
 import { useOffline } from '@/stores/offline'
-import { useTrek } from '@/stores/trek'
 import AppIcon from './AppIcon.vue'
 import DropdownButton from './DropdownButton.vue'
 
 const store = useOffline()
-const trek = useTrek()
 const { t, percent, plain } = useFormat()
 
 function open(close: () => void) {
@@ -16,10 +14,11 @@ function open(close: () => void) {
 </script>
 
 <template>
-  <DropdownButton :label="t('offline.button')">
+  <DropdownButton wide :label="t('offline.button')">
     <template #label>
-      <AppIcon :name="store.online ? 'offline' : 'noNetwork'" class="-ml-1.5" />
-      {{ store.online ? t('offline.button') : t('offline.noNetwork') }}
+      <AppIcon name="offline" />
+      <!-- The percentage takes the place of the name: both do not fit in the narrow column -->
+      <span :class="{ 'sr-only': store.progress !== null }">{{ t('offline.button') }}</span>
       <span v-if="store.progress !== null" aria-hidden="true">{{ percent(store.progress) }}</span>
     </template>
     <template #default="{ close }">
@@ -52,7 +51,6 @@ function open(close: () => void) {
           <template v-else>
             <button type="button" class="btn w-full" :class="store.canStart ? 'btn-main' : 'btn-plain'" :disabled="!store.canStart" @click="store.save()">{{ t('offline.save') }}</button>
             <p v-if="!store.online">{{ t('offline.needNetwork') }}</p>
-            <p v-else-if="!trek.analysis">{{ t('offline.needTrek') }}</p>
             <p v-else-if="store.saved">{{ t('offline.replaces') }}</p>
           </template>
           <p v-if="store.error" role="alert" class="rounded-md p-3 ring-2 ring-level-3">{{ t(`offline.errors.${store.error}`) }}</p>

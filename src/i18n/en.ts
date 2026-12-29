@@ -10,7 +10,8 @@ export const en: Messages<typeof fr> = {
   upload: {
     title: 'Your hike',
     choose: 'Choose or drop a GPX file',
-    change: 'Open another track',
+    change: 'Change track',
+    changeShort: 'Change',
     release: 'Release the file to start the analysis',
     example: 'Try the example: Dent de Crolles',
     privacy: 'Your file stays in this browser. Only the approximate area is sent to the map services.',
@@ -53,9 +54,11 @@ export const en: Messages<typeof fr> = {
   exports: {
     title: 'Export',
     gpx: 'Annotated GPX track',
+    gpxShort: 'GPX track',
     report: 'Printable report',
+    reportShort: 'Report',
+    reportFailed: 'The report could not be created. Try again.',
     image: 'PNG image',
-    needTrek: 'Open a track to export it.',
     needScene: 'The image will be available once the 3D map is shown.',
     failed: 'The image could not be created. Wait for the map to finish loading, then try again.',
     wptName: '{n}. {level}',
@@ -74,6 +77,7 @@ export const en: Messages<typeof fr> = {
     mixed: 'Part of this route is outside the area covered by IGN. The terrain is coarser there and sections may be missing.',
     osmMissing: 'OpenStreetMap did not respond. Cables, ladders and bridges are not taken into account.',
     levelsTitle: 'Four levels of difficulty',
+    levelsClose: 'Close',
   },
   levels: { '0': 'Nothing detected', '1': 'Noticeable', '2': 'Difficult', '3': 'Very difficult', '4': 'Extreme' },
   levelHelp: {
@@ -183,7 +187,6 @@ export const en: Messages<typeof fr> = {
     noNetwork: 'No network',
     intro: 'Keeps the terrain, the IGN map and the photos of the hike on screen on this device. The OpenStreetMap base map is not saved.',
     insecure: 'Offline saving only works on an HTTPS address.',
-    needTrek: 'Open a track to be able to save it.',
     needNetwork: 'Go back online to save a hike.',
     save: 'Save this hike',
     replaces: 'It will replace the one already saved.',
@@ -223,7 +226,7 @@ export const en: Messages<typeof fr> = {
       },
       menu: {
         title: 'A menu for what you need less often',
-        text: 'Language, news, sources and limits are in the menu at the top of the page. The exports are now icons: point at them to read their names.',
+        text: 'Language, the meaning of the four levels of difficulty, news, sources and limits are in the menu at the top of the page.',
       },
       figures: {
         title: 'Route figures above the button',
@@ -240,6 +243,10 @@ export const en: Messages<typeof fr> = {
       info: {
         title: 'The calculation of each section at hand',
         text: 'In the list, each section has its own information icon: it explains the score without moving the map.',
+      },
+      actions: {
+        title: 'Each button next to what it is about',
+        text: '“Offline” is in “Your hike”, the PNG image on the map, the GPX track and the report under the list of sections.',
       },
       equipment: {
         title: 'Bridges, cables and ladders in 3D',
@@ -277,7 +284,7 @@ export const en: Messages<typeof fr> = {
   },
   menu: { open: 'Menu', close: 'Close the menu' },
   brand: {
-    tagline: 'Helps you prepare an outing. It does not guarantee your safety.',
+    caution: 'Helps you prepare an outing. It does not guarantee your safety.',
     language: 'Language',
     sources: 'Sources and limits',
     sourcesText: 'Terrain: IGN LiDAR HD and RGE ALTI in France, Terrain Tiles (Mapzen, AWS) elsewhere. Base maps: IGN and OpenStreetMap. Cables, ladders and bridges: OpenStreetMap contributors, ODbL licence.',
