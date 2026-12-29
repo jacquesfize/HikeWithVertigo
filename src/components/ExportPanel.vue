@@ -8,7 +8,7 @@ import { printReport } from '@/exports/report'
 import { useFormat } from '@/i18n/format'
 import { useSettings } from '@/stores/settings'
 import { useTrek } from '@/stores/trek'
-import AppIcon from './AppIcon.vue'
+import AppIcon, { type IconName } from './AppIcon.vue'
 import { creditText } from './credits'
 
 const store = useTrek()
@@ -48,24 +48,28 @@ const saveImage = () =>
     const image = await buildImage(name.value, creditText(t, settings.layer, store.analysis?.terrain))
     download(image, `${slug(name.value)}-vertigo.png`)
   })
+/** Only icons: the names are in the tooltips. */
+const buttons = computed<{ icon: IconName; label: string; disabled: boolean; run: () => void }[]>(() => [
+  { icon: 'gpx', label: t('exports.gpx'), disabled: !store.analysis, run: saveGpx },
+  { icon: 'print', label: t('exports.report'), disabled: !store.analysis || busy.value, run: () => run(printReport) },
+  { icon: 'image', label: t('exports.image'), disabled: !store.analysis || !canCapture.value || busy.value, run: saveImage },
+])
 </script>
 
 <template>
-  <section class="flex flex-col gap-1.5 sm:max-lg:flex-row sm:max-lg:flex-wrap" aria-labelledby="export-title">
+  <section class="relative flex gap-1.5 lg:flex-col" aria-labelledby="export-title">
     <h2 id="export-title" class="sr-only">{{ t('exports.title') }}</h2>
-    <button type="button" class="btn btn-plain export" :disabled="!store.analysis" aria-describedby="export-note" @click="saveGpx">
-      <AppIcon name="gpx" />{{ t('exports.gpx') }}
-    </button>
-    <button type="button" class="btn btn-plain export" :disabled="!store.analysis || busy" aria-describedby="export-note" @click="run(printReport)">
-      <AppIcon name="print" />{{ t('exports.report') }}
-    </button>
-    <button type="button" class="btn btn-plain export" :disabled="!store.analysis || !canCapture || busy" aria-describedby="export-note" @click="saveImage">
-      <AppIcon name="image" />{{ t('exports.image') }}
-    </button>
-    <p id="export-note" class="px-3 text-xs sm:max-lg:basis-full" role="status">{{ note }}</p>
+    <button
+      v-for="b in buttons" :key="b.icon" type="button" class="btn btn-plain export tip" :aria-label="b.label" :data-tip="b.label"
+      :disabled="b.disabled" aria-describedby="export-note" @click="b.run"
+    ><AppIcon :name="b.icon" /></button>
+    <p id="export-note" class="sr-only" role="status">{{ note }}</p>
+    <!-- A failure must be seen: it does not wait in a tooltip -->
+    <p v-if="failed" class="chip failed" aria-hidden="true">{{ t('exports.failed') }}</p>
   </section>
 </template>
 
 <style scoped>
-button.export { flex: 1 1 auto; justify-content: flex-start; min-height: 2.5rem; padding-inline: 0.75rem; font-size: 0.875rem; text-align: left; }
+.export { flex: 1 1 0; min-width: 2.75rem; padding: 0; }
+.failed { position: absolute; z-index: 20; top: calc(100% + 0.375rem); right: 0; width: min(18rem, 80vw); padding: 0.625rem 0.75rem; border-color: var(--color-level-3); font-size: 0.875rem; }
 </style>

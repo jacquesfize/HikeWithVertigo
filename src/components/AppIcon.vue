@@ -1,7 +1,7 @@
 <script lang="ts">
 const PATHS = {
   file: 'M6 3h8l5 5v13H6zM14 3v5h5M12.5 18v-6.5M9.5 14l3-3 3 3',
-  gpx: 'M5 19c4 0 3-7 7-7s3-7 7-7M5 19h.01M19 5h.01',
+  gpx: 'M3 21h11a3.5 3.5 0 0 0 0-7H6M16.5 11c-3-3-4.5-4.5-4.5-6a4.5 4 0 0 1 9 0c0 1.5-1.5 3-4.5 6zM16.5 5h.01',
   print: 'M7 9V3h10v6M7 17H4V9h16v8h-3M7 14h10v7H7z',
   image: 'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M15.5 9h.01',
   previous: 'M15 5l-7 7 7 7',
@@ -12,6 +12,13 @@ const PATHS = {
   whole: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5',
   offline: 'M12 3v12M7 10l5 5 5-5M4 20h16',
   noNetwork: 'M3 3l18 18M5 12a10 10 0 0 1 4-2.4M2 8.5A15 15 0 0 1 6 6M12.5 5a15 15 0 0 1 9.5 3.5M15 10.2a10 10 0 0 1 4 1.8M8.5 15.5a5 5 0 0 1 7 0M12 19.5h.01',
+  distance: 'M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4',
+  ascent: 'M5 19L19 5M9 5h10v10',
+  descent: 'M5 5l14 14M19 9v10H9',
+  altitude: 'M2 19L9 6l4.5 8L16 10l6 9z',
+  exposed: 'M12 4l9.5 16h-19zM12 10v4.5M12 17.2h.01',
+  walk: 'M13.5 5.4a1.3 1.3 0 1 0 0-2.6 1.3 1.3 0 0 0 0 2.6zM12.5 8.5L10.5 14l3.5 2.5V21M10.5 14L8 21M12.5 8.5L8.5 10 7 13M12.5 8.5l2.5 3.5 3 1',
+  menu: 'M4 6h16M4 12h16M4 18h16',
   close: 'M6 6l12 12M18 6L6 18',
 }
 export type IconName = keyof typeof PATHS

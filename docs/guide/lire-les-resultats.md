@@ -11,45 +11,51 @@
 
 Plus le niveau est élevé, plus le trait est large sur la carte. Un trait fin bleu-vert signifie que **rien n’a été détecté**, pas qu’il n’y a pas de danger.
 
-Le cadre **Le parcours** résume la distance, la montée, la longueur des passages exposés et le passage le plus difficile. Un message y apparaît si le relief est moins précis ou si OpenStreetMap n’a pas répondu.
+Le cadre **Votre randonnée** résume le parcours sur une ligne, un symbole devant chaque chiffre : distance (double flèche), montée et descente (flèches), altitude la plus haute (montagne), longueur des passages exposés (triangle). Sur ordinateur, survolez un chiffre pour lire son nom ; l’altitude la plus basse et la part de passages exposés s’y ajoutent. Un message y apparaît si le relief est moins précis ou si OpenStreetMap n’a pas répondu.
 
 ## La carte 3D
 
-![Carte 3D de la Dent de Crolles : le sentier coloré selon le niveau, au bord d’une falaise](../images/carte.webp)
+![Carte 3D de la Dent de Crolles : le sentier coloré selon le niveau, avec les critères du passage choisi et le profil en bas](../images/carte.webp)
 
 - Faites glisser la carte pour tourner autour, utilisez la molette ou deux doigts pour zoomer.
-- Cliquez sur un passage coloré pour le choisir. L’aperçu, le profil et la liste le suivent.
+- Cliquez sur un passage coloré pour le choisir. La carte s’en approche, le profil et la liste le suivent.
 - De petites formes en 3D, surmontées d’une icône, montrent les équipements indiqués dans OpenStreetMap : via ferrata, échelle, câble, aménagements pour les mains, pont ou passerelle, pont de route ou de piste. Ce sont des symboles : ni leur taille ni leur forme ne sont celles de l’équipement réel. Survolez une icône, ou touchez-la, pour lire son nom.
-- Le bouton en haut à droite de la carte montre de nouveau tout le parcours.
+- Les flèches en haut de la carte font défiler les passages. Le bouton en haut à droite montre de nouveau tout le parcours.
 - Choisissez le fond : **Plan IGN**, **Photo** ou **OpenStreetMap**. La photo aide à voir les arbres et les rochers.
 
-## L’aperçu d’un passage
+### Les difficultés écrites sur la carte
 
-![Aperçu 3D d’un passage vu de loin, avec les flèches pour changer de passage](../images/apercu.webp)
+Chaque passage difficile porte une étiquette avec son numéro et son niveau. Les plus difficiles à l’écran affichent aussi leur critère principal : hauteur du vide, pente, crête, descente ou équipement. Pour les autres, survolez l’étiquette. Le passage choisi montre tous ses critères, avec sa position, sa longueur et son altitude. Gauche et droite s’entendent dans le sens de la trace.
 
-Les flèches font défiler les passages. La vue s’ouvre toujours **De loin**.
+Vus de loin, les passages voisins partagent une étiquette, par exemple « 4 à 8 », avec le niveau du plus difficile. Cliquez dessus, ou touchez-la : la carte s’approche et les sépare. L’étiquette d’un passage caché par une montagne ne s’affiche pas.
 
-**À pied** montre le passage à hauteur des yeux. Comme cette vue peut être désagréable, l’application prévient avant de l’ouvrir la première fois. Vous pouvez avancer avec le bouton de lecture ou le curseur, et revenir à **De loin** à tout moment.
+### Le profil altimétrique
 
-![Vue à hauteur des yeux : le sentier longe une pente raide sous une falaise](../images/a-pied.webp)
+Il est posé en bas de la carte. Ses numéros sont ceux des étiquettes et de la liste. Survolez-le pour situer un point sur le relief, cliquez sur un passage pour le choisir. La flèche à droite du profil le masque pour laisser plus de place à la carte.
 
-Les équipements apparaissent aussi dans l’aperçu. **À pied**, ils sont dessinés à côté du sentier, sauf les ponts : leur position exacte n’est pas connue.
+## À pied
+
+**À pied**, en haut de la carte, montre le passage choisi à hauteur des yeux. Comme cette vue peut être désagréable, l’application prévient avant de l’ouvrir la première fois. Vous pouvez avancer avec le bouton de lecture ou le curseur, et **revenir à la carte** à tout moment.
+
+![Vue à hauteur des yeux : le sentier longe une pente raide sous une falaise](../images/a-pied.webp)
+
+Les équipements y sont dessinés à côté du sentier, sauf les ponts : leur position exacte n’est pas connue.
 
 Le relief ne contient pas les ponts : l’application y fait passer la trace en ligne droite, d’une rive à l’autre.
 
 La bande colorée marque la trace. Elle n’indique pas la largeur du sentier.
 
-## Le profil et la liste
+## La liste des passages
 
-![Profil altimétrique avec les passages colorés et numérotés, et liste des passages avec leur niveau et leur raison](../images/detail.webp)
+![Liste des passages avec leur niveau et leur raison](../images/detail.webp)
 
-Les numéros du profil sont ceux de la liste. Chaque passage indique sa position, sa longueur et la raison du signalement. Gauche et droite s’entendent dans le sens de la trace.
+Chaque passage indique sa position, sa longueur et la raison du signalement.
 
-Sur téléphone, toucher un passage dans la liste ou sur le profil amène à son aperçu 3D.
+Sur téléphone, toucher un passage dans la liste ramène à la carte 3D.
 
 ### Les équipements
 
-Sous le profil, une liste donne la position de chaque équipement indiqué dans OpenStreetMap, **même en dehors des passages difficiles**. Survolez un élément pour le situer sur la carte et le profil, cliquez dessus pour que la carte s’en approche.
+Sous les passages, une liste donne la position de chaque équipement indiqué dans OpenStreetMap, **même en dehors des passages difficiles**. Survolez un élément pour le situer sur la carte et le profil, cliquez dessus pour que la carte s’en approche.
 
 Cette liste ne dépend pas de vos réglages. Elle peut être incomplète : un câble ou une passerelle absents d’OpenStreetMap n’y figurent pas. Les ponts de route ou de piste sont montrés, mais ne comptent pas dans la note. Les caillebotis posés au sol ne sont pas montrés.
 

@@ -3,6 +3,7 @@ import { cropBounds, longestSide, padBounds } from '@/core/geo'
 import type { Bounds, HeightGrid, LonLat, MapLayer } from '@/core/types'
 import { elevation } from '@/services/terrain'
 import { loadMapImage } from '@/services/tiles'
+import type { Area } from './areas'
 import { createJobs } from './jobs'
 import type { Stage } from './stage'
 import { createTerrain, type HeightAt, type Terrain } from './terrain'
@@ -79,6 +80,8 @@ export interface DetailBase {
   layer: MapLayer
   /** Metres per pixel of its image. */
   resolution: number
+  /** Area around the selected section: a hike saved for offline use holds exactly this one up close. */
+  saved: Area | null
 }
 
 /** Loads and shows the square. `getBase` answers null while the overview is not ready. */
@@ -103,16 +106,23 @@ export function createDetail(
   function load() {
     const overview = getBase()
     if (!overview) return
-    const { terrain: base, origin, layer, resolution } = overview
+    const { terrain: base, resolution, saved } = overview
     const look = lookPoint(camera, target, heightAt)
     const pixels = stage.size.height * stage.renderer.getPixelRatio()
     if (screenResolution(camera, look.distance, pixels) > resolution * 0.7) return
     const bounds = detailBounds(look, camera.aspect, base.bounds)
     const known = pending ?? shown?.terrain.bounds
     if (known && stillFits(known, bounds)) return
+    const inSaved = saved && look.x > saved.bounds.minX && look.x < saved.bounds.maxX && look.y > saved.bounds.minY && look.y < saved.bounds.maxY
+    open({ bounds, cell: longestSide(bounds) / SIDE }, overview, () => {
+      if (!inSaved || (shown && stillFits(shown.terrain.bounds, saved.bounds))) return
+      open(saved, overview, () => {})
+    })
+  }
+
+  function open({ bounds, cell }: Area, { terrain: base, origin, layer }: DetailBase, onError: () => void) {
     pending = bounds
     void jobs.run('detail', async (signal) => {
-      const cell = longestSide(bounds) / SIDE
       const [grid, image] = await Promise.all([
         elevation.grid(bounds, origin, cell, signal),
         loadMapImage(layer, bounds, origin, signal, true),
@@ -130,7 +140,10 @@ export function createDetail(
       base.setHole(padBounds(bounds, -1.5 * cell))
       scene.add(terrain.object)
       onLoad(cell)
-    }, () => { pending = null })
+    }, () => {
+      pending = null
+      onError()
+    })
   }
 
   return {

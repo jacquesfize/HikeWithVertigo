@@ -7,6 +7,7 @@ import { useOffline } from '@/stores/offline'
 import { useTrek } from '@/stores/trek'
 import AppIcon from './AppIcon.vue'
 import BasePanel from './BasePanel.vue'
+import RouteSummary from './RouteSummary.vue'
 
 const MAX_BYTES = 25 * 1024 * 1024
 const STEPS: AnalysisStep[] = ['terrain', 'osm', 'metrics']
@@ -82,6 +83,8 @@ function example() {
         <p v-if="store.analysis" class="mt-1">{{ t('upload.previousKept') }}</p>
       </div>
     </template>
+    <RouteSummary v-if="store.status !== 'loading'" />
+
     <input ref="input" type="file" accept=".gpx,application/gpx+xml" hidden :aria-label="t('upload.choose')" @change="onPick" />
 
     <p v-if="!store.analysis" class="mt-auto pt-1 text-xs text-ink-soft">{{ t('upload.privacy') }}</p>

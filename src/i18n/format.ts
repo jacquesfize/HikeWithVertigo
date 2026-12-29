@@ -52,5 +52,22 @@ export function useFormat() {
     }
   }
 
-  return { t, locale, metres, length, km, place, degrees, percent, plain, level, reason }
+  /** The same in a few words, for the map. */
+  function criterion(r: Reason, withSide = false): string {
+    const side = withSide ? ` ${t(`side.${r.side ?? 'changing'}`)}` : ''
+    switch (r.factor) {
+      case 'drop':
+        return t('criterion.drop', { value: metres(r.value) }) + side
+      case 'slope':
+        return t('criterion.slope', { value: degrees(r.value) }) + side
+      case 'ridge':
+        return t('criterion.ridge', { value: metres(r.value) })
+      case 'descent':
+        return t('criterion.descent', { value: degrees(r.value) })
+      case 'equipment':
+        return r.equipment?.length ? r.equipment.map((e) => t(`equipment.${e}`)).join(', ') : t('criterion.grade')
+    }
+  }
+
+  return { t, locale, metres, length, km, place, degrees, percent, plain, level, reason, criterion }
 }

@@ -51,7 +51,7 @@ Récupérez la nouvelle version du code, puis relancez la même commande :
 docker compose -f compose.prod.yaml up -d --build
 ```
 
-Un navigateur qui a déjà ouvert l’application garde l’ancienne version jusqu’à la fermeture de toutes ses pages. Il utilise la nouvelle à l’ouverture suivante, et une fenêtre présente alors une fois ce qui a changé. Le bouton **Nouveautés**, en haut de la page, permet de la relire.
+Un navigateur qui a déjà ouvert l’application garde l’ancienne version jusqu’à la fermeture de toutes ses pages. Il utilise la nouvelle à l’ouverture suivante, et une fenêtre présente alors une fois ce qui a changé. **Nouveautés**, dans le menu en haut de la page, permet de la relire.
 
 ![Fenêtre « L’application a été mise à jour », avec la liste des nouveautés](../images/nouveautes.webp){ .medium }
 

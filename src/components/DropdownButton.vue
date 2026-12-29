@@ -17,6 +17,12 @@ function close() {
   open.value = false
   button.value?.focus()
 }
+/** Closes this panel only, not the dialog it may be in. */
+function onEscape(e: KeyboardEvent) {
+  if (!open.value) return
+  e.preventDefault()
+  close()
+}
 const closeOutside = (e: Event) => {
   if (!root.value?.contains(e.target as Node)) open.value = false
 }
@@ -31,7 +37,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div ref="root" class="sm:relative" @keydown.esc="open && close()">
+  <div ref="root" class="sm:relative" @keydown.esc="onEscape">
     <button ref="button" type="button" class="btn btn-plain text-sm" :aria-expanded="open" :aria-controls="id" @click="open = !open">
       <slot name="label">{{ label }}</slot>
       <AppIcon name="down" class="-mr-1.5" :class="{ 'rotate-180': open }" />

@@ -4,10 +4,9 @@ import { useI18n } from 'vue-i18n'
 import BrandPanel from '@/components/BrandPanel.vue'
 import DetailPanel from '@/components/DetailPanel.vue'
 import ExportPanel from '@/components/ExportPanel.vue'
+import LevelsPanel from '@/components/LevelsPanel.vue'
 import OverviewPanel from '@/components/OverviewPanel.vue'
-import PreviewPanel from '@/components/PreviewPanel.vue'
 import SettingsPanel from '@/components/SettingsPanel.vue'
-import StatsPanel from '@/components/StatsPanel.vue'
 import UploadPanel from '@/components/UploadPanel.vue'
 import { reportImages } from '@/exports/report'
 import PrintReport from '@/exports/PrintReport.vue'
@@ -46,12 +45,11 @@ onBeforeUnmount(() => {
     <BrandPanel class="brand" />
     <main class="contents">
       <UploadPanel class="upload" />
-      <StatsPanel class="stats" :class="{ later: !store.analysis }" />
       <SettingsPanel class="settings" />
-      <OverviewPanel class="map" />
-      <PreviewPanel id="preview" class="preview" />
-      <DetailPanel class="detail" />
-      <ExportPanel class="export" :class="{ later: !store.analysis }" />
+      <OverviewPanel id="map" class="map" />
+      <DetailPanel class="detail" :class="{ tall: store.analysis }" />
+      <LevelsPanel v-if="!store.analysis" class="levels" />
+      <ExportPanel class="export" />
     </main>
   </div>
   <p class="sr-only" role="status" aria-live="polite">{{ announcement }}</p>
@@ -68,28 +66,27 @@ onBeforeUnmount(() => {
   margin-inline: auto;
   padding: var(--gap);
 }
-/* Stacked panels: the summary follows the file, but before that it only explains the levels. */
-.later { order: 1; }
-.preview { scroll-margin-block: var(--gap); }
+#map { scroll-margin-block: var(--gap); }
 /* Same width in components/reveal.ts */
 @media (width >= 64rem) {
   .layout {
-    /* Three visual columns; the last one is split so that export sits beside the settings. */
-    grid-template-columns: 22% calc(39% - var(--gap)) minmax(0, 1fr) clamp(10.5rem, 14vw, 14rem);
-    grid-template-rows: auto auto minmax(26rem, 1fr) auto;
+    /* The map takes all the room beside one narrow column of facts. */
+    grid-template-columns: clamp(19rem, 22%, 24rem) minmax(0, 1fr) auto;
+    grid-template-rows: auto auto auto minmax(20rem, 1fr);
     grid-template-areas:
-      'brand brand brand brand'
-      'upload settings settings export'
-      'stats map preview preview'
-      'detail detail detail detail';
+      'brand brand brand'
+      'upload settings export'
+      'levels map map'
+      'detail map map';
     min-height: 100dvh;
   }
   .upload { grid-area: upload; }
   .settings { grid-area: settings; }
   .map { grid-area: map; }
-  .preview { grid-area: preview; }
   .detail { grid-area: detail; }
-  .stats { grid-area: stats; }
+  .levels { grid-area: levels; }
+  /* The levels leave their place to the list once a track is open. */
+  .tall { grid-row-start: levels; }
   .export { grid-area: export; }
   .brand { grid-area: brand; }
 }

@@ -1,10 +1,10 @@
-import { Vector3 } from 'three'
+import { Box3, Vector3 } from 'three'
 import { longestSide } from '@/core/geo'
 import type { MapLayer, OverviewScene, SceneCallbacks, ScoredTrek, Section, TrekAnalysis } from '@/core/types'
 import { elevation } from '@/services/terrain'
 import { loadMapImage } from '@/services/tiles'
-import { overviewArea } from './areas'
-import { createOrbit, dropDirection, frameView, headingAt, toWorld, type View } from './camera'
+import { overviewArea, sectionArea } from './areas'
+import { createOrbit, dropDirection, frameView, headingAt, isClear, toWorld, type View } from './camera'
 import { createDetail } from './detail'
 import { createEquipment, watchIcons, type EquipmentModels } from './equipment'
 import { createJobs } from './jobs'
@@ -22,7 +22,7 @@ export function createOverviewScene(host: HTMLElement, callbacks: SceneCallbacks
   if (!stage) {
     queueMicrotask(() => callbacks.onError?.('webgl'))
     return {
-      setTrek: async () => {}, setLevels() {}, setLayer: async () => {}, select() {}, visit() {}, hover() {},
+      setTrek: async () => {}, setLevels() {}, setLayer: async () => {}, select() {}, visit() {}, hover() {}, setInsets() {},
       capture: async () => new Blob([], { type: 'image/png' }), dispose() {},
     }
   }
@@ -52,7 +52,7 @@ export function createOverviewScene(host: HTMLElement, callbacks: SceneCallbacks
   const coarse: HeightAt = (x, y) => terrain?.heightAt(x, y) ?? NaN
   const detail = createDetail(
     stage, orbit.controls.target, coarse,
-    () => (trek && terrain && mapResolution < Infinity ? { terrain, origin: trek.origin, layer, resolution: mapResolution } : null),
+    () => (trek && terrain && mapResolution < Infinity ? { terrain, origin: trek.origin, layer, resolution: mapResolution, saved: selected && sectionArea(trek, selected) } : null),
     (cell) => layTrail(Math.max(2, cell)),
   )
   const ground = detail.heightAt
@@ -97,15 +97,28 @@ export function createOverviewScene(host: HTMLElement, callbacks: SceneCallbacks
     return frameView(camera, {
       points,
       target: toWorld((b.minX + b.maxX) / 2, (b.minY + b.maxY) / 2, (low + high) / 2),
-      from: { x: 0, y: -1 }, elevation: 48, minDistance: 300, heightAt: () => NaN, margin: 1.2,
+      from: { x: 0, y: -1 }, elevation: 48, minDistance: 300, heightAt: () => NaN, margin: 1.2, free: stage!.free,
     })
   }
 
   function sectionView(section: Section): View {
-    const points = trail!.points.slice(section.start, section.end + 1)
-    const target = points.reduce((sum, p) => sum.add(p), new Vector3()).divideScalar(points.length)
+    const out = dropDirection(trek!, section, ground)
+    const peak = trail!.points[section.peak]!
+    // Include the ground below the edge, so the void is in the picture; not all of a high
+    // cliff, or the path would become tiny.
+    const below = [20, 45, 70].map((d) => {
+      const [x, y] = [peak.x + out.x * d, -peak.z + out.y * d]
+      const h = ground(x, y)
+      return toWorld(x, y, Number.isNaN(h) ? peak.y : Math.max(h, peak.y - 70))
+    })
+    const target = peak.clone()
+    target.y -= Math.min(Math.max((peak.y - below[1]!.y) / 2, 0), 35)
+    // A quarter view shows depth better than facing the slope straight on.
+    const turn = (25 * Math.PI) / 180
     return frameView(camera, {
-      points, target, from: dropDirection(trek!, section, ground), elevation: 34, minDistance: 550, heightAt: ground, margin: 1.5,
+      points: [...trail!.points.slice(section.start, section.end + 1), ...below], target,
+      from: { x: out.x * Math.cos(turn) - out.y * Math.sin(turn), y: out.x * Math.sin(turn) + out.y * Math.cos(turn) },
+      elevation: 24, minDistance: 260, heightAt: ground, margin: 1.2, free: stage!.free,
     })
   }
 
@@ -118,7 +131,18 @@ export function createOverviewScene(host: HTMLElement, callbacks: SceneCallbacks
     const from = { x: h.y * lower - h.x * 0.6, y: -h.x * lower - h.y * 0.6 }
     const target = trail!.points[index]!.clone()
     target.y += 4
-    return frameView(camera, { points: [target], target, from, elevation: 25, minDistance: 110, heightAt: ground })
+    return frameView(camera, { points: [target], target, from, elevation: 25, minDistance: 110, heightAt: ground, free: stage!.free })
+  }
+
+  /** A stretch of trail seen from a given side, high enough for its sections to stand apart. */
+  function stretchView(from: number, to: number, side: { x: number; y: number }): View {
+    const points = trail!.points.slice(from, to + 1)
+    const target = new Box3().setFromPoints(points).getCenter(new Vector3())
+    const length = Math.hypot(side.x, side.y)
+    return frameView(camera, {
+      points, target, from: length > 1 ? { x: side.x / length, y: side.y / length } : { x: 0, y: -1 },
+      elevation: 46, minDistance: 260, heightAt: ground, margin: 1.5, free: stage!.free,
+    })
   }
 
   function showSelection(animate: boolean) {
@@ -151,6 +175,28 @@ export function createOverviewScene(host: HTMLElement, callbacks: SceneCallbacks
       stage!.setRelief(null)
       callbacks.onError?.('tiles')
     })
+  }
+
+  /** Tells where the trail and the hardest point of each section stand on screen. */
+  function reportSpots() {
+    if (!trail || scored?.levels.length !== trail.points.length) return callbacks.onSpots?.([], [])
+    const { points } = trail
+    camera.updateMatrixWorld()
+    const p = new Vector3()
+    const project = (point: Vector3) => {
+      p.copy(point).project(camera)
+      return {
+        x: ((p.x + 1) / 2) * stage!.size.width, y: ((1 - p.y) / 2) * stage!.size.height,
+        seen: Math.abs(p.x) <= 1 && Math.abs(p.y) <= 1 && Math.abs(p.z) <= 1,
+      }
+    }
+    const spots = scored.sections.map(({ id, peak }) => {
+      const { x, y, seen } = project(points[peak]!)
+      return { id, x, y, visible: seen && isClear({ target: points[peak]!, position: camera.position }, ground) }
+    })
+    // Enough to know what a label would hide, even on a very long trail
+    const step = Math.max(1, Math.ceil(points.length / 400))
+    callbacks.onSpots?.(spots, points.filter((_, i) => i % step === 0).map(project).filter((q) => q.seen))
   }
 
   // Picking
@@ -186,6 +232,7 @@ export function createOverviewScene(host: HTMLElement, callbacks: SceneCallbacks
     const moving = orbit.update(dt)
     equipment?.update()
     icons.refresh()
+    reportSpots()
     return moving
   }
   stage.onResize = () => {
@@ -258,16 +305,19 @@ export function createOverviewScene(host: HTMLElement, callbacks: SceneCallbacks
       else showSelection(true)
       stage.invalidate()
     },
-    visit(index) {
+    visit(from, to) {
       if (!trail) return
       visiting = true
-      orbit.show(() => pointView(index), true)
+      // Kept from the current view, so that the person does not lose their bearings
+      const side = { x: camera.position.x - orbit.controls.target.x, y: orbit.controls.target.z - camera.position.z }
+      orbit.show(() => (from === to ? pointView(from) : stretchView(from, to, side)), true)
     },
     hover(index) {
       hovered = index
       placeDot()
       stage.invalidate()
     },
+    setInsets: (top, bottom) => stage.setInsets(top, bottom),
     capture: () => stage.capture(),
     dispose() {
       jobs.cancelAll()

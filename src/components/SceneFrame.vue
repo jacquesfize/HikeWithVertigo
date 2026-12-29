@@ -19,7 +19,7 @@ const sources = computed(() => credits(settings.layer, store.analysis?.terrain))
 </script>
 
 <template>
-  <BasePanel class="flex overflow-hidden" :class="empty ? 'min-h-56 sm:min-h-72' : 'min-h-104'" :aria-label="title">
+  <BasePanel class="flex overflow-hidden" :class="empty ? 'min-h-56 sm:min-h-72' : 'min-h-[clamp(26rem,82svh,48rem)] lg:min-h-144'" :aria-label="title">
     <div class="relative grow overflow-hidden">
       <!-- The 3D scene adds its canvas to this slot. -->
       <slot name="host" />

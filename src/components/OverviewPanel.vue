@@ -1,15 +1,18 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
-import type { EquipmentTip as Tip, Level, MapLayer, OverviewScene, TrekAnalysis } from '@/core/types'
+import { computed, nextTick, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
+import type { EquipmentTip as Tip, Level, MapLayer, OverviewScene, Spot, TrekAnalysis } from '@/core/types'
 import { setCapture } from '@/exports/captures'
 import { useFormat } from '@/i18n/format'
 import { useSettings } from '@/stores/settings'
 import { useTrek } from '@/stores/trek'
 import AppIcon from './AppIcon.vue'
+import ElevationProfile from './ElevationProfile.vue'
 import EquipmentTip from './EquipmentTip.vue'
 import LevelMark from './LevelMark.vue'
 import SceneFrame, { type SceneError } from './SceneFrame.vue'
 import SegmentedControl from './SegmentedControl.vue'
+import SpotLabels from './SpotLabels.vue'
+import WalkView from './WalkView.vue'
 
 const LEGEND: Level[] = [4, 3, 2, 1]
 const store = useTrek()
@@ -23,12 +26,50 @@ const shown = shallowRef<TrekAnalysis | null>(null)
 const loading = ref(false)
 const tip = shallowRef<Tip | null>(null)
 const error = ref<SceneError | null>(null)
+const spots = shallowRef<{ sections: Spot[]; trail: { x: number; y: number }[] }>({ sections: [], trail: [] })
+const showProfile = ref(true)
+/** The eye-level view opens on request only, after a warning shown once per visit. */
+const walk = ref<'closed' | 'asking' | 'open'>('closed')
+let warned = false
+const walkButton = ref<HTMLButtonElement | null>(null)
+/** Panels lying over the map: the view is centred in what they leave free. */
+const head = ref<HTMLElement | null>(null)
+const foot = ref<HTMLElement | null>(null)
+const free = shallowRef({ left: 8, top: 60, right: 300, bottom: 300 })
 let gone = false
 let picked = false
 
 const layers = computed(() =>
   (['ign', 'photo', 'osm'] as MapLayer[]).map((value) => ({ value, label: t(`map.layer.${value}`) })),
 )
+
+const index = computed(() => store.sections.findIndex((s) => s.id === store.selected?.id))
+
+function measure() {
+  if (!host.value) return
+  const { clientWidth: width, clientHeight: height } = host.value
+  // Layout sizes: they do not move with the page
+  const top = head.value ? head.value.offsetTop + head.value.offsetHeight : 0
+  const bottom = foot.value ? height - foot.value.offsetTop : 0
+  free.value = { left: 8, top: top + 6, right: width - 8, bottom: height - bottom - 6 }
+  scene.value?.setInsets(top, bottom)
+}
+const observer = new ResizeObserver(measure)
+watch([host, head, foot], (elements) => {
+  observer.disconnect()
+  for (const e of elements) if (e) observer.observe(e)
+}, { flush: 'post' })
+
+const openWalk = () => { walk.value = warned ? 'open' : 'asking' }
+function startWalk() {
+  warned = true
+  walk.value = 'open'
+}
+async function closeWalk() {
+  walk.value = 'closed'
+  await nextTick()
+  walkButton.value?.focus({ preventScroll: true })
+}
 
 async function create() {
   const { createOverviewScene } = await import('@/three/overview')
@@ -38,8 +79,10 @@ async function create() {
     onLoading: (l) => (loading.value = l),
     onError: (kind) => (error.value = kind),
     onEquipment: (e) => (tip.value = e),
+    onSpots: (sections, trail) => (spots.value = { sections, trail }),
   })
   scene.value = created
+  measure()
   await created.setLayer(settings.layer)
 }
 
@@ -73,7 +116,9 @@ watch(() => store.picks, () => {
   scene.value?.select(store.selected)
 })
 watch(() => store.selected?.id, () => { if (shown.value && picked) scene.value?.select(store.selected) })
-watch(() => store.visited, (place) => { if (shown.value && place) scene.value?.visit(place.index) })
+// Another section always opens from afar: nobody lands on a ledge unasked.
+watch([() => store.analysis, () => store.selected?.id], () => { walk.value = 'closed' })
+watch(() => store.visited, (place) => { if (shown.value && place) scene.value?.visit(place.from, place.to) })
 watch(() => store.hovered, (i) => { if (shown.value) scene.value?.hover(i) })
 watch(() => settings.layer, (layer) => {
   if (error.value === 'tiles') error.value = null
@@ -81,6 +126,7 @@ watch(() => settings.layer, (layer) => {
 })
 onBeforeUnmount(() => {
   gone = true
+  observer.disconnect()
   setCapture('map', null)
   scene.value?.dispose()
 })
@@ -94,22 +140,56 @@ onBeforeUnmount(() => {
       <p class="mt-3 max-w-[40ch] font-medium">{{ t('map.emptyText') }}</p>
     </template>
 
-    <div class="absolute inset-x-2.5 top-2.5 flex items-start justify-between gap-2">
+    <SpotLabels :spots="spots.sections" :trail="spots.trail" :area="free" />
+
+    <div ref="head" class="pointer-events-none absolute inset-x-2.5 top-2.5 flex flex-wrap items-start gap-2 *:pointer-events-auto">
       <SegmentedControl v-model="settings.layer" class="layers chip text-sm" :legend="t('map.layers')" :options="layers" />
+      <div v-if="store.sections.length" class="chip order-last flex items-center sm:order-none">
+        <button type="button" class="btn btn-round" :disabled="store.sections.length < 2" :aria-label="t('passage.previous')" @click="store.selectNext(-1)"><AppIcon name="previous" /></button>
+        <p class="px-1 text-center text-sm font-bold" aria-live="polite">
+          {{ store.selected ? t('passage.current', { n: index + 1, total: store.sections.length }) : t('passage.count', { n: store.sections.length }, store.sections.length) }}
+        </p>
+        <button type="button" class="btn btn-round" :disabled="store.sections.length < 2" :aria-label="t('passage.next')" @click="store.selectNext(1)"><AppIcon name="next" /></button>
+        <button v-if="store.selected" ref="walkButton" type="button" class="walk btn-text" @click="openWalk"><AppIcon name="walk" /><span>{{ t('walk.open') }}</span></button>
+      </div>
       <button
-        v-if="store.selected || store.visited" type="button" class="btn btn-round chip" :aria-label="t('map.whole')" :title="t('map.whole')"
+        v-if="store.selected || store.visited" type="button" class="btn btn-round chip ml-auto" :aria-label="t('map.whole')" :title="t('map.whole')"
         @click="store.select(null)"
       ><AppIcon name="whole" /></button>
     </div>
-    <ul class="chip absolute bottom-2.5 left-2.5 flex flex-col gap-0.5 rounded-md px-3 py-2 text-xs font-semibold" :aria-label="t('map.legend')">
-      <li v-for="l in LEGEND" :key="l" class="flex items-center gap-2"><LevelMark :level="l" />{{ level(l) }}</li>
-    </ul>
+
+    <div v-if="store.analysis && store.scored" ref="foot" class="chip absolute inset-x-2.5 bottom-7 px-2 pb-1" data-testid="map-profile">
+      <div class="flex items-center gap-2">
+        <ul class="flex grow flex-wrap gap-x-3 pl-1 text-xs font-semibold max-sm:gap-x-2 max-sm:text-[0.6875rem]" :aria-label="t('map.legend')">
+          <li v-for="l in LEGEND" :key="l" class="flex items-center gap-1"><LevelMark :level="l" />{{ level(l) }}</li>
+        </ul>
+        <button
+          type="button" class="btn btn-round" :aria-expanded="showProfile" :aria-label="showProfile ? t('map.hideProfile') : t('map.showProfile')"
+          :title="showProfile ? t('map.hideProfile') : t('map.showProfile')" @click="showProfile = !showProfile"
+        ><AppIcon name="down" :class="{ 'rotate-180': !showProfile }" /></button>
+      </div>
+      <ElevationProfile
+        v-if="showProfile" class="h-32 lg:h-38" :trek="store.analysis" :scored="store.scored" :selected-id="store.selected?.id" :hovered="store.hovered"
+        @select="store.select" @hover="store.hovered = $event"
+      />
+    </div>
+
+    <div v-if="walk === 'asking'" class="chip absolute top-1/2 left-1/2 z-10 w-[min(24rem,calc(100%-1.5rem))] -translate-1/2 p-5" role="group" aria-labelledby="walk-title">
+      <h3 id="walk-title" class="font-bold">{{ t('walk.noticeTitle') }}</h3>
+      <p class="mt-1 mb-4 text-sm">{{ t('walk.noticeText') }}</p>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" class="btn btn-main" @click="startWalk"><AppIcon name="walk" />{{ t('walk.noticeStart') }}</button>
+        <button type="button" class="btn btn-text" @click="closeWalk">{{ t('walk.noticeStay') }}</button>
+      </div>
+    </div>
+    <WalkView v-if="walk === 'open'" @close="closeWalk" />
     <EquipmentTip v-if="tip" :tip="tip" />
   </SceneFrame>
 </template>
 
 <style scoped>
 .layers { white-space: nowrap; }
+.walk { display: flex; align-items: center; gap: 0.25rem; min-height: 2.5rem; padding-inline: 0.5rem 0.75rem; border-left: 1px solid var(--color-line); font-size: 0.875rem; font-weight: 700; }
 @media (width < 26rem) {
   .layers { font-size: 0.8125rem; }
   .layers :deep(span) { padding-inline: 0.625rem; }
