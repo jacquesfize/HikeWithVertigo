@@ -61,7 +61,7 @@ Cette liste ne dépend pas de vos réglages. Elle peut être incomplète : un c�
 
 ## Le détail du calcul
 
-Choisissez un passage, puis cliquez sur **Voir le calcul**.
+Dans la liste, cliquez sur l’icône d’information, en haut à droite d’un passage.
 
 ![Fenêtre du calcul : pour chacun des cinq critères, la mesure, l’intensité, le réglage et les points, puis la note sur 100](../images/calcul.webp)
 

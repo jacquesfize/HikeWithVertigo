@@ -139,7 +139,8 @@ export const fr = {
   },
   calc: {
     open: 'Voir le calcul',
-    title: 'Comment ce passage est noté',
+    openSection: 'Voir le calcul du passage {n}',
+    title: 'Comment le passage {n} est noté',
     titleNone: 'Comment ce parcours est noté',
     where: 'Mesures au km {km}, là où la note du passage est la plus haute.',
     whereNone: 'Mesures au km {km}, là où la note du parcours est la plus haute.',
@@ -233,6 +234,10 @@ export const fr = {
         title: 'Les équipements pointés sur le profil',
         text: 'Ponts, câbles et échelles sont dans des repères dont la pointe touche la courbe, à l’endroit où vous les croisez. Touchez un repère pour que la carte s’en approche.',
       },
+      info: {
+        title: 'Le calcul de chaque passage à portée de main',
+        text: 'Dans la liste, chaque passage a son icône d’information\u00a0: elle explique sa note sans déplacer la carte.',
+      },
       equipment: {
         title: 'Ponts, câbles et échelles en 3D',
         text: 'Les équipements indiqués dans OpenStreetMap apparaissent en relief sur la carte et l’aperçu, ainsi que sur le profil et dans le rapport. Passez la souris sur une icône pour lire son nom.',
@@ -259,7 +264,7 @@ export const fr = {
       },
       calculation: {
         title: 'Le calcul de la difficulté',
-        text: '«\u00a0Voir le calcul\u00a0» montre les mesures, vos réglages et les points qui donnent la note d’un passage.',
+        text: 'Dans la liste, l’icône d’information d’un passage montre les mesures, vos réglages et les points qui donnent sa note.',
       },
       zoom: {
         title: 'Une carte plus nette de près',

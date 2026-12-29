@@ -162,7 +162,7 @@ note = 100 × (1 − (1 − part 1) × (1 − part 2) × … × (1 − part 5))
 
 Le critère le plus fort compte entièrement. Chacun des suivants prend sa part de ce qui reste jusqu’à 100. La note monte donc avec chaque critère, sans pouvoir dépasser 100.
 
-La fenêtre **Voir le calcul** présente ce même calcul sous forme de points qui s’additionnent, arrondis à l’unité inférieure.
+La fenêtre ouverte par l’icône d’information d’un passage présente ce même calcul sous forme de points qui s’additionnent, arrondis à l’unité inférieure.
 
 ### Lisser les creux
 

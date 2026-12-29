@@ -142,7 +142,8 @@ export const en: Messages<typeof fr> = {
   },
   calc: {
     open: 'See the calculation',
-    title: 'How this section is scored',
+    openSection: 'See the calculation for section {n}',
+    title: 'How section {n} is scored',
     titleNone: 'How this route is scored',
     where: 'Measured at km {km}, the highest-scoring point of the section.',
     whereNone: 'Measured at km {km}, the highest-scoring point of the route.',
@@ -236,6 +237,10 @@ export const en: Messages<typeof fr> = {
         title: 'Equipment pinned to the profile',
         text: 'Bridges, cables and ladders sit in markers whose tip touches the curve, right where you meet them. Tap one to bring the map closer to it.',
       },
+      info: {
+        title: 'The calculation of each section at hand',
+        text: 'In the list, each section has its own information icon: it explains the score without moving the map.',
+      },
       equipment: {
         title: 'Bridges, cables and ladders in 3D',
         text: 'Equipment recorded in OpenStreetMap appears as 3D shapes on the map and preview, and also on the profile and in the report. Point at an icon to read its name.',
@@ -262,7 +267,7 @@ export const en: Messages<typeof fr> = {
       },
       calculation: {
         title: 'How difficulty is calculated',
-        text: '“See the calculation” shows the measures, your settings and the points behind the score of a section.',
+        text: 'In the list, the information icon of a section shows the measures, your settings and the points behind its score.',
       },
       zoom: {
         title: 'A sharper map up close',

@@ -4,7 +4,7 @@ Finds the sections of a hike that may be difficult for people with a fear of hei
 Open a GPX file: the app measures the terrain on both sides of the trail and shows where
 the drops are, why a section is flagged, and what it looks like in 3D.
 
-"Voir le calcul" shows how the score of a section is made. The app can be installed, and one
+The information icon of each section in the list shows how its score is made. The app can be installed, and one
 hike at a time can be saved for use without network (needs HTTPS or localhost). After an update,
 it shows once what changed; the list is in `src/news.ts`.
 

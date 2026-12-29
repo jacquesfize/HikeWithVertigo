@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { nextTick, ref, watch } from 'vue'
+import { nextTick, ref, useTemplateRef, watch } from 'vue'
 import { useFormat } from '@/i18n/format'
 import { useTrek } from '@/stores/trek'
+import AppIcon from './AppIcon.vue'
 import BasePanel from './BasePanel.vue'
 import CalculationDialog from './CalculationDialog.vue'
 import EquipmentList from './EquipmentList.vue'
@@ -12,6 +13,7 @@ const store = useTrek()
 const { t, length, km, level, reason } = useFormat()
 const list = ref<HTMLElement | null>(null)
 const showLimits = ref(false)
+const calculation = useTemplateRef('calculation')
 
 function pick(id: string) {
   store.select(id)
@@ -22,7 +24,7 @@ function pick(id: string) {
 watch(() => store.selected?.id, async () => {
   await nextTick()
   const box = list.value
-  const row = box?.querySelector<HTMLElement>('[aria-current="true"]')
+  const row = box?.querySelector<HTMLElement>('li:has([aria-current="true"])')
   if (!box || !row || box.scrollHeight <= box.clientHeight) return
   const top = row.offsetTop
   if (top < box.scrollTop || top + row.offsetHeight > box.scrollTop + box.clientHeight) box.scrollTo({ top: top - 8, behavior: 'smooth' })
@@ -33,7 +35,6 @@ watch(() => store.selected?.id, async () => {
   <BasePanel class="flex flex-col px-5 pt-2.5 pb-4" aria-labelledby="detail-title">
     <div class="flex flex-wrap items-center justify-between gap-x-6">
       <h2 id="detail-title">{{ t('detail.title') }}</h2>
-      <CalculationDialog v-if="store.analysis && store.scored" class="ml-auto lg:ml-0" />
       <button type="button" class="btn-text min-h-10 text-sm font-semibold" :aria-expanded="showLimits" aria-controls="limits" @click="showLimits = !showLimits">
         {{ t('detail.limitsTitle') }}
       </button>
@@ -45,13 +46,14 @@ watch(() => store.selected?.id, async () => {
       <div v-if="!store.sections.length">
         <h3 class="text-lg font-bold">{{ t('detail.noneTitle') }}</h3>
         <p class="mt-1 max-w-[50ch]">{{ t('detail.noneText') }}</p>
+        <button type="button" class="btn btn-plain mt-3 min-h-9 px-3 text-sm" aria-haspopup="dialog" @click="calculation?.show(null)">{{ t('calc.open') }}</button>
       </div>
       <ol v-else class="px-1" :aria-label="t('detail.list')">
-        <li v-for="(s, i) in store.sections" :key="s.id">
+        <li v-for="(s, i) in store.sections" :key="s.id" class="relative">
           <button type="button" class="row" :aria-current="s.id === store.selected?.id" @click="pick(s.id)">
             <span class="number">{{ i + 1 }}</span>
             <span class="min-w-0 grow">
-              <span class="flex flex-wrap items-center gap-x-2">
+              <span class="flex flex-wrap items-center gap-x-2 pr-8">
                 <LevelMark :level="s.level" />
                 <b>{{ level(s.level) }}</b>
                 <span class="text-sm max-sm:basis-full sm:max-lg:ml-auto lg:basis-full">{{ t('detail.fromTo', { from: km(s.startDist), to: km(s.endDist) }) }}, {{ length(s.length) }}</span>
@@ -59,10 +61,16 @@ watch(() => store.selected?.id, async () => {
               <span v-for="r in s.id === store.selected?.id ? s.reasons : s.reasons.slice(0, 1)" :key="r.factor" class="block text-sm">{{ reason(r, s) }}</span>
             </span>
           </button>
+          <!-- Beside the row, not inside: a button cannot hold another. Leaves the map where it is. -->
+          <button
+            type="button" class="btn btn-round info" aria-haspopup="dialog" :aria-label="t('calc.openSection', { n: i + 1 })" :title="t('calc.openSection', { n: i + 1 })"
+            @click="calculation?.show(s)"
+          ><AppIcon name="info" /></button>
         </li>
       </ol>
       <EquipmentList v-if="store.analysis.osmAvailable" class="mt-4" />
     </div>
+    <CalculationDialog v-if="store.analysis && store.scored" ref="calculation" />
   </BasePanel>
 </template>
 
@@ -79,6 +87,8 @@ watch(() => store.selected?.id, async () => {
 .row:hover { background: var(--color-ground); }
 .row[aria-current='true'] { background: var(--color-panel); box-shadow: inset 0 0 0 2px var(--color-primary); }
 .row:focus-visible { outline-offset: -3px; }
+.info { position: absolute; top: 0.25rem; right: 0.25rem; color: var(--color-ink-soft); }
+.info:hover { color: var(--color-primary-dark); }
 .number {
   flex: none;
   width: 1.375rem;

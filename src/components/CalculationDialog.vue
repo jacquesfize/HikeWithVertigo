@@ -1,30 +1,31 @@
 <script setup lang="ts">
-import { computed, ref, useTemplateRef } from 'vue'
+import { computed, ref, shallowRef, useTemplateRef } from 'vue'
 import { LEVEL_MIN } from '@/core/config'
 import { explainPoint, levelOf, type FactorDetail } from '@/core/score'
-import type { Level } from '@/core/types'
+import type { Level, Section } from '@/core/types'
 import { useFormat } from '@/i18n/format'
 import { useSettings } from '@/stores/settings'
 import { useTrek } from '@/stores/trek'
 import AppIcon from './AppIcon.vue'
 import LevelMark from './LevelMark.vue'
 
-/** A button that opens the step-by-step score of the selected section, or of the whole trail if there is none. */
-defineOptions({ inheritAttrs: false })
+/** Step-by-step score of a section, or of the whole trail when no section is given. */
 const store = useTrek()
 const settings = useSettings()
 const { t, metres, km, degrees, percent, level } = useFormat()
 const dialog = useTemplateRef('dialog')
 const open = ref(false)
+const section = shallowRef<Section | null>(null)
+const number = computed(() => store.sections.findIndex((s) => s.id === section.value?.id) + 1)
 
 const index = computed(() => {
-  if (store.selected) return store.selected.peak
+  if (section.value) return section.value.peak
   const scores = store.scored!.scores
   return scores.reduce((best, s, i) => (s > scores[best]! ? i : best), 0)
 })
 const point = computed(() => store.analysis!.metrics[index.value]!)
 const result = computed(() => explainPoint(point.value, settings.vertigo))
-const reached = computed<Level>(() => store.selected?.level ?? levelOf(result.value.score))
+const reached = computed<Level>(() => section.value?.level ?? levelOf(result.value.score))
 
 const amount = (f: FactorDetail, v: number) => (f.factor === 'slope' || f.factor === 'descent' ? degrees(v) : metres(v))
 function measure(f: FactorDetail): string {
@@ -43,23 +44,22 @@ const notes = (f: FactorDetail) =>
     f.full - f.effect > 0.005 && t('calc.reduced'),
   ].filter(Boolean).join(', ')
 
-function show() {
+function show(target: Section | null) {
+  section.value = target
   open.value = true
   dialog.value?.showModal()
 }
+defineExpose({ show })
 </script>
 
 <template>
-  <button type="button" class="btn btn-plain min-h-9 px-3 text-sm" aria-haspopup="dialog" data-testid="calc-open" v-bind="$attrs" @click="show">
-    {{ t('calc.open') }}
-  </button>
   <dialog ref="dialog" class="panel dialog calc" aria-labelledby="calc-title" data-testid="calc-dialog" @close="open = false" @click.self="dialog?.close()">
     <div v-if="open" class="p-5">
       <div class="flex items-start justify-between gap-4">
-        <h2 id="calc-title">{{ store.selected ? t('calc.title') : t('calc.titleNone') }}</h2>
+        <h2 id="calc-title">{{ section ? t('calc.title', { n: number }) : t('calc.titleNone') }}</h2>
         <button type="button" class="btn btn-round -mt-1.5 -mr-1.5" :aria-label="t('calc.close')" @click="dialog?.close()"><AppIcon name="close" /></button>
       </div>
-      <p class="text-sm">{{ t(store.selected ? 'calc.where' : 'calc.whereNone', { km: km(store.analysis!.samples[index]!.dist) }) }}</p>
+      <p class="text-sm">{{ t(section ? 'calc.where' : 'calc.whereNone', { km: km(store.analysis!.samples[index]!.dist) }) }}</p>
 
       <table class="mt-3 w-full">
         <thead>

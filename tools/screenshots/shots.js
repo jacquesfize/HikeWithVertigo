@@ -12,7 +12,7 @@
 const map = (page) => page.getByLabel('Carte 3D du parcours', { exact: true })
 const panel = (page, title) => page.getByRole('region', { name: title, exact: true })
 /** Picks a section of the example from the list, as a person would: the map moves to it. */
-const pickSection = (page, number) => page.getByRole('list', { name: 'Passages difficiles' }).getByRole('button').nth(number - 1).click()
+const pickSection = (page, number) => page.getByRole('list', { name: 'Passages difficiles' }).getByRole('listitem').nth(number - 1).getByRole('button').first().click()
 /** Under the summit: the void is on one side and the view is wide. */
 const LEDGE = 4
 const SUMMIT = 6
@@ -69,8 +69,7 @@ export const shots = [
   {
     name: 'calcul', page: 'desktop', about: 'How the score of a section is made',
     take: async (page) => {
-      await pickSection(page, LEDGE)
-      await page.getByTestId('calc-open').click()
+      await page.getByRole('button', { name: `Voir le calcul du passage ${LEDGE}`, exact: true }).click()
       return page.getByTestId('calc-dialog')
     },
   },
