@@ -69,7 +69,8 @@ GPX -> core/gpx, core/track (sample every 10 m)
 - Eye-level view: with a mouse, the walker is dragged (or clicked) from its button onto a section (`components/placing.ts`, drawn as cloth by
   `HeldWalker.vue`); on touch screens the label of the chosen section has a button instead.
 - Full screen (`components/fullscreen.ts`) is CSS over the page, plus the browser's own mode on the whole document where allowed.
-- The eye-level walk (`three/walkScene.ts`, `WalkView.vue`) is created on request, over the map.
+- The eye-level walk (`three/walkScene.ts`, `WalkView.vue`) is created on request, over the map. By hand it goes past the section:
+  `loadAhead` swaps in the next block (`stretchArea`) before the walker gets there. Offline only the section blocks are saved.
 - Never import `services/elevation` in the page: its computing would freeze it. 3D views use
   `services/terrain`, which runs it in `workers/terrain.worker`; the analysis has its own worker.
 - A scene keeps one `createTrailStyle()` for its lifetime; creating materials recompiles shaders.

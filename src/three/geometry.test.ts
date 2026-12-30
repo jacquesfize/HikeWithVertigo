@@ -4,9 +4,10 @@ import { fixtureTrek } from '@/dev/fixture'
 import type { HeightGrid } from '@/core/types'
 import { dropDirection, frameView, toWorld } from './camera'
 import { nearestSection } from './pick'
-import { allAreas, sectionArea } from './areas'
+import { padBounds } from '@/core/geo'
+import { allAreas, sectionArea, stretchArea } from './areas'
 import { createTerrain, sampleHeight } from './terrain'
-import { createWalkPath, EYE_HEIGHT, smoothAbove } from './walk'
+import { createWalkPath, EYE_HEIGHT, goesOn, smoothAbove, walkReach } from './walk'
 
 const plane: HeightGrid = {
   bounds: { minX: 0, minY: 0, maxX: 40, maxY: 40 }, width: 4, height: 4, source: 'ign',
@@ -100,12 +101,35 @@ describe('section preview', () => {
   })
 
   it('walks at eye height, facing the walking direction', () => {
-    const path = createWalkPath(trek.samples, scored.sections[0]!, everywhere, () => 1500)!
-    expect([path.from, path.to]).toEqual([0, 1])
-    const pose = path.at(0.5)
+    const path = createWalkPath(trek.samples, 135, everywhere, () => 1500)!
+    expect([path.from, path.to]).toEqual([0, 3000])
+    const pose = path.at(1350)
     expect(pose.eye).toBeCloseTo(1500 + EYE_HEIGHT)
     // Eastwards.
     expect(Math.sin(pose.heading)).toBeGreaterThan(0.7)
+  })
+})
+
+describe('walking past a section', () => {
+  const { samples } = fixtureTrek().trek
+
+  it('reaches the end of the trail block after block, with room to load the next one', () => {
+    let at = 150
+    for (let blocks = 0; goesOn(samples, at, 1); blocks++) {
+      expect(blocks).toBeLessThan(20)
+      const [first, last] = walkReach(samples, at, padBounds(stretchArea(samples[at]!).bounds, -20))
+      // The walker is up to 120 m behind the point the block is centred on
+      expect(samples[at]!.dist - samples[first]!.dist).toBeGreaterThan(120)
+      expect(last).toBeGreaterThan(at)
+      at = last
+    }
+    expect(at).toBe(samples.length - 1)
+  })
+
+  it('stops where the recording has a gap', () => {
+    const cut = samples.map((s, i) => ({ ...s, segment: i < 100 ? 0 : 1 }))
+    expect(walkReach(cut, 120, everywhere)).toEqual([100, 300])
+    expect(goesOn(cut, 100, -1)).toBe(false)
   })
 })
 

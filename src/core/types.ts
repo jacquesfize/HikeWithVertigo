@@ -159,13 +159,22 @@ export interface OverviewScene {
 
 /** Eye-level walk along one section. */
 export interface WalkScene {
-  /** Starts at `from`, 0-1. Same trek object (compared by identity) and section: only recolours the path. */
+  /**
+   * Starts at `from`, metres along the trail; the start of the section by default. Same trek object (compared by
+   * identity) and section: only recolours the path, and tries again what could not be loaded.
+   */
   show(trek: TrekAnalysis, scored: ScoredTrek, section: Section, from?: number): Promise<void>
   setLayer(layer: MapLayer): Promise<void>
+  /** Walks alone to the end of the section, or of the next one when outside. */
   play(): void
   pause(): void
-  /** Position along the section, 0-1. */
-  seek(ratio: number): void
+  /**
+   * Walks by hand until called with 0, as far as the trail goes: 1 towards where the person looks, -1 backwards.
+   * Loads the terrain ahead on the way. The arrows drawn in the view do the same.
+   */
+  move(direction: -1 | 0 | 1): void
+  /** Jumps to a place of the section, metres along the trail. */
+  seek(dist: number): void
   dispose(): void
 }
 
@@ -184,5 +193,6 @@ export interface SceneCallbacks {
   /** Can fire again later, e.g. when the walk loads its distant landscape. */
   onLoading?(loading: boolean): void
   onError?(kind: 'terrain' | 'tiles' | 'webgl'): void
-  onWalk?(ratio: number, playing: boolean): void
+  /** Position in metres along the trail; `end` when the trail stops there. */
+  onWalk?(dist: number, playing: boolean, end: boolean): void
 }

@@ -127,10 +127,14 @@ export const fr = {
     dropHint: 'Posez le bonhomme sur un passage coloré',
     dropOn: 'Voir le passage {n} à pied',
     back: 'Revenir à la carte',
-    play: 'Avancer',
+    play: 'Marche automatique',
     pause: 'Mettre en pause',
+    forward: 'Avancer',
+    backward: 'Reculer',
     position: 'Position dans le passage',
-    positionValue: '{done} sur {total}',
+    inSection: 'Passage {n}\u00a0: {done} sur {total}',
+    outside: 'Hors passage, km\u00a0{km}',
+    trailEnd: 'bout de la trace',
     noticeTitle: 'Vue à hauteur des yeux',
     noticeText: 'Vous allez voir le vide comme si vous étiez sur le sentier. Cela peut être désagréable. Vous pouvez revenir à la carte à tout moment.',
     noticeStart: 'Voir à pied',
@@ -228,6 +232,10 @@ export const fr = {
       walker: {
         title: 'Posez le bonhomme pour voir un passage à pied',
         text: 'Sur ordinateur, faites glisser le bonhomme, à droite de la carte, jusqu’au passage à voir\u00a0: la vue commence là où vous le posez. Sur téléphone, touchez le bonhomme dans l’étiquette du passage choisi.',
+      },
+      walkOn: {
+        title: 'À pied, continuez au-delà du passage',
+        text: 'Gardez enfoncée une des flèches vertes au sol, ou une flèche du clavier, pour avancer ou reculer. Vous pouvez suivre toute la trace\u00a0: le relief se charge en chemin.',
       },
       bigMap: {
         title: 'Une grande carte, avec le profil dessus',

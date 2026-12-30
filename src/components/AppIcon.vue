@@ -9,6 +9,8 @@ export const ICONS = {
   down: 'M5 9l7 7 7-7',
   play: 'M8 5.5v13l10.5-6.5z',
   pause: 'M9 6v12M15 6v12',
+  forward: 'M12 20V4M5.5 10.5L12 4l6.5 6.5',
+  backward: 'M12 4v16M5.5 13.5L12 20l6.5-6.5',
   whole: 'M5.5 16.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM18.5 3.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM7.5 18.5H15a3.25 3.25 0 0 0 0-6.5H9a3.25 3.25 0 0 1 0-6.5h7.5',
   fullscreen: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5',
   fullscreenExit: 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5',

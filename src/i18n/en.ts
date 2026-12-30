@@ -130,10 +130,14 @@ export const en: Messages<typeof fr> = {
     dropHint: 'Put the walker down on a coloured section',
     dropOn: 'See section {n} on foot',
     back: 'Back to the map',
-    play: 'Move forward',
+    play: 'Automatic walk',
     pause: 'Pause',
+    forward: 'Forward',
+    backward: 'Backward',
     position: 'Position in the section',
-    positionValue: '{done} of {total}',
+    inSection: 'Section {n}: {done} of {total}',
+    outside: 'Outside sections, km\u00a0{km}',
+    trailEnd: 'end of the track',
     noticeTitle: 'Eye-level view',
     noticeText: 'You will see the drop as if you were standing on the path. This may be unpleasant. You can go back to the map at any time.',
     noticeStart: 'View on foot',
@@ -231,6 +235,10 @@ export const en: Messages<typeof fr> = {
       walker: {
         title: 'Put the walker down to see a section on foot',
         text: 'On a computer, drag the walker, on the right of the map, to the section you want to see: the view starts where you put it down. On a phone, tap the walker in the label of the chosen section.',
+      },
+      walkOn: {
+        title: 'On foot, keep going past the section',
+        text: 'Hold down one of the green arrows on the ground, or an arrow key, to go forward or back. You can follow the whole track: the terrain loads on the way.',
       },
       bigMap: {
         title: 'A large map, with the profile on it',

@@ -10,6 +10,7 @@ export function createJobs(onLoading: (loading: boolean) => void) {
 
   return {
     cancel,
+    active: (slot: string) => slots.has(slot),
     cancelAll() {
       for (const slot of [...slots.keys()]) cancel(slot)
     },

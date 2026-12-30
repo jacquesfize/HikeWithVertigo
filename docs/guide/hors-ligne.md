@@ -15,7 +15,7 @@ Le réseau manque souvent en montagne. Vous pouvez enregistrer la randonnée aff
 |---|---|
 | La trace, l’analyse et vos réglages | Le fond OpenStreetMap : ses règles d’usage l’interdisent |
 | Le relief, le plan IGN et la photo de tout le parcours | Les cartes en dehors du parcours |
-| Le relief et les cartes de près pour les passages difficiles | Le détail fin quand vous zoomez ailleurs sur la carte de gauche |
+| Le relief et les cartes de près pour les passages difficiles | Le détail fin ailleurs, quand vous zoomez ou marchez « À pied » loin d’un passage |
 
 **Une seule randonnée** est gardée à la fois : la suivante la remplace. Le menu permet aussi de la rouvrir ou de la supprimer.
 

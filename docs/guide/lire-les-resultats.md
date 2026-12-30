@@ -44,7 +44,15 @@ Cette vue montre un passage à hauteur des yeux.
 - **Sur ordinateur**, prenez le bonhomme, en haut à droite de la carte, et faites-le glisser jusqu’à un passage coloré ou son étiquette. Un point sur le sentier et sur le profil montre l’endroit visé : la vue commence là. Vous pouvez aussi cliquer sur le bonhomme, puis sur le passage ; entre les deux, la carte peut encore tourner et zoomer. La touche Échap repose le bonhomme. Au clavier, le bouton ouvre le passage choisi.
 - **Sur téléphone ou tablette**, touchez le bonhomme dans l’étiquette du passage choisi.
 
-Comme cette vue peut être désagréable, l’application prévient avant de l’ouvrir la première fois. Vous pouvez avancer avec le bouton de lecture ou le curseur, et **revenir à la carte** à tout moment.
+Comme cette vue peut être désagréable, l’application prévient avant de l’ouvrir la première fois. Vous pouvez **revenir à la carte** à tout moment.
+
+Pour vous déplacer :
+
+- **Les flèches vertes au sol** font avancer ou reculer tant que vous les gardez enfoncées. Vous pouvez dépasser le passage et suivre toute la trace : le relief se charge en chemin. Les flèches haut et bas du clavier font de même, dans la direction où vous regardez.
+- **Le bouton de lecture** marche seul jusqu’au bout du passage.
+- **Le curseur** va directement à un endroit du passage choisi.
+
+Pour regarder autour de vous, faites glisser la vue. En bas, l’application indique le passage où vous êtes, ou le kilomètre entre deux passages. Hors d’un passage, rien n’a été détecté avec vos réglages : ce n’est pas une garantie.
 
 ![Vue à hauteur des yeux : le sentier longe une pente raide sous une falaise](../images/a-pied.webp)
 

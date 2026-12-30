@@ -1,6 +1,6 @@
 import { BufferAttribute, BufferGeometry, Color, Mesh, MeshBasicMaterial } from 'three'
 import { LEVEL_COLORS, LEVEL_WIDTH } from '@/core/config'
-import type { Bounds, Level, Section, TrackSample } from '@/core/types'
+import type { Bounds, Level, TrackSample } from '@/core/types'
 import { inside } from './camera'
 import type { HeightAt } from './terrain'
 
@@ -12,15 +12,17 @@ const HEADING_REACH = 12
 export interface WalkPose { x: number; y: number; eye: number; heading: number; pitch: number }
 
 export interface WalkPath {
-  /** Part of the section covered by the detailed terrain, 0-1. */
+  /** Stretch covered by the detailed terrain, metres along the trail. */
   readonly from: number
   readonly to: number
-  /** Section length in metres. */
-  readonly length: number
+  /** Its first and last samples. */
+  readonly first: number
+  readonly last: number
   /** Smoothed path on the ground, one point per metre, with the sample each one belongs to. */
   readonly points: { x: number; y: number; sample: number }[]
   /** Heading in radians, 0 = north, clockwise. Pitch follows the slope of the path, up positive. */
-  at(ratio: number): WalkPose
+  /** Pose at this distance along the trail, in metres. */
+  at(dist: number): WalkPose
 }
 
 /** Weighted average over +-radius; the window shrinks at the ends so they stay in place. */
@@ -52,16 +54,22 @@ export function smoothAbove(values: Float64Array, radius: number): Float64Array 
   return base.map((v, i) => v + cover[i]!)
 }
 
-/** Eye-level path along the section, or its stretch around the worst point that lies inside the area. */
-export function createWalkPath(
-  samples: TrackSample[], section: Section, area: Bounds, heightAt: HeightAt,
-): WalkPath | null {
-  const peak = samples[section.peak]!
-  const usable = (i: number) => samples[i]!.segment === peak.segment && inside(area, samples[i]!)
-  let first = section.peak
-  let last = section.peak
-  while (first > section.start && usable(first - 1)) first--
-  while (last < section.end && usable(last + 1)) last++
+/** The trail goes on from sample `i` in this direction: neither its end nor a gap in the recording. */
+export const goesOn = (samples: TrackSample[], i: number, direction: number) =>
+  samples[i + direction]?.segment === samples[i]!.segment
+
+/** First and last samples that can be reached from `start` without leaving the area. */
+export function walkReach(samples: TrackSample[], start: number, area: Bounds): [number, number] {
+  let first = start
+  let last = start
+  while (goesOn(samples, first, -1) && inside(area, samples[first - 1]!)) first--
+  while (goesOn(samples, last, 1) && inside(area, samples[last + 1]!)) last++
+  return [first, last]
+}
+
+/** Eye-level path along the stretch of trail around sample `start` that lies inside the area. */
+export function createWalkPath(samples: TrackSample[], start: number, area: Bounds, heightAt: HeightAt): WalkPath | null {
+  const [first, last] = walkReach(samples, start, area)
   const startDist = samples[first]!.dist
   const span = samples[last]!.dist - startDist
   if (!(span > 0)) return null
@@ -105,14 +113,11 @@ export function createWalkPath(
   const smoothHeadings = gaussian(headings, 12)
   const smoothPitches = gaussian(pitches, 12)
 
-  const total = section.length || span
-  const from = (startDist - section.startDist) / total
-  const to = Math.min(1, from + span / total)
   return {
-    from, to, length: total,
+    from: startDist, to: startDist + span, first, last,
     points: Array.from(xs, (x, k) => ({ x, y: ys[k]!, sample: owner[k]! })),
-    at(ratio) {
-      const p = Math.min(1, Math.max(0, (ratio - from) / (to - from || 1))) * (count - 1)
+    at(dist) {
+      const p = Math.min(1, Math.max(0, (dist - startDist) / span)) * (count - 1)
       const a = Math.min(Math.floor(p), count - 2)
       const mix = (v: Float64Array) => v[a]! + (v[a + 1]! - v[a]!) * (p - a)
       return { x: mix(xs), y: mix(ys), eye: mix(eyes) + EYE_HEIGHT, heading: mix(smoothHeadings), pitch: mix(smoothPitches) }
