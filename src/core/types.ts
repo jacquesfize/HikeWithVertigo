@@ -140,6 +140,8 @@ export interface OverviewScene {
   setTrek(trek: TrekAnalysis | null): Promise<void>
   setLevels(scored: ScoredTrek): void
   setLayer(layer: MapLayer): Promise<void>
+  /** Draws lines of equal altitude on the terrain. */
+  setContours(shown: boolean): void
   /** Highlights the section and moves the camera to it; null shows the whole trail. */
   select(section: Section | null): void
   /** Moves the camera close to one point of the trail, or to a stretch of it. */

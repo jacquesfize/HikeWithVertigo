@@ -87,6 +87,7 @@ export interface DetailBase {
 /** Loads and shows the square. `getBase` answers null while the overview is not ready. */
 export function createDetail(
   stage: Stage, target: Vector3, coarse: HeightAt, getBase: () => DetailBase | null, onLoad: (cell: number) => void,
+  contours: { value: number },
 ) {
   const { scene, camera } = stage
   // Silent: the coarse map stays usable meanwhile, and stays if loading fails
@@ -133,7 +134,7 @@ export function createDetail(
       pending = null
       shown?.terrain.dispose()
       // Never cut, but the same shader as the overview: a different one would be recompiled each time
-      const terrain = createTerrain(blendEdges(grid, coarse), { cuttable: true })
+      const terrain = createTerrain(blendEdges(grid, coarse), { cuttable: true, contours })
       shown = { terrain, base }
       terrain.setImage(image, stage.maxAnisotropy)
       // Cell centres stop half a cell short of the bounds: overlap slightly rather than leave a gap

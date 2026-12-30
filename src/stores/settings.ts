@@ -23,6 +23,7 @@ export function readVertigo(saved: string | null): VertigoSettings {
 export const useSettings = defineStore('settings', () => {
   const vertigo = reactive<VertigoSettings>(readVertigo(localStorage.getItem(KEY)))
   const layer = ref<MapLayer>('ign')
+  const contours = ref(false)
   watch(vertigo, (v) => localStorage.setItem(KEY, JSON.stringify(v)))
 
   function applyPreset(preset: PresetKey) {
@@ -30,5 +31,5 @@ export const useSettings = defineStore('settings', () => {
     Object.assign(vertigo.weights, PRESETS[preset].weights)
   }
 
-  return { vertigo, layer, applyPreset }
+  return { vertigo, layer, contours, applyPreset }
 })

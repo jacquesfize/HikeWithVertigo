@@ -88,6 +88,8 @@ export const fr = {
     emptyTitle: 'Voyez où le sentier longe le vide',
     emptyText: 'Ouvrez la trace d’une randonnée. Les passages difficiles pour une personne sujette au vertige apparaîtront sur le relief.',
     layers: 'Fond de carte',
+    contours: 'Courbes de niveau',
+    contoursHint: 'Courbes de niveau\u00a0: une tous les 10\u00a0m, plus épaisse tous les 50\u00a0m',
     layer: { ign: 'Plan IGN', photo: 'Photo', osm: 'OpenStreetMap' },
     whole: 'Voir tout le parcours',
     legend: 'Niveaux de difficulté',
@@ -208,6 +210,10 @@ export const fr = {
     again: '«\u00a0Nouveautés\u00a0», dans le menu en haut de la page, permet de relire cette liste.',
     close: 'Fermer',
     items: {
+      contours: {
+        title: 'Les courbes de niveau sur la carte',
+        text: 'Un bouton à droite de la carte les affiche ou les masque, sur tous les fonds. Il y en a une tous les 10\u00a0m, plus épaisse tous les 50\u00a0m. L’altitude est écrite dessus, sur davantage de courbes quand vous zoomez. Les boutons de la carte sont maintenant les uns sous les autres.',
+      },
       bigMap: {
         title: 'Une grande carte, avec le profil dessus',
         text: 'La carte 3D occupe presque toute la page. Le profil altimétrique est posé en bas de la carte et peut se masquer. L’aperçu séparé disparaît\u00a0: choisir un passage rapproche la carte, et «\u00a0À pied\u00a0» s’ouvre au même endroit.',

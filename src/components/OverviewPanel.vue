@@ -7,6 +7,7 @@ import { useFormat } from '@/i18n/format'
 import { useSettings } from '@/stores/settings'
 import { useTrek } from '@/stores/trek'
 import AppIcon from './AppIcon.vue'
+import type { LabelArea } from './labels'
 import EmptyTrail from './EmptyTrail.vue'
 import ElevationProfile from './ElevationProfile.vue'
 import EquipmentTip from './EquipmentTip.vue'
@@ -37,8 +38,11 @@ let warned = false
 const walkButton = ref<HTMLButtonElement | null>(null)
 /** Panels lying over the map: the view is centred in what they leave free. */
 const head = ref<HTMLElement | null>(null)
+const bar = ref<HTMLElement | null>(null)
 const foot = ref<HTMLElement | null>(null)
-const free = shallowRef({ left: 8, top: 60, right: 300, bottom: 300 })
+/** Column of buttons on the right: it only takes a corner, so it does not move the centre. */
+const tools = ref<HTMLElement | null>(null)
+const free = shallowRef<LabelArea>({ left: 8, top: 60, right: 300, bottom: 300 })
 let gone = false
 let picked = false
 
@@ -52,13 +56,17 @@ function measure() {
   if (!host.value) return
   const { clientWidth: width, clientHeight: height } = host.value
   // Layout sizes: they do not move with the page
-  const top = head.value ? head.value.offsetTop + head.value.offsetHeight : 0
+  const top = bar.value && head.value ? head.value.offsetTop + bar.value.offsetHeight : 0
+  const column = tools.value
+  const taken = column && head.value
+    ? { x: head.value.offsetLeft + column.offsetLeft, y: head.value.offsetTop + column.offsetTop, width: column.offsetWidth, height: column.offsetHeight }
+    : undefined
   const bottom = foot.value ? height - foot.value.offsetTop : 0
-  free.value = { left: 8, top: top + 6, right: width - 8, bottom: height - bottom - 6 }
+  free.value = { left: 8, top: top + 6, right: width - 8, bottom: height - bottom - 6, taken }
   scene.value?.setInsets(top, bottom)
 }
 const observer = new ResizeObserver(measure)
-watch([host, head, foot], (elements) => {
+watch([host, bar, foot, tools], (elements) => {
   observer.disconnect()
   for (const e of elements) if (e) observer.observe(e)
 }, { flush: 'post' })
@@ -86,6 +94,7 @@ async function create() {
   })
   scene.value = created
   measure()
+  created.setContours(settings.contours)
   await created.setLayer(settings.layer)
 }
 
@@ -127,6 +136,7 @@ watch(() => settings.layer, (layer) => {
   if (error.value === 'tiles') error.value = null
   scene.value?.setLayer(layer).catch(() => (error.value = 'tiles'))
 })
+watch(() => settings.contours, (shown) => scene.value?.setContours(shown))
 onBeforeUnmount(() => {
   gone = true
   observer.disconnect()
@@ -150,7 +160,7 @@ onBeforeUnmount(() => {
     <SpotLabels :spots="spots.sections" :trail="spots.trail" :area="free" />
 
     <div ref="head" class="pointer-events-none absolute inset-x-2.5 top-2.5 flex items-start gap-2 max-sm:gap-1.5">
-      <div class="flex min-w-0 grow flex-wrap items-start gap-2 *:pointer-events-auto">
+      <div ref="bar" class="flex min-w-0 grow flex-wrap items-start gap-2 *:pointer-events-auto">
       <SegmentedControl v-model="settings.layer" class="layers chip text-sm" :legend="t('map.layers')" :options="layers" />
       <div v-if="store.sections.length" class="steps chip order-last flex items-center sm:order-none">
         <button type="button" class="btn btn-round" :disabled="store.sections.length < 2" :aria-label="t('passage.previous')" @click="store.selectNext(-1)"><AppIcon name="previous" /></button>
@@ -162,12 +172,16 @@ onBeforeUnmount(() => {
       </div>
         <p v-if="imageFailed" class="chip order-last basis-full px-3 py-2 text-sm" role="alert">{{ t('exports.failed') }}</p>
       </div>
-      <!-- One above the other on a phone, where the first line is full. The image stays in the corner. -->
-      <div class="flex flex-none flex-col gap-2 *:pointer-events-auto sm:flex-row-reverse">
+      <!-- The button that comes and goes is last, so that the others never move. -->
+      <div ref="tools" class="flex flex-none flex-col gap-2 *:pointer-events-auto">
         <button
           v-if="store.analysis" type="button" class="btn btn-round chip image" :disabled="!canCapture || busy" :aria-label="t('exports.image')"
           :title="canCapture ? t('exports.image') : t('exports.needScene')" @click="saveImage"
         ><AppIcon name="image" /></button>
+        <button
+          v-if="store.analysis" type="button" class="btn btn-round chip toggle" :aria-pressed="settings.contours" :aria-label="t('map.contours')"
+          :title="t('map.contoursHint')" @click="settings.contours = !settings.contours"
+        ><AppIcon name="contours" /></button>
         <button
           v-if="store.selected || store.visited" type="button" class="btn btn-round chip" :aria-label="t('map.whole')" :title="t('map.whole')"
           @click="store.select(null)"
@@ -210,6 +224,8 @@ onBeforeUnmount(() => {
 .steps .btn-round { width: 2.5rem; }
 @media (width < 23.4rem) { .steps .btn-round { width: 2rem; } }
 .image:disabled { opacity: 1; }
+.toggle[aria-pressed='true'] { border-color: var(--color-primary-dark); background: var(--color-primary); color: #fff; }
+.toggle[aria-pressed='true']:hover { background: var(--color-primary-hover); }
 .walk { display: flex; align-items: center; gap: 0.25rem; min-height: 2.5rem; padding-inline: 0.5rem 0.75rem; border-left: 1px solid var(--color-line); font-size: 0.875rem; font-weight: 700; }
 @media (width < 26rem) {
   .walk { padding-inline: 0.25rem 0.375rem; }

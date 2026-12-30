@@ -5,6 +5,7 @@ import { elevation } from '@/services/terrain'
 import { loadMapImage } from '@/services/tiles'
 import { overviewArea, sectionArea } from './areas'
 import { createOrbit, dropDirection, frameView, headingAt, isClear, toWorld, type View } from './camera'
+import { createContourLabels } from './contours'
 import { createDetail } from './detail'
 import { createEquipment, watchIcons, type EquipmentModels } from './equipment'
 import { createJobs } from './jobs'
@@ -22,7 +23,7 @@ export function createOverviewScene(host: HTMLElement, callbacks: SceneCallbacks
   if (!stage) {
     queueMicrotask(() => callbacks.onError?.('webgl'))
     return {
-      setTrek: async () => {}, setLevels() {}, setLayer: async () => {}, select() {}, visit() {}, hover() {}, setInsets() {},
+      setTrek: async () => {}, setLevels() {}, setLayer: async () => {}, setContours() {}, select() {}, visit() {}, hover() {}, setInsets() {},
       capture: async () => new Blob([], { type: 'image/png' }), dispose() {},
     }
   }
@@ -33,6 +34,8 @@ export function createOverviewScene(host: HTMLElement, callbacks: SceneCallbacks
   const jobs = createJobs((loading) => callbacks.onLoading?.(loading))
   const dot = createMarker(stage, 'dot')
   const trailStyle = createTrailStyle()
+  /** Width of the contour lines, shared by the overview and the sharper square. */
+  const contours = { value: 0 }
 
   let trek: TrekAnalysis | null = null
   let scored: ScoredTrek | null = null
@@ -54,8 +57,13 @@ export function createOverviewScene(host: HTMLElement, callbacks: SceneCallbacks
     stage, orbit.controls.target, coarse,
     () => (trek && terrain && mapResolution < Infinity ? { terrain, origin: trek.origin, layer, resolution: mapResolution, saved: selected && sectionArea(trek, selected) } : null),
     (cell) => layTrail(Math.max(2, cell)),
+    contours,
   )
   const ground = detail.heightAt
+  const altitudes = createContourLabels(
+    stage, ground, () => trail?.points ?? [],
+    () => (terrain ? camera.position.distanceTo(orbit.controls.target) + longestSide(terrain.bounds) * 1.5 : 0),
+  )
 
   const placeDot = () => dot.place(hovered === null ? null : trail?.points[hovered] ?? null)
 
@@ -69,9 +77,11 @@ export function createOverviewScene(host: HTMLElement, callbacks: SceneCallbacks
     placeDot()
     applyLevels()
     trail.highlight(selected)
+    altitudes.refresh()
   }
 
   function clear() {
+    altitudes.clear()
     detail.drop()
     terrain?.dispose()
     trail?.dispose()
@@ -232,10 +242,13 @@ export function createOverviewScene(host: HTMLElement, callbacks: SceneCallbacks
     const moving = orbit.update(dt)
     equipment?.update()
     icons.refresh()
+    altitudes.update()
     reportSpots()
     return moving
   }
   stage.onResize = () => {
+    // The window may have moved to a screen with another pixel density
+    if (contours.value) contours.value = stage.renderer.getPixelRatio()
     dot.resize()
     for (const { marker } of ends) marker.resize()
     orbit.resize()
@@ -274,7 +287,7 @@ export function createOverviewScene(host: HTMLElement, callbacks: SceneCallbacks
       await jobs.run('terrain', async (signal) => {
         const grid = await elevation.grid(bounds, next.origin, cell, signal)
         if (signal.aborted) return
-        terrain = createTerrain(grid, { skirt: true, cuttable: true })
+        terrain = createTerrain(grid, { skirt: true, cuttable: true, contours })
         scene.add(terrain.object)
         stage.setRelief(null)
         build()
@@ -296,6 +309,10 @@ export function createOverviewScene(host: HTMLElement, callbacks: SceneCallbacks
       if (detail.drop()) layTrail(10)
       mapResolution = Infinity
       return loadImage()
+    },
+    setContours(shown) {
+      contours.value = shown ? stage.renderer.getPixelRatio() : 0
+      altitudes.show(shown)
     },
     select(section) {
       const same = section?.id === selected?.id && !visiting
@@ -327,6 +344,7 @@ export function createOverviewScene(host: HTMLElement, callbacks: SceneCallbacks
       canvas.removeEventListener('pointerup', onUp)
       canvas.removeEventListener('pointercancel', onCancel)
       clear()
+      altitudes.dispose()
       dot.dispose()
       trailStyle.dispose()
       orbit.dispose()

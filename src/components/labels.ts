@@ -12,7 +12,14 @@ export interface LabelItem {
   pinned: boolean
 }
 export interface PlacedLabel { x: number; y: number; width: number; height: number; compact: boolean }
-export interface LabelArea { left: number; top: number; right: number; bottom: number }
+export interface LabelArea {
+  left: number
+  top: number
+  right: number
+  bottom: number
+  /** Corner of the area covered by the map buttons. */
+  taken?: { x: number; y: number; width: number; height: number }
+}
 
 /** Free space between two labels, and between a label and its place, pixels. */
 const AIR = 4
@@ -120,6 +127,7 @@ export function placeLabels(items: LabelItem[], area: LabelArea, trail: { x: num
       ...(item.pinned ? [] : [{ ...item.short, compact: true }]),
     ]
     const inside = (b: Box) => b.x >= area.left && b.y >= area.top && b.x + b.width <= area.right && b.y + b.height <= area.bottom
+      && !(area.taken && overlap(area.taken, b))
     const hidden = (b: Box) => trail.filter((p) => p.x > b.x && p.x < b.x + b.width && p.y > b.y && p.y < b.y + b.height).length
     const [best] = sizes
       .flatMap(({ compact, ...size }) => spots(item, size).map((b) => ({ ...b, compact })))

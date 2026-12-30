@@ -7,6 +7,23 @@ import type { Bounds, HeightGrid } from '@/core/types'
 /** An empty area: its far corner comes before the near one. */
 const NO_HOLE = new Vector4(1, 1, 0, 0)
 
+/** Metres between two contour lines, as on French hiking maps. Every fifth one is thicker. */
+export const CONTOUR_STEP = 10
+
+/**
+ * Drawn from the height of each pixel: the lines keep the same width at any distance and need no geometry.
+ * Where they would touch each other, on cliffs or far away, they fade out rather than fill the slope.
+ */
+const CONTOURS = `
+float contourLine(float level, float width) {
+  float perPixel = length(vec2(dFdx(level), dFdy(level)));
+  // A lake lying exactly on a line would be filled
+  if (perPixel < 1e-5) return 0.0;
+  float away = abs(fract(level - 0.5) - 0.5) / perPixel;
+  float line = 1.0 - smoothstep(width * 0.5 - 0.5, width * 0.5 + 0.5, away);
+  return line * (1.0 - smoothstep(0.12, 0.3, perPixel * width));
+}`
+
 export type HeightAt = (x: number, y: number) => number
 
 export interface Terrain {
@@ -31,6 +48,11 @@ export interface TerrainOptions {
   around?: Terrain
   /** Allows setHole. Off by default, as it slows drawing down a little. */
   cuttable?: boolean
+  /**
+   * Contour lines: their width in device pixels, 0 to hide them. Shared by the terrains of a view, so that
+   * one change reaches them all. Needs the `cuttable` option.
+   */
+  contours?: { value: number }
   /** Vertical walls closing the block. */
   skirt?: boolean
 }
@@ -158,17 +180,34 @@ export function createTerrain(grid: HeightGrid, options: TerrainOptions = {}): T
   geometry.setIndex(indices)
   const material = new MeshLambertMaterial({ vertexColors: true })
   const hole = { value: NO_HOLE.clone() }
+  const contours = options.contours ?? { value: 0 }
   if (options.cuttable) {
     material.onBeforeCompile = (shader) => {
       shader.uniforms.hole = hole
+      shader.uniforms.contours = contours
       shader.vertexShader = shader.vertexShader
-        .replace('#include <common>', '#include <common>\nvarying vec2 vGround;')
-        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvGround = position.xz;')
+        .replace('#include <common>', '#include <common>\nvarying vec3 vGround;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvGround = position;')
       shader.fragmentShader = shader.fragmentShader
-        .replace('#include <common>', '#include <common>\nuniform vec4 hole;\nvarying vec2 vGround;')
+        .replace('#include <common>', `#include <common>\nuniform vec4 hole;\nuniform float contours;\nvarying vec3 vGround;${CONTOURS}`)
         .replace(
           '#include <clipping_planes_fragment>',
-          '#include <clipping_planes_fragment>\nif (all(greaterThan(vGround, hole.xy)) && all(lessThan(vGround, hole.zw))) discard;',
+          '#include <clipping_planes_fragment>\nif (all(greaterThan(vGround.xz, hole.xy)) && all(lessThan(vGround.xz, hole.zw))) discard;',
+        )
+        .replace(
+          '#include <color_fragment>',
+          `#include <color_fragment>
+if (contours > 0.0) {
+  float level = vGround.y / ${CONTOUR_STEP}.0;
+  float line = max(0.65 * contourLine(level, contours), 0.9 * contourLine(level / 5.0, contours * 2.0));
+  vec3 ink = vec3(0.13, 0.05, 0.015);
+#ifdef USE_MAP
+  // Light lines over dark forests; a blurred copy of the map keeps each line in one colour
+  float around = dot(texture2D(map, vMapUv, 5.0).rgb, vec3(0.2126, 0.7152, 0.0722));
+  ink = mix(vec3(0.9, 0.82, 0.66), ink, smoothstep(0.08, 0.14, around));
+#endif
+  diffuseColor.rgb = mix(diffuseColor.rgb, ink, line);
+}`,
         )
     }
   }

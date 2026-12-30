@@ -68,3 +68,8 @@ it('keeps the other labels when one section can find no place at all', () => {
   const labels = layoutLabels(marks, area, [], 0, (g) => (g.marks.some((m) => m.n === 2) ? { width: 900, height: 900 } : { width: 60, height: 26 }))
   expect(labels.map((l) => l.group.marks[0]!.n).sort()).toEqual([1, 3])
 })
+it('keeps labels away from the map buttons in the corner', () => {
+  const taken = { x: 350, y: 0, width: 50, height: 140 }
+  const box = placeLabels([label('a', 370, 100)], { ...area, taken }).get('a')!
+  expect(box.x + box.width <= taken.x || box.y >= taken.y + taken.height).toBe(true)
+})

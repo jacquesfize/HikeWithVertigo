@@ -91,6 +91,8 @@ export const en: Messages<typeof fr> = {
     emptyTitle: 'See where the path runs beside a drop',
     emptyText: 'Open the track of a hike. Sections that may be hard for someone with a fear of heights will appear on the terrain.',
     layers: 'Base map',
+    contours: 'Contour lines',
+    contoursHint: 'Contour lines: one every 10\u00a0m, thicker every 50\u00a0m',
     layer: { ign: 'IGN map', photo: 'Photo', osm: 'OpenStreetMap' },
     whole: 'Show the whole route',
     legend: 'Difficulty levels',
@@ -211,6 +213,10 @@ export const en: Messages<typeof fr> = {
     again: '“What’s new”, in the menu at the top of the page, shows this list again.',
     close: 'Close',
     items: {
+      contours: {
+        title: 'Contour lines on the map',
+        text: 'A button on the right of the map shows or hides them, on every background. There is one every 10\u00a0m, thicker every 50\u00a0m. The altitude is written on them, on more lines as you zoom in. The map buttons now sit one below the other.',
+      },
       bigMap: {
         title: 'A large map, with the profile on it',
         text: 'The 3D map fills most of the page. The elevation profile lies at the bottom of the map and can be hidden. The separate preview is gone: choosing a section brings the map closer, and “On foot” opens in the same place.',

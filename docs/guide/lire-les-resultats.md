@@ -22,8 +22,9 @@ Le cadre **Votre randonnée** résume le parcours sur une ligne : distance (doub
 - Faites glisser la carte pour tourner autour, utilisez la molette ou deux doigts pour zoomer.
 - Cliquez sur un passage coloré pour le choisir. La carte s’en approche, le profil et la liste le suivent.
 - De petites formes en 3D, surmontées d’une icône, montrent les équipements indiqués dans OpenStreetMap : via ferrata, échelle, câble, aménagements pour les mains, pont ou passerelle, pont de route ou de piste. Ce sont des symboles : ni leur taille ni leur forme ne sont celles de l’équipement réel. Survolez une icône, ou touchez-la, pour lire son nom.
-- Les flèches en haut de la carte font défiler les passages. Le bouton en haut à droite montre de nouveau tout le parcours.
+- Les flèches en haut de la carte font défiler les passages. À droite de la carte, le bouton avec un cadre montre de nouveau tout le parcours.
 - Choisissez le fond : **Plan IGN**, **Photo** ou **OpenStreetMap**. La photo aide à voir les arbres et les rochers.
+- À droite de la carte, le bouton des **courbes de niveau** les affiche ou les masque. Il y en a une tous les 10 m, plus épaisse tous les 50 m. L’altitude, en mètres, est écrite sur certaines courbes, et sur davantage quand vous zoomez. Plus elles sont serrées, plus la pente est raide. Là où elles se toucheraient, dans une falaise ou vues de loin, elles s’effacent : leur absence ne veut pas dire que le terrain est plat.
 
 ### Les difficultés écrites sur la carte
 
