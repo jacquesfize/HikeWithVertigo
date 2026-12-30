@@ -148,6 +148,8 @@ export interface OverviewScene {
   visit(from: number, to: number): void
   /** Marks a point while the profile is hovered. */
   hover(sampleIndex: number | null): void
+  /** Section near a point of the page, given as for a mouse event, and its closest sample. */
+  aim(clientX: number, clientY: number): { id: string; sample: number } | null
   /** Height covered by panels at the top and the bottom, CSS pixels. */
   setInsets(top: number, bottom: number): void
   /** Empty blob (size 0) when WebGL is unavailable. */
@@ -157,8 +159,8 @@ export interface OverviewScene {
 
 /** Eye-level walk along one section. */
 export interface WalkScene {
-  /** Same trek object (compared by identity) and section: only recolours the path. */
-  show(trek: TrekAnalysis, scored: ScoredTrek, section: Section): Promise<void>
+  /** Starts at `from`, 0-1. Same trek object (compared by identity) and section: only recolours the path. */
+  show(trek: TrekAnalysis, scored: ScoredTrek, section: Section, from?: number): Promise<void>
   setLayer(layer: MapLayer): Promise<void>
   play(): void
   pause(): void

@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import type { EquipmentTip as Tip, Level, MapLayer, OverviewScene, Spot, TrekAnalysis } from '@/core/types'
-import { canCapture, setCapture } from '@/exports/captures'
-import { useExports } from '@/exports/useExports'
+import { setCapture } from '@/exports/captures'
 import { useFormat } from '@/i18n/format'
 import { useSettings } from '@/stores/settings'
 import { useTrek } from '@/stores/trek'
@@ -12,7 +11,10 @@ import EmptyTrail from './EmptyTrail.vue'
 import ElevationProfile from './ElevationProfile.vue'
 import EquipmentTip from './EquipmentTip.vue'
 import { useFullscreen } from './fullscreen'
+import HeldWalker from './HeldWalker.vue'
 import LevelMark from './LevelMark.vue'
+import { useMedia } from './media'
+import { usePlacing, type Target } from './placing'
 import SceneFrame, { type SceneError } from './SceneFrame.vue'
 import SegmentedControl from './SegmentedControl.vue'
 import SpotLabels from './SpotLabels.vue'
@@ -23,7 +25,6 @@ const store = useTrek()
 const settings = useSettings()
 const { t, level } = useFormat()
 const { expanded, enter, leave } = useFullscreen()
-const { busy, failed: imageFailed, saveImage } = useExports()
 
 const host = ref<HTMLElement | null>(null)
 const scene = shallowRef<OverviewScene | null>(null)
@@ -35,10 +36,7 @@ const error = ref<SceneError | null>(null)
 const spots = shallowRef<{ sections: Spot[]; trail: { x: number; y: number }[] }>({ sections: [], trail: [] })
 const showProfile = ref(true)
 /** A phone held sideways has no room for the map, its buttons and the profile: it starts folded there. */
-const lowScreen = matchMedia('(height < 30rem)')
-const low = ref(lowScreen.matches)
-const onLow = () => { low.value = lowScreen.matches }
-lowScreen.addEventListener('change', onLow)
+const low = useMedia('(height < 30rem)')
 let profileBefore = true
 watch(() => expanded.value && low.value, (tight) => {
   if (tight) profileBefore = showProfile.value
@@ -47,7 +45,11 @@ watch(() => expanded.value && low.value, (tight) => {
 /** The eye-level view opens on request only, after a warning shown once per visit. */
 const walk = ref<'closed' | 'asking' | 'open'>('closed')
 let warned = false
-const walkButton = ref<HTMLButtonElement | null>(null)
+/** Sample the walk starts from; unset for the start of the section. */
+const walkFrom = ref<number>()
+/** With a mouse the walker is put down on the map. Fingers would hide the place: the chosen section has its own button. */
+const mouse = useMedia('(hover: hover) and (pointer: fine)')
+const { mode: placing, at: walkerAt, target, button: walker, mapClick, cancel: putBack } = usePlacing({ aim, drop: walkAt })
 /** Panels lying over the map: the view is centred in what they leave free. */
 const head = ref<HTMLElement | null>(null)
 const bar = ref<HTMLElement | null>(null)
@@ -83,7 +85,32 @@ watch([host, bar, foot, tools], (elements) => {
   for (const e of elements) if (e) observer.observe(e)
 }, { flush: 'post' })
 
-const openWalk = () => { walk.value = warned ? 'open' : 'asking' }
+/** Section under a point of the page: its label, or its line on the map. */
+function aim(x: number, y: number): Target | null {
+  const element = document.elementFromPoint(x, y)
+  const label = element?.closest<HTMLElement>('[data-section]')
+  if (label) return label.dataset.section ? { id: label.dataset.section } : null
+  return element && host.value?.contains(element) ? (scene.value?.aim(x, y) ?? null) : null
+}
+async function walkAt({ id, sample }: Target) {
+  if (id !== store.selected?.id) store.select(id)
+  // Choosing another section closes the walk first
+  await nextTick()
+  openWalk(sample)
+}
+function openWalk(from?: number) {
+  walkFrom.value = from
+  walk.value = warned ? 'open' : 'asking'
+}
+/** The keyboard cannot aim at the map: it opens the chosen section. */
+function onWalker(e: MouseEvent) {
+  const section = store.selected ?? store.sections[0]
+  if (e.detail === 0 && section) void walkAt({ id: section.id })
+  else walker.click(e)
+}
+const targetNumber = computed(() => store.sections.findIndex((s) => s.id === target.value?.id) + 1)
+// The point of the trail where the walker would stand, on the map and the profile
+watch(target, (now) => { store.hovered = now?.sample ?? null })
 function startWalk() {
   warned = true
   walk.value = 'open'
@@ -91,7 +118,7 @@ function startWalk() {
 async function closeWalk() {
   walk.value = 'closed'
   await nextTick()
-  walkButton.value?.focus({ preventScroll: true })
+  head.value?.parentElement?.querySelector<HTMLElement>('[data-walk]')?.focus({ preventScroll: true })
 }
 
 async function create() {
@@ -141,7 +168,10 @@ watch(() => store.picks, () => {
 })
 watch(() => store.selected?.id, () => { if (shown.value && picked) scene.value?.select(store.selected) })
 // Another section always opens from afar: nobody lands on a ledge unasked.
-watch([() => store.analysis, () => store.selected?.id], () => { walk.value = 'closed' })
+watch([() => store.analysis, () => store.selected?.id], () => {
+  walk.value = 'closed'
+  putBack()
+})
 watch(() => store.visited, (place) => { if (shown.value && place) scene.value?.visit(place.from, place.to) })
 watch(() => store.hovered, (i) => { if (shown.value) scene.value?.hover(i) })
 watch(() => settings.layer, (layer) => {
@@ -151,7 +181,6 @@ watch(() => settings.layer, (layer) => {
 watch(() => settings.contours, (shown) => scene.value?.setContours(shown))
 onBeforeUnmount(() => {
   gone = true
-  lowScreen.removeEventListener('change', onLow)
   void leave()
   observer.disconnect()
   setCapture('map', null)
@@ -160,7 +189,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <SceneFrame :class="{ expanded }" :title="t('map.title')" :empty="!store.analysis" :loading="loading" :error="error" @retry="show" @dismiss="error = null">
+  <SceneFrame :class="{ expanded, placing: placing !== 'idle' }" :title="t('map.title')" :empty="!store.analysis" :loading="loading" :error="error" @retry="show" @dismiss="error = null" @click.capture="mapClick">
     <template #host><div ref="host" class="scene-host absolute inset-0" /></template>
     <template #empty>
       <EmptyTrail class="order-last mt-auto h-40 w-full sm:absolute sm:h-auto sm:inset-x-0 sm:bottom-0" />
@@ -171,7 +200,7 @@ onBeforeUnmount(() => {
       </div>
     </template>
 
-    <SpotLabels :spots="spots.sections" :trail="spots.trail" :area="free" />
+    <SpotLabels :spots="spots.sections" :trail="spots.trail" :area="free" :walkable="!mouse" @walk="openWalk()" />
 
     <div ref="head" class="pointer-events-none absolute inset-x-2.5 top-2.5 flex items-start gap-2 max-sm:gap-1.5">
       <div ref="bar" class="flex min-w-0 grow flex-wrap items-start gap-2 *:pointer-events-auto">
@@ -182,16 +211,15 @@ onBeforeUnmount(() => {
           {{ store.selected ? t('passage.current', { n: index + 1, total: store.sections.length }) : t('passage.count', { n: store.sections.length }, store.sections.length) }}
         </p>
         <button type="button" class="btn btn-round" :disabled="store.sections.length < 2" :aria-label="t('passage.next')" @click="store.selectNext(1)"><AppIcon name="next" /></button>
-        <button v-if="store.selected" ref="walkButton" type="button" class="walk btn-text" @click="openWalk"><AppIcon name="walk" /><span>{{ t('walk.open') }}</span></button>
       </div>
-        <p v-if="imageFailed" class="chip order-last basis-full px-3 py-2 text-sm" role="alert">{{ t('exports.failed') }}</p>
       </div>
       <!-- The button that comes and goes is last, so that the others never move. -->
       <div ref="tools" class="flex flex-none flex-col gap-2 *:pointer-events-auto max-sm:gap-1">
         <button
-          v-if="store.analysis" type="button" class="btn btn-round chip image" :disabled="!canCapture || busy" :aria-label="t('exports.image')"
-          :title="canCapture ? t('exports.image') : t('exports.needScene')" @click="saveImage"
-        ><AppIcon name="image" /></button>
+          v-if="mouse && store.sections.length" type="button" class="btn btn-round chip toggle walker" data-walk :aria-pressed="placing !== 'idle'" :aria-label="t('walk.open')"
+          :title="t('walk.hint')" @pointerdown="walker.pointerdown" @pointermove="walker.pointermove" @pointerup="walker.pointerup"
+          @pointercancel="walker.pointercancel" @click="onWalker"
+        ><AppIcon name="walk" /></button>
         <button
           v-if="store.analysis" type="button" class="btn btn-round chip toggle" :aria-pressed="settings.contours" :aria-label="t('map.contours')"
           :title="t('map.contoursHint')" @click="settings.contours = !settings.contours"
@@ -231,8 +259,13 @@ onBeforeUnmount(() => {
         <button type="button" class="btn btn-text" @click="closeWalk">{{ t('walk.noticeStay') }}</button>
       </div>
     </div>
-    <WalkView v-if="walk === 'open'" @close="closeWalk" />
+    <WalkView v-if="walk === 'open'" :from="walkFrom" @close="closeWalk" />
     <EquipmentTip v-if="tip" :tip="tip" />
+
+    <p v-if="placing !== 'idle'" class="chip pointer-events-none absolute top-16 left-1/2 -translate-x-1/2 px-3 py-2 text-sm font-semibold whitespace-nowrap" role="status">
+      {{ targetNumber ? t('walk.dropOn', { n: targetNumber }) : t('walk.dropHint') }}
+    </p>
+    <HeldWalker v-if="placing !== 'idle' && walkerAt" v-bind="walkerAt" :ready="!!target" />
   </SceneFrame>
 </template>
 
@@ -240,15 +273,17 @@ onBeforeUnmount(() => {
 /* Above everything else on the page. Its usual smallest height would overflow a phone held sideways. */
 .expanded { position: fixed; inset: 0; z-index: 40; min-height: 0; border: 0; border-radius: 0; }
 .layers { white-space: nowrap; }
+/* Moved by the pointer, also with a finger on a screen that takes both. */
+.walker { touch-action: none; cursor: grab; }
+.placing, .placing :deep(*) { cursor: grabbing !important; }
+/* It has left its button, which stays in place. */
+.walker[aria-pressed='true'] svg { opacity: 0.35; }
 /* As tall as the others for a finger, but this line must fit on a phone. */
 .steps .btn-round { width: 2.5rem; }
 @media (width < 23.4rem) { .steps .btn-round { width: 2rem; } }
-.image:disabled { opacity: 1; }
 .toggle[aria-pressed='true'] { border-color: var(--color-primary-dark); background: var(--color-primary); color: #fff; }
 .toggle[aria-pressed='true']:hover { background: var(--color-primary-hover); }
-.walk { display: flex; align-items: center; gap: 0.25rem; min-height: 2.5rem; padding-inline: 0.5rem 0.75rem; border-left: 1px solid var(--color-line); font-size: 0.875rem; font-weight: 700; }
 @media (width < 26rem) {
-  .walk { padding-inline: 0.25rem 0.375rem; }
   .layers { font-size: 0.8125rem; }
   .layers :deep(span) { padding-inline: 0.625rem; }
 }

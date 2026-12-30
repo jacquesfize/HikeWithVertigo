@@ -66,6 +66,8 @@ GPX -> core/gpx, core/track (sample every 10 m)
   groups neighbouring sections and places the labels; `setInsets` centres the view in what the panels leave free.
 - Contour lines are drawn by the terrain shader (`three/terrain.ts`) from the height of each pixel; `three/contours.ts` writes
   altitudes on them once the camera rests. Both terrains share one `contours` uniform.
+- Eye-level view: with a mouse, the walker is dragged (or clicked) from its button onto a section (`components/placing.ts`, drawn as cloth by
+  `HeldWalker.vue`); on touch screens the label of the chosen section has a button instead.
 - Full screen (`components/fullscreen.ts`) is CSS over the page, plus the browser's own mode on the whole document where allowed.
 - The eye-level walk (`three/walkScene.ts`, `WalkView.vue`) is created on request, over the map.
 - Never import `services/elevation` in the page: its computing would freeze it. 3D views use
@@ -119,6 +121,7 @@ starts or goes, so do not crop them to the trail:
 4. For loading changes, also try a hike of about 10 km (the analysis took 8 to 21 s, depending on how busy IGN is).
 5. After changing a threshold or formula, run `tables` and reread `docs/calcul`: only numbers are checked.
 6. After a visible change, redo the affected doc screenshots by name and look at them.
+   Redo `nouveautes` only when the news dialog itself changes (design or behaviour), not for new items in it.
 
 Not tested yet: Safari, Firefox, real phones, very long hikes.
 

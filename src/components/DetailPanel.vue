@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
+import { canCapture } from '@/exports/captures'
 import { useExports } from '@/exports/useExports'
 import { useFormat } from '@/i18n/format'
 import { useTrek } from '@/stores/trek'
@@ -12,7 +13,7 @@ import { revealMap } from './reveal'
 
 const store = useTrek()
 const { t, length, km, level, percent, reason } = useFormat()
-const { busy, failed, saveGpx, saveReport } = useExports()
+const { busy, failed, saveGpx, saveReport, saveImage } = useExports()
 const list = ref<HTMLElement | null>(null)
 const showLimits = ref(false)
 const calculation = useTemplateRef('calculation')
@@ -86,16 +87,22 @@ watch(() => store.selected?.id, async () => {
     </div>
     <div v-if="store.analysis && store.scored" class="mt-3 border-t border-line pt-3">
       <div class="flex gap-2" role="group" :aria-label="t('exports.title')">
-        <button type="button" class="btn btn-plain flex-1 px-3 text-sm" :aria-label="t('exports.gpx')" :title="t('exports.gpx')" @click="saveGpx"><AppIcon name="gpx" />{{ t('exports.gpxShort') }}</button>
-        <button type="button" class="btn btn-plain flex-1 px-3 text-sm" :aria-label="t('exports.report')" :title="t('exports.report')" :disabled="busy" @click="saveReport"><AppIcon name="print" />{{ t('exports.reportShort') }}</button>
+        <button type="button" class="btn btn-plain export" :aria-label="t('exports.gpx')" :title="t('exports.gpx')" @click="saveGpx"><AppIcon name="gpx" />{{ t('exports.gpxShort') }}</button>
+        <button type="button" class="btn btn-plain export" :aria-label="t('exports.report')" :title="t('exports.report')" :disabled="busy" @click="saveReport"><AppIcon name="print" />{{ t('exports.reportShort') }}</button>
+        <button
+          type="button" class="btn btn-plain export" :aria-label="t('exports.image')" :title="canCapture ? t('exports.image') : t('exports.needScene')"
+          :disabled="!canCapture || busy" @click="saveImage"
+        ><AppIcon name="image" />{{ t('exports.imageShort') }}</button>
       </div>
-      <p v-if="failed" role="alert" class="mt-2 text-sm">{{ t('exports.reportFailed') }}</p>
+      <p v-if="failed" role="alert" class="mt-2 text-sm">{{ t(failed === 'image' ? 'exports.failed' : 'exports.reportFailed') }}</p>
     </div>
     <CalculationDialog v-if="store.analysis && store.scored" ref="calculation" />
   </BasePanel>
 </template>
 
 <style scoped>
+/* The name under its icon: three of them fit in the narrow column. */
+.export { flex: 1 1 0; flex-direction: column; gap: 0.125rem; padding-inline: 0.25rem; font-size: 0.875rem; white-space: nowrap; }
 .row {
   display: flex;
   gap: 0.75rem;

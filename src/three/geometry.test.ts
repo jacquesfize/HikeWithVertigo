@@ -76,7 +76,10 @@ describe('camera', () => {
     camera.position.copy(peak).add(new Vector3(0, 1500, 1500))
     camera.lookAt(peak)
     const size = { width: 600, height: 600 }
-    expect(nearestSection(scored.sections, points, camera, size, 300, 308)?.id).toBe('120-150')
+    expect(nearestSection(scored.sections, points, camera, size, 300, 308)?.section.id).toBe('120-150')
+    const { sample } = nearestSection(scored.sections, points, camera, size, 300, 308)!
+    expect(sample).toBeGreaterThanOrEqual(120)
+    expect(sample).toBeLessThanOrEqual(150)
     expect(nearestSection(scored.sections, points, camera, size, 300, 400)).toBeNull()
   })
 })

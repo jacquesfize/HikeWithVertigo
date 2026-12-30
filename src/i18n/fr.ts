@@ -56,6 +56,7 @@ export const fr = {
     reportShort: 'Rapport',
     reportFailed: 'Le rapport n’a pas pu être créé. Réessayez.',
     image: 'Image PNG',
+    imageShort: 'Image',
     needScene: 'L’image sera disponible une fois la carte 3D affichée.',
     failed: 'L’image n’a pas pu être créée. Attendez la fin du chargement de la carte, puis réessayez.',
     wptName: '{n}. {level}',
@@ -121,6 +122,10 @@ export const fr = {
   walk: {
     title: 'Le passage à hauteur des yeux',
     open: 'À pied',
+    hint: 'À pied\u00a0: faites glisser le bonhomme sur un passage, ou cliquez ici puis sur le passage',
+    openSection: 'Voir le passage {n} à pied',
+    dropHint: 'Posez le bonhomme sur un passage coloré',
+    dropOn: 'Voir le passage {n} à pied',
     back: 'Revenir à la carte',
     play: 'Avancer',
     pause: 'Mettre en pause',
@@ -214,11 +219,15 @@ export const fr = {
     items: {
       contours: {
         title: 'Les courbes de niveau sur la carte',
-        text: 'Un bouton à droite de la carte les affiche ou les masque, sur tous les fonds. Il y en a une tous les 10\u00a0m, plus épaisse tous les 50\u00a0m. L’altitude est écrite dessus, sur davantage de courbes quand vous zoomez. Les boutons de la carte sont maintenant les uns sous les autres.',
+        text: 'Un bouton à droite de la carte les affiche ou les masque, sur tous les fonds. Il y en a une tous les 10\u00a0m, plus épaisse tous les 50\u00a0m. L’altitude est écrite dessus, sur davantage de courbes quand vous zoomez. Les boutons de la carte sont maintenant les uns sous les autres, et l’image PNG a rejoint les autres exports, sous la liste des passages.',
       },
       fullscreen: {
         title: 'La carte en plein écran',
         text: 'Un bouton à droite de la carte l’agrandit à tout l’écran, avec le profil et les passages. Le même bouton ou la touche Échap ramène à la page. «\u00a0Voir tout le parcours\u00a0» a une nouvelle icône, en forme de sentier.',
+      },
+      walker: {
+        title: 'Posez le bonhomme pour voir un passage à pied',
+        text: 'Sur ordinateur, faites glisser le bonhomme, à droite de la carte, jusqu’au passage à voir\u00a0: la vue commence là où vous le posez. Sur téléphone, touchez le bonhomme dans l’étiquette du passage choisi.',
       },
       bigMap: {
         title: 'Une grande carte, avec le profil dessus',

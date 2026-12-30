@@ -1,5 +1,5 @@
 <script lang="ts">
-const PATHS = {
+export const ICONS = {
   file: 'M6 3h8l5 5v13H6zM14 3v5h5M12.5 18v-6.5M9.5 14l3-3 3 3',
   gpx: 'M3 21h11a3.5 3.5 0 0 0 0-7H6M16.5 11c-3-3-4.5-4.5-4.5-6a4.5 4 0 0 1 9 0c0 1.5-1.5 3-4.5 6zM16.5 5h.01',
   print: 'M7 9V3h10v6M7 17H4V9h16v8h-3M7 14h10v7H7z',
@@ -24,7 +24,7 @@ const PATHS = {
   menu: 'M4 6h16M4 12h16M4 18h16',
   close: 'M6 6l12 12M18 6L6 18',
 }
-export type IconName = keyof typeof PATHS
+export type IconName = keyof typeof ICONS
 </script>
 <script setup lang="ts">
 defineProps<{ name: IconName }>()
@@ -32,6 +32,6 @@ defineProps<{ name: IconName }>()
 
 <template>
   <svg viewBox="0 0 24 24" width="20" height="20" class="shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-    <path :d="PATHS[name]" />
+    <path :d="ICONS[name]" />
   </svg>
 </template>

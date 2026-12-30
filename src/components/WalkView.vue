@@ -9,6 +9,7 @@ import EquipmentTip from './EquipmentTip.vue'
 import SceneFrame, { type SceneError } from './SceneFrame.vue'
 
 /** The selected section seen while walking on it. Lies over the map, which waits underneath. */
+const props = defineProps<{ /** Sample to start from; the start of the section by default. */ from?: number }>()
 defineEmits<{ close: [] }>()
 const store = useTrek()
 const settings = useSettings()
@@ -54,7 +55,8 @@ async function show() {
       })
       await scene.value.setLayer(settings.layer)
     }
-    await scene.value.show(analysis, scored, selected)
+    const from = props.from === undefined ? 0 : (analysis.samples[props.from]!.dist - selected.startDist) / (selected.length || 1)
+    await scene.value.show(analysis, scored, selected, Math.min(1, Math.max(0, from)))
   } catch {
     error.value ??= scene.value ? 'terrain' : 'webgl'
   }

@@ -17,13 +17,15 @@ import { createTrail, createTrailStyle, type Trail } from './trail'
 
 /** A press that moves further than this is a drag, pixels. */
 const DRAG = 6
+/** The walker is put down less precisely than a click, pixels. */
+const AIM = 30
 
 export function createOverviewScene(host: HTMLElement, callbacks: SceneCallbacks = {}): OverviewScene {
   const stage = createStage(host, () => callbacks.onError?.('webgl'))
   if (!stage) {
     queueMicrotask(() => callbacks.onError?.('webgl'))
     return {
-      setTrek: async () => {}, setLevels() {}, setLayer: async () => {}, setContours() {}, select() {}, visit() {}, hover() {}, setInsets() {},
+      setTrek: async () => {}, setLevels() {}, setLayer: async () => {}, setContours() {}, select() {}, visit() {}, hover() {}, aim: () => null, setInsets() {},
       capture: async () => new Blob([], { type: 'image/png' }), dispose() {},
     }
   }
@@ -211,11 +213,11 @@ export function createOverviewScene(host: HTMLElement, callbacks: SceneCallbacks
 
   // Picking
   let press: { x: number; y: number; id: number } | null = null
-  function sectionUnder(event: PointerEvent): Section | null {
+  function sectionUnder(event: { clientX: number; clientY: number }, tolerance?: number) {
     if (!trail || !scored || scored.levels.length !== trail.points.length) return null
     const box = canvas.getBoundingClientRect()
     return nearestSection(
-      scored.sections, trail.points, camera, stage!.size, event.clientX - box.left, event.clientY - box.top,
+      scored.sections, trail.points, camera, stage!.size, event.clientX - box.left, event.clientY - box.top, tolerance,
     )
   }
   const onDown = (event: PointerEvent) => {
@@ -228,8 +230,8 @@ export function createOverviewScene(host: HTMLElement, callbacks: SceneCallbacks
   const onUp = (event: PointerEvent) => {
     const isClick = press?.id === event.pointerId
     press = null
-    const section = isClick ? sectionUnder(event) : null
-    if (section) callbacks.onSelect?.(section.id)
+    const under = isClick ? sectionUnder(event) : null
+    if (under) callbacks.onSelect?.(under.section.id)
   }
   const onCancel = () => { press = null }
   canvas.addEventListener('pointerdown', onDown)
@@ -333,6 +335,10 @@ export function createOverviewScene(host: HTMLElement, callbacks: SceneCallbacks
       hovered = index
       placeDot()
       stage.invalidate()
+    },
+    aim(clientX, clientY) {
+      const under = sectionUnder({ clientX, clientY }, AIM)
+      return under && { id: under.section.id, sample: under.sample }
     },
     setInsets: (top, bottom) => stage.setInsets(top, bottom),
     capture: () => stage.capture(),

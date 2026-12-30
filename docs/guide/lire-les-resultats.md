@@ -39,7 +39,12 @@ Il est posé en bas de la carte. Ses numéros sont ceux des étiquettes et de la
 
 ## À pied
 
-**À pied**, en haut de la carte, montre le passage choisi à hauteur des yeux. Comme cette vue peut être désagréable, l’application prévient avant de l’ouvrir la première fois. Vous pouvez avancer avec le bouton de lecture ou le curseur, et **revenir à la carte** à tout moment.
+Cette vue montre un passage à hauteur des yeux.
+
+- **Sur ordinateur**, prenez le bonhomme, en haut à droite de la carte, et faites-le glisser jusqu’à un passage coloré ou son étiquette. Un point sur le sentier et sur le profil montre l’endroit visé : la vue commence là. Vous pouvez aussi cliquer sur le bonhomme, puis sur le passage ; entre les deux, la carte peut encore tourner et zoomer. La touche Échap repose le bonhomme. Au clavier, le bouton ouvre le passage choisi.
+- **Sur téléphone ou tablette**, touchez le bonhomme dans l’étiquette du passage choisi.
+
+Comme cette vue peut être désagréable, l’application prévient avant de l’ouvrir la première fois. Vous pouvez avancer avec le bouton de lecture ou le curseur, et **revenir à la carte** à tout moment.
 
 ![Vue à hauteur des yeux : le sentier longe une pente raide sous une falaise](../images/a-pied.webp)
 

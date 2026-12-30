@@ -59,6 +59,7 @@ export const en: Messages<typeof fr> = {
     reportShort: 'Report',
     reportFailed: 'The report could not be created. Try again.',
     image: 'PNG image',
+    imageShort: 'Image',
     needScene: 'The image will be available once the 3D map is shown.',
     failed: 'The image could not be created. Wait for the map to finish loading, then try again.',
     wptName: '{n}. {level}',
@@ -124,6 +125,10 @@ export const en: Messages<typeof fr> = {
   walk: {
     title: 'The section at eye level',
     open: 'On foot',
+    hint: 'On foot: drag the walker onto a section, or click here and then on the section',
+    openSection: 'See section {n} on foot',
+    dropHint: 'Put the walker down on a coloured section',
+    dropOn: 'See section {n} on foot',
     back: 'Back to the map',
     play: 'Move forward',
     pause: 'Pause',
@@ -217,11 +222,15 @@ export const en: Messages<typeof fr> = {
     items: {
       contours: {
         title: 'Contour lines on the map',
-        text: 'A button on the right of the map shows or hides them, on every background. There is one every 10\u00a0m, thicker every 50\u00a0m. The altitude is written on them, on more lines as you zoom in. The map buttons now sit one below the other.',
+        text: 'A button on the right of the map shows or hides them, on every background. There is one every 10\u00a0m, thicker every 50\u00a0m. The altitude is written on them, on more lines as you zoom in. The map buttons now sit one below the other, and the PNG image has joined the other exports, under the list of sections.',
       },
       fullscreen: {
         title: 'The map in full screen',
         text: 'A button on the right of the map enlarges it to the whole screen, with the profile and the sections. The same button or the Escape key brings the page back. “Show the whole route” has a new icon, shaped like a path.',
+      },
+      walker: {
+        title: 'Put the walker down to see a section on foot',
+        text: 'On a computer, drag the walker, on the right of the map, to the section you want to see: the view starts where you put it down. On a phone, tap the walker in the label of the chosen section.',
       },
       bigMap: {
         title: 'A large map, with the profile on it',

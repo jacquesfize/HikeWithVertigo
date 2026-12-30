@@ -161,7 +161,7 @@ export function createWalkScene(host: HTMLElement, callbacks: SceneCallbacks = {
       yaw = 0
       pitch = -0.08
       if (path) {
-        standAt(path.from)
+        standAt(ratio)
         report()
       }
       void loadSurroundings()
@@ -235,7 +235,7 @@ export function createWalkScene(host: HTMLElement, callbacks: SceneCallbacks = {
   }
 
   return {
-    show(trek, scored, section) {
+    show(trek, scored, section, from = 0) {
       // A settings change keeps the same stretch: only the colours differ.
       if (current && !failed && current.trek === trek && current.section.id === section.id) {
         current.section = section
@@ -245,7 +245,7 @@ export function createWalkScene(host: HTMLElement, callbacks: SceneCallbacks = {
       jobs.cancelAll()
       stop()
       clear()
-      ratio = 0
+      ratio = from
       failed = false
       current = { trek, section }
       loading = load(trek, scored, section)

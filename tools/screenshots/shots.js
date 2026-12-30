@@ -51,7 +51,8 @@ export const shots = [
     name: 'a-pied', page: 'desktop', about: 'Section at eye level',
     take: async (page) => {
       await pickSection(page, LEDGE)
-      await page.getByRole('button', { name: 'À pied', exact: true }).click()
+      // With the keyboard it opens the chosen section, without aiming at the map
+      await page.getByRole('button', { name: 'À pied', exact: true }).press('Enter')
       // The notice is shown once per visit
       const start = page.getByRole('button', { name: 'Voir à pied' })
       if (await start.isVisible()) await start.click()

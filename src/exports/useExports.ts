@@ -11,12 +11,13 @@ import { printReport } from './report'
 /** Shared: the image and the report both take a picture of the map, one at a time. */
 const busy = ref(false)
 
-/** The exports, for the buttons that sit next to what each one produces. */
+/** The exports, for the buttons under the list of sections. */
 export function useExports() {
   const store = useTrek()
   const settings = useSettings()
   const { t, level, reason } = useFormat()
-  const failed = ref(false)
+  /** What could not be made. */
+  const failed = ref<'report' | 'image' | null>(null)
   const name = computed(() => store.analysis?.name ?? store.fileName ?? 'HikeWithVertigo')
 
   function saveGpx() {
@@ -28,19 +29,19 @@ export function useExports() {
     download(new Blob([xml], { type: 'application/gpx+xml' }), `${slug(name.value)}-vertigo.gpx`)
   }
 
-  async function run(task: () => Promise<void>) {
+  async function run(kind: 'report' | 'image', task: () => Promise<void>) {
     busy.value = true
-    failed.value = false
+    failed.value = null
     try {
       await task()
     } catch {
-      failed.value = true
+      failed.value = kind
     }
     busy.value = false
   }
-  const saveReport = () => run(printReport)
+  const saveReport = () => run('report', printReport)
   const saveImage = () =>
-    run(async () => {
+    run('image', async () => {
       const image = await buildImage(name.value, creditText(t, settings.layer, store.analysis?.terrain))
       download(image, `${slug(name.value)}-vertigo.png`)
     })

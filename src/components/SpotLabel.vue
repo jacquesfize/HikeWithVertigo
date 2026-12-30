@@ -9,14 +9,14 @@ import LevelMark from './LevelMark.vue'
  * Label of one section on the map: every criterion once chosen, otherwise the main one. The compact one only
  * has a number and a level, and may stand for the sections `n` to `last`.
  */
-const props = defineProps<{ section: Section; n: number; last?: number; level?: Level; selected?: boolean; compact?: boolean }>()
+const props = defineProps<{ section: Section; n: number; last?: number; level?: Level; selected?: boolean; compact?: boolean; /** Leaves room for the walk button. */ walkable?: boolean }>()
 const store = useTrek()
 const { t, km, metres, length, level, criterion } = useFormat()
 const number = computed(() => (props.last && props.last > props.n ? t('map.group', { from: props.n, to: props.last }) : props.n))
 </script>
 
 <template>
-  <span class="label" :class="{ selected, compact }">
+  <span class="label" :class="{ selected, compact, walkable }">
     <span class="number">{{ number }}</span>
     <span v-if="selected" class="min-w-0">
       <b class="flex items-center gap-1.5 text-sm">{{ level(section.level) }}<LevelMark :level="section.level" /></b>
@@ -49,5 +49,6 @@ const number = computed(() => (props.last && props.last > props.n ? t('map.group
 .selected { align-items: flex-start; gap: 0.5rem; padding: 0.375rem 0.625rem 0.375rem 0.375rem; border-color: var(--color-primary); border-width: 2px; font-size: 0.8125rem; }
 .number { flex: none; min-width: 1.25rem; height: 1.25rem; border-radius: 3px; font-weight: 700; line-height: 1.25rem; text-align: center; }
 .compact .number { min-width: 0; white-space: nowrap; }
+.walkable { min-height: 3.25rem; max-width: 17.25rem; padding-right: 3.5rem; }
 .selected .number { background: var(--color-primary); color: #fff; }
 </style>
