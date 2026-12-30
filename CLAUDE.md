@@ -66,6 +66,7 @@ GPX -> core/gpx, core/track (sample every 10 m)
   groups neighbouring sections and places the labels; `setInsets` centres the view in what the panels leave free.
 - Contour lines are drawn by the terrain shader (`three/terrain.ts`) from the height of each pixel; `three/contours.ts` writes
   altitudes on them once the camera rests. Both terrains share one `contours` uniform.
+- Full screen (`components/fullscreen.ts`) is CSS over the page, plus the browser's own mode on the whole document where allowed.
 - The eye-level walk (`three/walkScene.ts`, `WalkView.vue`) is created on request, over the map.
 - Never import `services/elevation` in the page: its computing would freeze it. 3D views use
   `services/terrain`, which runs it in `workers/terrain.worker`; the analysis has its own worker.

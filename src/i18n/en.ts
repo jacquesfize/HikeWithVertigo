@@ -94,6 +94,8 @@ export const en: Messages<typeof fr> = {
     contours: 'Contour lines',
     contoursHint: 'Contour lines: one every 10\u00a0m, thicker every 50\u00a0m',
     layer: { ign: 'IGN map', photo: 'Photo', osm: 'OpenStreetMap' },
+    fullscreen: 'Full screen',
+    leaveFullscreen: 'Leave full screen',
     whole: 'Show the whole route',
     legend: 'Difficulty levels',
     facts: 'km {km}, {length}, alt. {altitude}',
@@ -216,6 +218,10 @@ export const en: Messages<typeof fr> = {
       contours: {
         title: 'Contour lines on the map',
         text: 'A button on the right of the map shows or hides them, on every background. There is one every 10\u00a0m, thicker every 50\u00a0m. The altitude is written on them, on more lines as you zoom in. The map buttons now sit one below the other.',
+      },
+      fullscreen: {
+        title: 'The map in full screen',
+        text: 'A button on the right of the map enlarges it to the whole screen, with the profile and the sections. The same button or the Escape key brings the page back. “Show the whole route” has a new icon, shaped like a path.',
       },
       bigMap: {
         title: 'A large map, with the profile on it',

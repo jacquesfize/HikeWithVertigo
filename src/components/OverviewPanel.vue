@@ -11,6 +11,7 @@ import type { LabelArea } from './labels'
 import EmptyTrail from './EmptyTrail.vue'
 import ElevationProfile from './ElevationProfile.vue'
 import EquipmentTip from './EquipmentTip.vue'
+import { useFullscreen } from './fullscreen'
 import LevelMark from './LevelMark.vue'
 import SceneFrame, { type SceneError } from './SceneFrame.vue'
 import SegmentedControl from './SegmentedControl.vue'
@@ -21,6 +22,7 @@ const LEGEND: Level[] = [4, 3, 2, 1]
 const store = useTrek()
 const settings = useSettings()
 const { t, level } = useFormat()
+const { expanded, enter, leave } = useFullscreen()
 const { busy, failed: imageFailed, saveImage } = useExports()
 
 const host = ref<HTMLElement | null>(null)
@@ -32,6 +34,16 @@ const tip = shallowRef<Tip | null>(null)
 const error = ref<SceneError | null>(null)
 const spots = shallowRef<{ sections: Spot[]; trail: { x: number; y: number }[] }>({ sections: [], trail: [] })
 const showProfile = ref(true)
+/** A phone held sideways has no room for the map, its buttons and the profile: it starts folded there. */
+const lowScreen = matchMedia('(height < 30rem)')
+const low = ref(lowScreen.matches)
+const onLow = () => { low.value = lowScreen.matches }
+lowScreen.addEventListener('change', onLow)
+let profileBefore = true
+watch(() => expanded.value && low.value, (tight) => {
+  if (tight) profileBefore = showProfile.value
+  showProfile.value = tight ? false : profileBefore
+})
 /** The eye-level view opens on request only, after a warning shown once per visit. */
 const walk = ref<'closed' | 'asking' | 'open'>('closed')
 let warned = false
@@ -139,6 +151,8 @@ watch(() => settings.layer, (layer) => {
 watch(() => settings.contours, (shown) => scene.value?.setContours(shown))
 onBeforeUnmount(() => {
   gone = true
+  lowScreen.removeEventListener('change', onLow)
+  void leave()
   observer.disconnect()
   setCapture('map', null)
   scene.value?.dispose()
@@ -146,7 +160,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <SceneFrame :title="t('map.title')" :empty="!store.analysis" :loading="loading" :error="error" @retry="show" @dismiss="error = null">
+  <SceneFrame :class="{ expanded }" :title="t('map.title')" :empty="!store.analysis" :loading="loading" :error="error" @retry="show" @dismiss="error = null">
     <template #host><div ref="host" class="scene-host absolute inset-0" /></template>
     <template #empty>
       <EmptyTrail class="order-last mt-auto h-40 w-full sm:absolute sm:h-auto sm:inset-x-0 sm:bottom-0" />
@@ -173,7 +187,7 @@ onBeforeUnmount(() => {
         <p v-if="imageFailed" class="chip order-last basis-full px-3 py-2 text-sm" role="alert">{{ t('exports.failed') }}</p>
       </div>
       <!-- The button that comes and goes is last, so that the others never move. -->
-      <div ref="tools" class="flex flex-none flex-col gap-2 *:pointer-events-auto">
+      <div ref="tools" class="flex flex-none flex-col gap-2 *:pointer-events-auto max-sm:gap-1">
         <button
           v-if="store.analysis" type="button" class="btn btn-round chip image" :disabled="!canCapture || busy" :aria-label="t('exports.image')"
           :title="canCapture ? t('exports.image') : t('exports.needScene')" @click="saveImage"
@@ -182,6 +196,10 @@ onBeforeUnmount(() => {
           v-if="store.analysis" type="button" class="btn btn-round chip toggle" :aria-pressed="settings.contours" :aria-label="t('map.contours')"
           :title="t('map.contoursHint')" @click="settings.contours = !settings.contours"
         ><AppIcon name="contours" /></button>
+        <button
+          v-if="store.analysis" type="button" class="btn btn-round chip" :aria-label="expanded ? t('map.leaveFullscreen') : t('map.fullscreen')"
+          :title="expanded ? t('map.leaveFullscreen') : t('map.fullscreen')" @click="expanded ? leave() : enter()"
+        ><AppIcon :name="expanded ? 'fullscreenExit' : 'fullscreen'" /></button>
         <button
           v-if="store.selected || store.visited" type="button" class="btn btn-round chip" :aria-label="t('map.whole')" :title="t('map.whole')"
           @click="store.select(null)"
@@ -219,6 +237,8 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
+/* Above everything else on the page. Its usual smallest height would overflow a phone held sideways. */
+.expanded { position: fixed; inset: 0; z-index: 40; min-height: 0; border: 0; border-radius: 0; }
 .layers { white-space: nowrap; }
 /* As tall as the others for a finger, but this line must fit on a phone. */
 .steps .btn-round { width: 2.5rem; }

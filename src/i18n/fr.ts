@@ -91,6 +91,8 @@ export const fr = {
     contours: 'Courbes de niveau',
     contoursHint: 'Courbes de niveau\u00a0: une tous les 10\u00a0m, plus épaisse tous les 50\u00a0m',
     layer: { ign: 'Plan IGN', photo: 'Photo', osm: 'OpenStreetMap' },
+    fullscreen: 'Plein écran',
+    leaveFullscreen: 'Quitter le plein écran',
     whole: 'Voir tout le parcours',
     legend: 'Niveaux de difficulté',
     facts: 'km {km}, {length}, alt. {altitude}',
@@ -213,6 +215,10 @@ export const fr = {
       contours: {
         title: 'Les courbes de niveau sur la carte',
         text: 'Un bouton à droite de la carte les affiche ou les masque, sur tous les fonds. Il y en a une tous les 10\u00a0m, plus épaisse tous les 50\u00a0m. L’altitude est écrite dessus, sur davantage de courbes quand vous zoomez. Les boutons de la carte sont maintenant les uns sous les autres.',
+      },
+      fullscreen: {
+        title: 'La carte en plein écran',
+        text: 'Un bouton à droite de la carte l’agrandit à tout l’écran, avec le profil et les passages. Le même bouton ou la touche Échap ramène à la page. «\u00a0Voir tout le parcours\u00a0» a une nouvelle icône, en forme de sentier.',
       },
       bigMap: {
         title: 'Une grande carte, avec le profil dessus',

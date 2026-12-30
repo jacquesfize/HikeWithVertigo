@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, watchEffect } from 'vue'
 import { useI18n } from 'vue-i18n'
 import BrandPanel from '@/components/BrandPanel.vue'
+import { useFullscreen } from '@/components/fullscreen'
 import DetailPanel from '@/components/DetailPanel.vue'
 import OverviewPanel from '@/components/OverviewPanel.vue'
 import SettingsPanel from '@/components/SettingsPanel.vue'
@@ -12,6 +13,8 @@ import { useTrek } from '@/stores/trek'
 
 const { t, locale } = useI18n()
 const store = useTrek()
+/** Panels hidden behind the full screen map must not take the keyboard. */
+const { expanded } = useFullscreen()
 
 watchEffect(() => {
   document.title = t('meta.title')
@@ -40,13 +43,13 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="layout screen-only" :class="{ blank: !store.analysis }">
-    <BrandPanel class="brand" />
+    <BrandPanel class="brand" :inert="expanded" />
     <main class="contents">
-      <UploadPanel class="upload" />
-      <SettingsPanel class="settings" />
+      <UploadPanel class="upload" :inert="expanded" />
+      <SettingsPanel class="settings" :inert="expanded" />
       <OverviewPanel id="map" class="map" />
       <!-- Nothing to list yet: the start page has the whole width -->
-      <DetailPanel v-if="store.analysis" class="detail" />
+      <DetailPanel v-if="store.analysis" class="detail" :inert="expanded" />
     </main>
   </div>
   <p class="sr-only" role="status" aria-live="polite">{{ announcement }}</p>

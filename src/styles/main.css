@@ -47,6 +47,9 @@
 
   /* On a phone the views fill the width: vertical swipes must still scroll the page. */
   .scene-host canvas { touch-action: pan-y !important; }
+  /* Full screen there is no page to scroll: every swipe moves the map. */
+  .map-expanded { overflow: hidden; }
+  .map-expanded .scene-host canvas { touch-action: none !important; }
 
   .btn {
     display: inline-flex;
